@@ -1,4 +1,4 @@
-import { API, PANEL_HEADERS, api, cfg, h, haptic, t, toast } from '../main.js';
+import { API, PANEL_HEADERS, api, cfg, fmtDur, h, haptic, t, toast } from '../main.js';
 import { W } from '../registry.js';
 import { every } from './helpers.js';
 
@@ -28,8 +28,8 @@ export function gameCover(game) {
 }
 
 /** What a tile says under the name: playing now, an update and its progress, or nothing. */
-export function gameStatus(game, running) {
-  if (running) return t('w.steamlib.playing');
+export function gameStatus(game, running, playedMs = 0) {
+  if (running) return playedMs >= 60_000 ? t('w.steamlib.playingFor', { dur: fmtDur(playedMs) }) : t('w.steamlib.playing');
   const n = game.progress != null ? Math.round(game.progress * 100) : null;
   if (game.state === 'updating') return n != null ? t('w.steamlib.updatingPct', { n }) : t('w.steamlib.updating');
   if (game.state === 'paused') return n != null ? t('w.steamlib.pausedPct', { n }) : t('w.steamlib.paused');
@@ -124,6 +124,17 @@ W['steam-library'] = {
     let data = null, failed = false, armed = null, armTimer = 0, busy = null, lastKey = '';
     // the tiles marked as favorites: the favorites, and your own game shown in the place of a favorite found game
     let favShown = favorites;
+    // When the game being played started: Steam writes its LastPlayed when a game starts, so a LastPlayed from the
+    // last 24 hours is the session's start; otherwise the moment this panel first saw it running.
+    // shortcut: the panel's own moment resets when the app restarts mid-game; upgrade with a start time from the agent.
+    let session = null; // { id, at }
+    const playedMs = (g) => {
+      if (data?.running !== g.id) return 0;
+      const last = (Number(g.lastPlayed) || 0) * 1000;
+      if (session?.id !== g.id) session = { id: g.id, at: Date.now() };
+      const at = last > Date.now() - 86_400_000 && last <= Date.now() + 60_000 ? Math.min(last, Date.now()) : session.at;
+      return Date.now() - at;
+    };
     const own = ownGames(o.games, cfg.shortcuts); // the layout is rebuilt when the shortcuts change
     const count = h('span', 'sl-count');
     const grid = h('div', 'sl-grid');
@@ -156,7 +167,7 @@ W['steam-library'] = {
     const tile = (g) => {
       const running = data?.running === g.id;
       const isArmed = armed === g.id;
-      const status = isArmed ? t('w.steamlib.tapAgain') : gameStatus(g, running);
+      const status = isArmed ? t('w.steamlib.tapAgain') : gameStatus(g, running, playedMs(g));
       const b = h('button', 'sl-tile' + (running ? ' running' : '') + (favShown.has(g.id) ? ' fav' : '') + (g.shortcut || (g.source && !g.art) ? ' own' : '') + (isArmed ? ' armed' : '') + (busy === g.id ? ' busy' : '')
         + (g.state !== 'ready' ? ' sl-' + g.state : ''), gameCover(g),
         h('span', 'sl-name', g.name), status ? h('span', 'sl-status', status) : null);
@@ -195,7 +206,9 @@ W['steam-library'] = {
       const n = steam.length + own.length;
       count.textContent = n ? ' ' + n : '';
       // the count is in the key too: the empty message depends on it (no games at all, or none of your favorites)
-      const key = JSON.stringify([games, n, [...favShown], data?.running, data?.enabled, data?.found, data?.error, failed, armed, busy]);
+      // the minutes played change the running tile's line: they count in the key too
+      const played = Math.floor(Math.max(0, ...games.map(playedMs)) / 60_000);
+      const key = JSON.stringify([games, n, [...favShown], data?.running, played, data?.enabled, data?.found, data?.error, failed, armed, busy]);
       if (!force && key === lastKey) return;
       lastKey = key;
       box.classList.toggle('sl-can-launch', canLaunch);

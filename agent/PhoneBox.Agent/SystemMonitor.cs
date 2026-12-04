@@ -24,7 +24,7 @@ public sealed record DiskInfo(string Name, double UsedGb, double TotalGb);
 public sealed record PcSnapshot(double? Cpu, double? CpuTemp, string CpuName, double RamUsedGb, double RamTotalGb,
     GpuInfo? Gpu, double NetDownBps, double NetUpBps, IReadOnlyList<DiskInfo> Disks, long UptimeSec,
     IReadOnlyList<GpuInfo>? Gpus = null, double? CpuPower = null, long Seq = 0, string? RunId = null,
-    double? SwapUsedGb = null, double? SwapTotalGb = null);
+    double? SwapUsedGb = null, double? SwapTotalGb = null, double? Fps = null);
 
 /// <summary>Samples CPU, RAM, network, disk and GPU metrics once a second.</summary>
 public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStore? config = null) : BackgroundService
@@ -38,6 +38,7 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
     private volatile IReadOnlyList<GpuInfo>? _nvidia, _lhmGpus, _osGpus;
     private double? _cpuTemp;
     private double? _cpuPower; // package watts: LibreHardwareMonitor on Windows, RAPL on Linux; none on macOS
+    private double? _fps = null; // FPS of the game in front from RTSS (Windows only); null without RTSS
     private double? _appleGpuTemp = null; // macOS: the GPU's temperature from the SMC (stays null on Windows), added to the ioreg GPU
     private IReadOnlyList<DiskInfo> _disks = [];
     // counts samples, so the panel can tell a new one from the same one sent again (with a media or volume change)
@@ -60,6 +61,9 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
     {
         _ = Task.Run(() => GpuLoop(ct), ct);
         _ = Task.Run(() => CpuTempLoop(ct), ct);
+#if WINDOWS
+        _ = Task.Run(() => FpsLoop(ct), ct);
+#endif
 
         var (idle0, total0) = CpuTimes();
         var net = new NetworkRateSampler(NetBytes, log);
@@ -98,7 +102,8 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
                 Gpus: gpus,
                 CpuPower: _cpuPower,
                 SwapUsedGb: SwapGb(swapUsed, swapTotal).Used,
-                SwapTotalGb: SwapGb(swapUsed, swapTotal).Total));
+                SwapTotalGb: SwapGb(swapUsed, swapTotal).Total,
+                Fps: _fps));
         }
     }
 
@@ -484,6 +489,20 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
         }
 #endif
     }
+
+#if WINDOWS
+    // FPS of the game in front from RivaTuner Statistics Server; quiet when RTSS isn't running (looked for every 5 s)
+    private async Task FpsLoop(CancellationToken ct)
+    {
+        using var rtss = new RtssFps.Reader();
+        while (!ct.IsCancellationRequested)
+        {
+            var fps = rtss.Sample();
+            _fps = fps is { } f ? Math.Round(f, 1) : null;
+            try { await Task.Delay(fps is null ? 5000 : 1000, ct); } catch (OperationCanceledException) { return; }
+        }
+    }
+#endif
 
     internal static string LhmDataUrl(int port) => $"http://127.0.0.1:{port}/data.json";
 

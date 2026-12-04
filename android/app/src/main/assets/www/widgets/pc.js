@@ -53,6 +53,13 @@ function webFrame(box, url) {
   // of a Home Assistant dashboard draw their graphs and blurred art as plain rectangles).
   box.classList.add('url-html');
   box.append(frame);
+  // reload each time the page comes back into view: a game's or SimHub's page that was down when it first loaded
+  // (the app opened before the game) would otherwise keep its error page
+  let away = false;
+  new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) { away = true; return; }
+    if (away) { away = false; frame.src = url; }
+  }, { threshold: 0.5 }).observe(box);
   return frame;
 }
 
@@ -1205,6 +1212,9 @@ W.discord = {
   create(box, ctx) {
     // "focus" (Side by side, a choice) is its own body above; "list", the default, is below
     if (ctx.o.layout === 'focus') return dcFocus.create(box, ctx);
+    // "stage" (custom): the side-by-side body reduced by style.css to the call only: big avatars with the speaking
+    // ring, mic / sound / leave; its channel list, tabs, screen and chat buttons are hidden
+    if (ctx.o.layout === 'stage') { box.classList.add('dcf-stage'); return dcFocus.create(box, ctx); }
     const { o, page, w } = ctx;
     let data = null, lastKey = '', busy = null;
     const open = new Set(); // servers whose channels are unfolded

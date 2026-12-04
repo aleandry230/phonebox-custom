@@ -802,6 +802,31 @@
       store.set('pb-demo-version', cfgVersion() + 1);
       return json({ version: cfgVersion(), items });
     }
+    // the panel's edit mode (LayoutEdit): order, shown pages, and each sent page's widgets; unsent fields stay as saved
+    if (path === '/api/layout' && method === 'POST') {
+      if (!/^\d+$/.test(q.get('version') || '')) return json({ error: 'version is missing' }, 400);
+      if (+q.get('version') !== cfgVersion()) return json({ error: 'changed' }, 409);
+      let layout;
+      try { layout = JSON.parse(q.get('layout') || ''); } catch (_) { return json({ error: 'invalid JSON' }, 400); }
+      if (!layout || Object.keys(layout).some((k) => k !== 'pages') || !Array.isArray(layout.pages)) return json({ error: 'unknown section' }, 400);
+      const c = await config();
+      const named = [];
+      for (const e of layout.pages) {
+        const pg = (c.pages || []).find((p) => p.id === e.id);
+        if (!pg || named.includes(pg)) return json({ error: 'unknown page' }, 400);
+        named.push(pg);
+        if (typeof e.enabled === 'boolean') pg.enabled = e.enabled;
+        if (Array.isArray(e.widgets)) pg.widgets = e.widgets.map((w) => {
+          const old = (pg.widgets || []).find((x) => x.id === w.id && x.type === w.type) || { id: w.id, type: w.type };
+          return { ...old, x: w.x, y: w.y, w: w.w, h: w.h, options: { ...(old.options || {}), ...(w.options || {}) } };
+        });
+      }
+      const slots = named.map((p) => c.pages.indexOf(p)).sort((a, b) => a - b);
+      slots.forEach((s, i) => { c.pages[s] = named[i]; });
+      store.set('pb-demo-config', c);
+      store.set('pb-demo-version', cfgVersion() + 1);
+      return json({ version: cfgVersion() });
+    }
     if (path.startsWith('/api/widget/') && path.endsWith('/discord-favorite') && method === 'POST') {
       const parts = path.split('/');
       const c = await config();

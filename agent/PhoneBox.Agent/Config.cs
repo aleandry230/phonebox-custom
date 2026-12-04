@@ -132,8 +132,9 @@ public sealed class AgentConfig
     /// value loses its last digits as a JavaScript number, and two pictures could then share a cached URL.</param>
     /// <param name="standbyForPhone">Whether an ignored or unselected USB phone should use standby mode.</param>
     /// <param name="bridgeExists">Whether this computer has a phone bridge at all (null uses the platform default).</param>
+    /// <param name="backdropRev">A page's uploaded backdrop picture revision, by page id (null without one).</param>
     public object ToPublic(string? deviceId = null, Func<Shortcut, (long? Rev, bool Upload)>? shortcutIcon = null,
-        long? wallpaperRev = null, bool standbyForPhone = false, bool? bridgeExists = null) => new
+        long? wallpaperRev = null, bool standbyForPhone = false, bool? bridgeExists = null, Func<string, long?>? backdropRev = null) => new
     {
         weather = Weather,
         codexBar = CodexBar,
@@ -145,6 +146,8 @@ public sealed class AgentConfig
         pages = PagesFor(deviceId).Select(p => new
         {
             p.Id, p.Title, p.Icon, p.Enabled, p.IdleSec, p.Appearance, p.PhotoBg, p.Upright,
+            // the picture's revision as text (see wallpaperRev): it is the cache key of the panel's request
+            backdrop = p.Backdrop is { } b ? new { b.Mode, b.Colors, b.Speed, b.Dim, rev = b.Mode == "image" ? backdropRev?.Invoke(p.Id)?.ToString(System.Globalization.CultureInfo.InvariantCulture) : null } : null,
             widgets = (p.Widgets ?? []).Select(w => new
             {
                 w.Id, w.Type, w.X, w.Y, w.W, w.H, w.Appearance, w.Upright, w.LandscapeHidden,
@@ -700,6 +703,8 @@ public sealed class PageConfig
     public List<WidgetConfig>? Widgets { get; set; }
     /// <summary>A dimmed photo behind this page's widgets, using the Photo frame's folder; null = off.</summary>
     public PhotoBgConfig? PhotoBg { get; set; }
+    /// <summary>The page's own backdrop (an animated gradient or an uploaded picture); null = none. A photo background wins over it.</summary>
+    public BackdropConfig? Backdrop { get; set; }
     /// <summary>
     /// True when the page has its own upright layout, arranged in Settings › Pages › Upright: held upright, each
     /// widget sits at its <see cref="WidgetConfig.Upright"/> place and one without a place is left out. Null or false:
@@ -724,6 +729,36 @@ public sealed class PhotoBgConfig
     public bool Enabled { get; set; }
     /// <summary>How dark the photo is, 0–90 % (45 when unset), like the wallpaper's dim.</summary>
     public int Dim { get; set; } = 45;
+}
+
+/// <summary>
+/// A page's backdrop (Settings › Pages › Backdrop): "gradient" = three colours drifting slowly, "image" = a picture the
+/// user uploaded for this page (<see cref="PageBackdropStore"/>), darkened by <see cref="Dim"/>.
+/// </summary>
+public sealed class BackdropConfig
+{
+    public static readonly string[] DefaultColors = ["#5a46e6", "#14a0b4", "#be3ca0"];
+
+    /// <summary>"gradient" or "image"; anything else is dropped on load.</summary>
+    public string Mode { get; set; } = "";
+    /// <summary>The gradient's three colours as #rrggbb.</summary>
+    public List<string>? Colors { get; set; }
+    /// <summary>Seconds for one drift of the gradient, 10–300.</summary>
+    public int Speed { get; set; } = 40;
+    /// <summary>How dark an uploaded picture is, 0–90 %.</summary>
+    public int Dim { get; set; } = 35;
+
+    /// <returns>False when the mode is unknown: the page then has no backdrop.</returns>
+    internal bool Normalize()
+    {
+        Mode = (Mode ?? "").Trim().ToLowerInvariant();
+        Speed = Math.Clamp(Speed, 10, 300);
+        Dim = Math.Clamp(Dim, 0, 90);
+        // a colour that is not #rrggbb falls back to the default in its place (the value goes into a CSS custom property)
+        Colors = [.. DefaultColors.Select((d, i) => Colors is { } c && i < c.Count && c[i] is { } s
+            && System.Text.RegularExpressions.Regex.IsMatch(s.Trim(), "^#[0-9a-fA-F]{6}$") ? s.Trim().ToLowerInvariant() : d)];
+        return Mode is "gradient" or "image";
+    }
 }
 
 public sealed class WidgetConfig
@@ -1522,6 +1557,7 @@ public sealed partial class ConfigStore(string path)
             if (p.IdleSec is { } idleSec) p.IdleSec = Math.Clamp(idleSec, 0, 86400);
             // a photo background is off unless enabled; its dim is a percentage like the wallpaper's
             if (p.PhotoBg is { } photoBg) { photoBg.Dim = Math.Clamp(photoBg.Dim, 0, 90); if (!photoBg.Enabled) p.PhotoBg = null; }
+            if (p.Backdrop is { } backdrop && !backdrop.Normalize()) p.Backdrop = null;
             var originalId = p.Id;
             p.Id = reservedPages.TryGetValue(p, out var reservedPage)
                 ? reservedPage : UniqueLayoutId(LayoutId(tpl?.Id ?? p.Title, "page"), pageIds);
@@ -1927,7 +1963,7 @@ internal sealed class WeatherUnitJsonConverter : JsonConverter<string>
 internal sealed class WeatherModelJsonConverter : JsonConverter<string>
 {
     public static readonly string[] Models =
-        ["gfs_seamless", "ecmwf_ifs025", "icon_seamless", "ukmo_seamless", "gem_seamless", "jma_seamless", "meteofrance_seamless", "cma_grapes_global"];
+        ["gfs_seamless", "ecmwf_ifs025", "icon_seamless", "ukmo_seamless", "gem_seamless", "jma_seamless", "meteofrance_seamless", "cma_grapes_global", "italia_meteo_arpae_icon_2i"];
 
     public static string Normalize(string? value) =>
         Models.FirstOrDefault(m => string.Equals(m, value?.Trim(), StringComparison.OrdinalIgnoreCase)) ?? "";

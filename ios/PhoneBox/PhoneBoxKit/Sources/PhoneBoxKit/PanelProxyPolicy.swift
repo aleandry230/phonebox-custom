@@ -21,6 +21,7 @@ public enum PanelProxyPolicy {
         "/api/shortcuts/icon",
         "/api/steam/cover",
         "/api/wallpaper",
+        "/api/pagebg",
     ]
 
     /// Returns the agent path and query to request (e.g. `/api/state?fresh=1`), or nil when the request must be

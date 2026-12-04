@@ -7,14 +7,21 @@
 <link rel="icon" href="/favicon.ico">
 <style>
 :root {
-  --bg: #f4f5f7; --panel: #ffffff; --panel-2: #f8f9fb; --line: #e3e6eb; --text: #14171c; --muted: #6b7280;
-  --accent: #0f9d8a; --accent-ink: #ffffff; --danger: #dc2626; --ok: #16a34a; --warn: #d97706;
-  --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.04);
+  --bg: #f3f5f8; --panel: #ffffff; --panel-2: #f6f7f9; --line: #e2e6ec; --line-strong: #cdd3dc; --text: #12161c; --muted: #5b6472;
+  --accent: #0a7f6f; --accent-ink: #ffffff; --danger: #dc2626; --ok: #16a34a; --warn: #d97706;
+  --switch-off: #8b95a5; --placeholder: #657080;
+  --shadow: 0 1px 2px rgba(16,24,40,.05), 0 6px 20px rgba(16,24,40,.05);
+  --shadow-pop: 0 12px 40px rgba(16,24,40,.18);
+  /* spacing (4 px base), radii and type scale shared by the rules below */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px;
+  --r-sm: 8px; --r-md: 10px; --r-lg: 14px; --r-xl: 18px;
+  --font: "Inter var", Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0c0e12; --panel: #14171d; --panel-2: #1a1e25; --line: #262b34; --text: #e8ecf1; --muted: #8a94a3;
-    --accent: #2dd4bf; --accent-ink: #062b26; --shadow: none; color-scheme: dark; }
+  :root { --bg: #0b0d11; --panel: #12151b; --panel-2: #181c23; --line: #262b35; --line-strong: #363d4a; --text: #eceff4; --muted: #98a2b3;
+    --accent: #2dd4bf; --accent-ink: #062b26; --danger: #f87171; --switch-off: #5a6474; --placeholder: #7b8596;
+    --shadow: 0 1px 2px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.025); --shadow-pop: 0 16px 48px rgba(0,0,0,.55); color-scheme: dark; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
@@ -523,6 +530,177 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 #save { position: relative; }
 .is-dirty #save::before { content: ""; position: absolute; inset: -2px; border-radius: 11px; border: 2px solid var(--accent); pointer-events: none; animation: pb-ring .9s ease-out 1 both; }
 @keyframes pb-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.22, 1.5); opacity: 0; } }
+/* ---------------------------------------------------------------- round 3: visual polish
+   Same markup and ids; only look and feel. Surfaces are layered (page, card, control), borders are hairlines,
+   radii and spacing come from the tokens at the top, and every state keeps a visible, AA-contrast cue. */
+body { font-family: var(--font); line-height: 1.5; }
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+input[type=range], input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
+::placeholder { color: var(--placeholder); opacity: 1; }
+
+/* header: one calm bar, brand on the left, the one primary action (Save) on the right */
+header { padding: 12px var(--s-8); gap: var(--s-3); background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+header img { width: 30px; height: 30px; border-radius: 8px; }
+header h1 { font-size: 17px; font-weight: 700; letter-spacing: -.015em; }
+header .ver { font-variant-numeric: tabular-nums; padding: 2px 8px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); }
+.pill { padding: 4px 12px 4px 10px; font-weight: 500; }
+#langSel { height: 36px; padding: 0 var(--s-3) !important; border-radius: var(--r-md) !important; font-size: 13px !important; }
+#revert, #openPhone { background: transparent; }
+#revert:hover:not(:disabled), #openPhone:hover:not(:disabled) { background: var(--panel-2); border-color: var(--line-strong); }
+#save { padding-inline: var(--s-5); }
+
+/* buttons */
+.btn { padding: 7px var(--s-4); border-radius: var(--r-md); background: var(--panel-2); }
+.btn:hover:not(:disabled) { border-color: var(--line-strong); background: color-mix(in srgb, var(--panel-2) 70%, var(--line)); }
+.btn.primary { background: var(--accent); border-color: transparent; font-weight: 650;
+  box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 4px 14px color-mix(in srgb, var(--accent) 28%, transparent); }
+.btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 86%, #fff); border-color: transparent; }
+.btn.primary:disabled { box-shadow: none; opacity: .4; }
+.btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 10%, var(--panel-2)); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+.btn.sm { border-radius: var(--r-sm); }
+.icon-btn { border-radius: var(--r-md); background: var(--panel-2); }
+
+/* the left index: quiet until hovered, one clear selected row */
+.layout { gap: var(--s-8); padding: var(--s-6) var(--s-8) 64px; }
+.idx-filter input[type=search] { height: 38px; background: var(--panel); border-radius: var(--r-md); padding-inline-start: 34px; }
+.idx-filter .ico { top: 12px; inset-inline-start: 11px; }
+.idx-group { margin-bottom: var(--s-4); }
+.idx-title, .idx-sub { font-size: 11px; letter-spacing: .08em; padding: 4px 10px; }
+.idx-group a, nav a { border-radius: var(--r-md); }
+.idx-group a { padding: 6px 10px; min-height: 34px; }
+.idx-group a .st { font-variant-numeric: tabular-nums; }
+nav a.on, .idx-rest a.on { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); }
+nav a.on .st { color: color-mix(in srgb, var(--accent) 60%, var(--text)); }
+#crumb { margin-bottom: var(--s-3); font-size: 13px; }
+#idxEmpty { padding: var(--s-4) var(--s-3); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); justify-content: center; text-align: center; }
+
+/* page title and intro */
+section > h2 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 var(--s-2); }
+.lead { margin-bottom: var(--s-5); font-size: 13.5px; }
+
+/* cards: a roomy surface with a hairline; a setting opened from the index sits on the page without a heavy ring */
+.card { padding: var(--s-6); border-radius: var(--r-xl); margin-bottom: var(--s-4); }
+.card h3 { font-size: 16px; font-weight: 650; letter-spacing: -.01em; margin-bottom: var(--s-4); }
+.card[tabindex="-1"]:focus, .card[tabindex="-1"]:focus-visible { outline: none; }
+.card > p, .card > .hint, .hint { line-height: 1.55; }
+.opt-section { margin: var(--s-6) 0 var(--s-3); padding-top: var(--s-4); letter-spacing: .08em; }
+
+/* form fields */
+.field { gap: 6px; margin-bottom: var(--s-4); }
+.field label { font-size: 13px; font-weight: 600; color: color-mix(in srgb, var(--text) 78%, var(--muted)); }
+.field .hint, .hint { color: var(--muted); }
+.grid2 { gap: 0 var(--s-5); }
+input[type=text], input[type=number], input[type=time], input[type=password], input[type=url], input[type=email], input[type=search], input:not([type]), select, textarea {
+  min-height: 38px; padding: 8px 12px; border-radius: var(--r-md); background: var(--panel-2); border-color: var(--line-strong);
+  border-color: color-mix(in srgb, var(--line-strong) 70%, var(--line));
+}
+textarea { line-height: 1.5; }
+input:hover:not(:disabled):not(:focus), select:hover:not(:disabled):not(:focus), textarea:hover:not(:disabled):not(:focus) { border-color: var(--line-strong); }
+input:disabled, select:disabled, textarea:disabled { opacity: .55; cursor: not-allowed; }
+select:not([multiple]):not([size]) { appearance: none; -webkit-appearance: none; padding-inline-end: 34px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a94a3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-size: 16px; background-position: right 10px center; }
+[dir="rtl"] select:not([multiple]):not([size]) { background-position: left 10px center; }
+select option { background: var(--panel); color: var(--text); }
+input[type=range] { min-height: 0; height: 20px; padding: 0; background: none; border: 0; }
+input[type=color] { border-radius: var(--r-md); cursor: pointer; }
+.check { gap: var(--s-2); }
+.check input, .check input[type=checkbox] { width: 17px; height: 17px; }
+code { background: color-mix(in srgb, var(--accent) 9%, var(--panel-2)); border: 1px solid var(--line); padding: 1px 6px; }
+
+/* toggle: 44 x 24, a clear off state (3:1 against the card) and a soft slide */
+.switch { width: 44px; height: 24px; flex: 0 0 44px; }
+.switch span { background: var(--switch-off); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.switch span::after { left: 3px; top: 3px; width: 18px; height: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { transform: translateX(20px); }
+.switch:hover input:not(:disabled):not(:checked) + span { background: color-mix(in srgb, var(--switch-off) 80%, var(--text)); }
+.switch input:disabled + span { opacity: .45; cursor: not-allowed; }
+
+/* segmented control: a pill track with a raised selected segment */
+.seg { padding: 3px; gap: 2px; border-radius: 12px; background: var(--panel-2); }
+.seg button { border-radius: 9px; background: transparent; min-height: 32px; }
+.seg button:hover:not(.on) { background: color-mix(in srgb, var(--line) 70%, transparent); }
+.seg button.on { background: var(--accent); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+
+/* pages list and layout editor */
+.pages-layout { gap: var(--s-5); }
+.ptab { border-radius: var(--r-md); }
+.pt-n { border-radius: 99px; padding: 1px 8px; font-variant-numeric: tabular-nums; border: 1px solid var(--line); }
+.phone { border-radius: 26px; box-shadow: 0 18px 44px rgba(0,0,0,.28), inset 0 0 0 1px rgba(255,255,255,.04); }
+.pal { border-radius: var(--r-md); }
+.pal:hover { background: var(--panel-2); border-color: var(--line); }
+.tpl { border-radius: var(--r-lg); padding: var(--s-3); }
+.tpl:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.results { border-radius: var(--r-md); }
+/* layout editor: cells to aim at, edges to pull, a widget being swapped */
+.canvas .cell { background: rgba(255,255,255,.05); }
+.canvas.dragging .cell, .canvas.drop .cell { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.canvas.drop { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 8px; }
+.canvas.dragging .wb.sel { cursor: grabbing; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent), 0 10px 24px rgba(0,0,0,.45); }
+.wb.swap { border-style: dashed; border-color: var(--accent); }
+#stage { scroll-margin-top: calc(var(--hdr-h, 61px) + 8px); }
+.wb:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wb .rzh { position: absolute; z-index: 2; }
+.wb .rzh[data-dir="e"], .wb .rzh[data-dir="w"] { top: 10px; bottom: 10px; width: 9px; cursor: ew-resize; }
+.wb .rzh[data-dir="e"] { right: 0; }
+.wb .rzh[data-dir="w"] { left: 0; }
+.wb .rzh[data-dir="s"], .wb .rzh[data-dir="n"] { left: 10px; right: 10px; height: 9px; cursor: ns-resize; }
+.wb .rzh[data-dir="s"] { bottom: 0; }
+.wb .rzh[data-dir="n"] { top: 0; }
+.wb .rz { z-index: 3; }
+.wb.sel .rzh:hover, .wb .rzh:active { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+/* one line per widget in the catalog: the full description is in the tooltip */
+.pal { min-width: 0; }
+.pal > span:last-child { flex: 1; min-width: 0; overflow: hidden; }
+.pal small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.more-opts { margin: 4px 0 8px; }
+.more-opts > summary { cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 600; padding: 6px 0; }
+.more-opts > summary:hover { color: var(--text); }
+
+/* rules and lists */
+.rule .line > b { font-weight: 600; }
+.rule .day { border-radius: var(--r-sm); }
+.presets .btn { border-radius: 99px; background: var(--panel-2); }
+.presets .btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: color-mix(in srgb, var(--accent) 8%, var(--panel-2)); }
+.stack-row { border-radius: var(--r-md); }
+table.items td { padding: 8px 10px; }
+.cmdline { border-radius: var(--r-sm); }
+dl { gap: 8px 20px; }
+
+/* empty states: the same quiet, dashed box and icon wherever a list has nothing in it yet */
+#phoneList > p.hint:only-child, #ruleList > p.hint:only-child, .stack-dropzone {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-2); margin: 0; text-align: center;
+  padding: var(--s-6) var(--s-4); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); background: color-mix(in srgb, var(--panel-2) 60%, transparent); color: var(--muted); }
+#phoneList > p.hint:only-child::before, #ruleList > p.hint:only-child::before { content: ""; width: 28px; height: 28px; background: var(--muted); opacity: .7;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* disclosure rows: a chevron that turns, instead of the browser's triangle */
+summary { list-style: none; font-weight: 600; border-radius: var(--r-sm); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-inline-end: var(--s-2); vertical-align: -2px; background: currentColor; opacity: .7;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(-90deg); transition: transform .15s var(--ease); }
+[dir="rtl"] summary::before { transform: rotate(90deg); }
+details[open] > summary::before, [dir="rtl"] details[open] > summary::before { transform: rotate(0); }
+
+/* dialogs and the toast float above the page with a soft shadow */
+.modal { background: rgba(6,8,12,.55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.modal-box { border-radius: 20px; padding: var(--s-6); box-shadow: var(--shadow-pop); }
+.toast { border-radius: var(--r-lg); padding: 12px var(--s-5); box-shadow: var(--shadow-pop); }
+.toast.err { background: #b91c1c; }
+.toast.err::before { color: #b91c1c; }
+
+@media (max-width: 1100px) { .layout { grid-template-columns: 248px minmax(0, 1fr); gap: var(--s-6); } }
+@media (max-width: 800px) {
+  header { padding: 10px var(--s-4); }
+  .layout { padding: var(--s-4) var(--s-4) var(--s-8); gap: var(--s-4); }
+  .card { padding: var(--s-4); border-radius: var(--r-lg); }
+  section > h2 { font-size: 22px; }
+}
 @media (pointer: coarse) {
   .btn { min-height: 44px; } .btn.sm { min-height: 40px; } .icon-btn { width: 44px; height: 44px; }
   .seg button { min-height: 40px; } .ptab { min-height: 44px; } .rule .day { min-height: 36px; padding: 4px 10px; }
@@ -594,6 +772,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
                 <button type="button" data-screen="upright" data-i18n="s.pages.screen.upright">Upright</button>
               </div>
               <button type="button" class="btn sm" id="uprightReset" hidden data-i18n="s.pages.uprightReset">Back to automatic</button>
+              <button type="button" class="btn sm" id="layoutUndo" disabled></button>
               <span class="hint" id="screenHint" data-i18n="s.pages.screenHint">A phone page is 12 × 6. A tablet keeps the 12 columns and adds rows, so the page holds more widgets. Widgets below the top 6 rows stay on the tablet; a phone shows the top 6.</span>
               <select class="preview-device" hidden></select>
               <span class="hint" id="stageHint"></span>
@@ -601,6 +780,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
             <div class="canvas-wrap"><div class="phone"><div class="canvas" id="canvas"></div><div class="preview" id="previewBox" hidden></div></div></div>
             <div class="upright-off" id="uprightOff" hidden></div>
           </div>
+          <div id="peRest"></div>
           <div id="lhmHelp" hidden>
             <p class="hint">
               <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases" target="_blank" rel="noopener">LibreHardwareMonitor</a>
@@ -614,7 +794,6 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
             <div class="row" style="margin:12px 0 4px"><label class="switch"><input type="checkbox" data-bind="nvidiaSmi" aria-labelledby="nvidiaSmiLabel"><span></span></label> <span id="nvidiaSmiLabel" data-i18n="s.gpu.nvidiaSmi">Read NVIDIA cards with nvidia-smi</span></div>
             <p class="hint" data-i18n="s.gpu.nvidiaSmiHint">Turn this off if your screens go black for a moment while PhoneBox runs. nvidia-smi is then never started, and LibreHardwareMonitor (or Windows) supplies the GPU readings.</p>
           </div>
-          <div id="peRest"></div>
         </div>
       </div>
     </section>
@@ -674,6 +853,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
               <option value="jma_seamless">JMA</option>
               <option value="meteofrance_seamless">Météo-France</option>
               <option value="cma_grapes_global">CMA GRAPES</option>
+              <option value="italia_meteo_arpae_icon_2i">ItaliaMeteo ARPAE (Italy, 2 km)</option>
             </select></div>
         </div>
         <p class="hint" style="margin:8px 0 0" data-i18n="s.weather.modelHint">Apps and models disagree by a degree or two. Only Automatic and GFS supply every value: with another model the UV index, and with some also the chance of rain, may be missing.</p>
@@ -1557,6 +1737,7 @@ const PRESETS = [
   ['builtin:lock', 'Built-in: lock the PC'],
   ['builtin:wake', 'Built-in: wake a computer (Wake-on-LAN; args: MAC)'],
   ['builtin:phone-mic', 'Built-in: phone mic mute / unmute (args: mute or unmute to set it)'],
+  ['builtin:dnd', 'Built-in: Do not disturb (pauses media, mutes Discord, silences notifications)'],
 ];
 
 let cfg = null;        // settings being edited
@@ -1603,8 +1784,8 @@ const EDITOR_SCREENS = {
   // a page's own upright layout (grid.js UPRIGHT_COLS × UPRIGHT_ROWS), drawn in a 800 × 1280 tablet's proportions
   upright: { cols: 6, rows: 12, aspect: (800 - 28) / (1280 - 27), previewW: 800, previewH: 1280, upright: true },
 };
-let editorScreenId = 'phone';
-try { editorScreenId = localStorage.getItem('pb-editor-screen') || 'phone'; } catch (_) {}
+let editorScreenId = 'phone', editorScreenPicked = false;
+try { editorScreenPicked = localStorage.getItem('pb-editor-screen') !== null; editorScreenId = localStorage.getItem('pb-editor-screen') || 'phone'; } catch (_) {}
 if (!EDITOR_SCREENS[editorScreenId]) editorScreenId = 'phone';
 // Without Settings › Display › More rows on a tablet, every screen shows the phone page, so the editor does too.
 const tabletRowsOn = () => cfg?.display?.tabletRows === true;
@@ -1980,6 +2161,61 @@ function renderRotationEnabled() {
   if (box) box.checked = !!cfg.display.rotationEnabled;
 }
 
+// A page's backdrop (Settings › Pages › Backdrop): none, three colours drifting slowly, or a picture uploaded for this page.
+// The picture is uploaded and removed on its own, like the wallpaper (the agent bumps the settings version for the phones).
+let backdropStamp = Date.now();
+const BACKDROP_COLORS = ['#5a46e6', '#14a0b4', '#be3ca0'];
+async function sendBackdrop(p, method, body, type) {
+  const headers = {};
+  if (type) headers['Content-Type'] = type;
+  if (cfgVersion) headers['X-Config-Version'] = cfgVersion;
+  try {
+    const res = await fetch('/api/settings/pagebg?id=' + encodeURIComponent(p.id), { method, headers, body });
+    const j = await res.json().catch(() => ({}));
+    if (j.version) cfgVersion = j.version;
+    if (!res.ok) throw new Error(j.error || t('s.k.uploadFailed'));
+    toast(t(method === 'DELETE' ? 's.js.backdropRemoved' : 's.js.backdropSaved'));
+  } catch (err) { toast(err.message, true); }
+  backdropStamp = Date.now();
+  renderPageEditor();
+}
+function backdropRow(p) {
+  const bd = p.backdrop;
+  const mode = bd?.mode || '';
+  const setMode = (m) => {
+    p.backdrop = m ? { mode: m, colors: bd?.colors ?? [...BACKDROP_COLORS], speed: bd?.speed ?? 40, dim: bd?.dim ?? 35 } : null;
+    changed(); renderPageEditor();
+  };
+  const row = h('div', { class: 'row', style: { gap: '10px', alignItems: 'center', marginTop: '10px', flexWrap: 'wrap' } },
+    h('label', {}, t('s.js.backdrop')),
+    h('select', { 'aria-label': t('s.js.backdrop'), onchange: (e) => setMode(e.target.value) },
+      ...[['', t('s.js.backdropNone')], ['gradient', t('s.js.backdropGradient')], ['image', t('s.js.backdropImage')]]
+        .map(([v, l]) => h('option', { value: v, selected: mode === v }, l))));
+  if (mode === 'gradient') {
+    BACKDROP_COLORS.forEach((def, i) => row.append(h('input', { type: 'color', value: bd.colors?.[i] ?? def, title: t('s.js.backdropColor', { n: i + 1 }), 'aria-label': t('s.js.backdropColor', { n: i + 1 }),
+      style: { width: '38px', height: '30px', padding: '0' }, oninput: (e) => { bd.colors = BACKDROP_COLORS.map((d, j) => (j === i ? e.target.value : bd.colors?.[j] ?? d)); changed(); } })));
+    row.append(h('label', {}, t('s.js.backdropSpeed')),
+      h('input', { type: 'number', min: 10, max: 300, step: 5, value: bd.speed ?? 40, 'aria-label': t('s.js.backdropSpeed'), style: { width: '80px' },
+        oninput: (e) => { bd.speed = Math.max(10, Math.min(300, Number(e.target.value) || 40)); changed(); } }));
+  } else if (mode === 'image') {
+    const file = h('input', { type: 'file', accept: '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp', style: { display: 'none' },
+      onchange: (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) sendBackdrop(p, 'POST', f, f.type); } });
+    const remove = h('button', { class: 'btn sm', type: 'button', style: { display: 'none' }, onclick: () => sendBackdrop(p, 'DELETE') }, t('s.k.remove'));
+    const thumb = h('img', { alt: '', style: { width: '96px', height: '54px', objectFit: 'cover', borderRadius: '6px', border: '1px solid var(--line)', display: 'none' },
+      onload: (e) => { e.target.style.display = ''; remove.style.display = ''; }, onerror: (e) => { e.target.style.display = 'none'; remove.style.display = 'none'; } });
+    if (p.id) thumb.src = '/api/pagebg?id=' + encodeURIComponent(p.id) + '&v=' + backdropStamp;
+    const dimOut = h('output', { style: { fontVariantNumeric: 'tabular-nums' } }, (bd.dim ?? 35) + '%');
+    row.append(thumb, file,
+      h('button', { class: 'btn sm', type: 'button', onclick: () => { if (!p.id) { toast(t('s.js.saveFirstForId'), true); return; } file.click(); } }, t('s.js.backdropUpload')),
+      remove, h('label', {}, t('s.js.backdropDim')),
+      h('input', { type: 'range', min: 0, max: 90, step: 5, value: bd.dim ?? 35, 'aria-label': t('s.js.backdropDim'), style: { flex: '1', minWidth: '120px' },
+        oninput: (e) => { bd.dim = Number(e.target.value); dimOut.textContent = e.target.value + '%'; changed(); } }), dimOut,
+      h('span', { class: 'hint', style: { flexBasis: '100%' } }, t('s.js.backdropHint')));
+  }
+  if (mode && p.photoBg?.enabled) row.append(h('span', { class: 'hint', style: { flexBasis: '100%' } }, t('s.js.backdropShadowed')));
+  return row;
+}
+
 function renderPageEditor() {
   fillHomeSelect();
   fillRotationPages();
@@ -2010,7 +2246,7 @@ function renderPageEditor() {
         h('button', { class: 'btn sm', onclick: () => openTemplates(selPage) }, t('s.js.replaceTpl')),
         h('button', { class: 'btn sm', onclick: () => { const c = JSON.parse(JSON.stringify(p)); c.id = ''; c.title += t('s.js.dupPageSuffix'); cfg.pages.splice(selPage + 1, 0, c); selPage++; renderPages(); changed(); } }, t('s.js.dupPage')),
         h('button', { class: 'btn sm', title: t('s.js.exportPageHint'), onclick: () => exportPages([p], 'phonebox-page-' + (p.id || 'page')) }, t('s.js.exportPage')),
-        h('button', { class: 'btn sm', onclick: () => { p.widgets = []; dropUpright(p); selWidget = -1; renderPageEditor(); changed(); } }, t('s.js.clear')),
+        h('button', { class: 'btn sm', onclick: () => { pushUndo(layoutSnap(p)); p.widgets = []; dropUpright(p); selWidget = -1; renderPageEditor(); changed(); } }, t('s.js.clear')),
         h('span', { class: 'spacer' }),
         h('button', { class: 'btn sm' + (isHome(p) ? ' on' : ''), title: t('s.js.homePageHint'),
           onclick: () => { if (!p.id) { toast(t('s.js.saveFirstForId'), true); return; } cfg.display.homePage = p.id; renderPageEditor(); changed(); } },
@@ -2029,7 +2265,8 @@ function renderPageEditor() {
             p.photoBg = { enabled: e.target.checked, dim: pb?.dim ?? 45 };
             changed(); renderPageEditor();
           } }), h('span')), t('s.js.photoBg')),
-        ...(pbEnabled ? [h('span', { class: 'spacer' }), h('label', {}, t('s.js.photoBgDim')), pbRange, pbOutput] : []))));
+        ...(pbEnabled ? [h('span', { class: 'spacer' }), h('label', {}, t('s.js.photoBgDim')), pbRange, pbOutput] : [])),
+      backdropRow(p)));
   $('peHead').append(appearanceEditor(p, () => [cfg.display?.appearance], t('s.js.pageAppearance')));
   $('peRest').replaceChildren(
     h('p', { class: 'hint layout-hint', style: { margin: '6px 0 14px' } }, t('s.js.layoutHint')),
@@ -2086,6 +2323,8 @@ function sendPreview() {
   // the settings file has no wallpaper revision (the agent adds it for the phone): the preview gets the picture shown
   // here, so the darkening and blur being edited can be seen on it
   config.wallpaperRev = wallpaperShown;
+  // the same for a page's backdrop picture: a new address after each upload, so the preview loads it again
+  for (const pg of config.pages || []) if (pg?.backdrop?.mode === 'image') pg.backdrop.rev = String(backdropStamp);
   if (previewFrame && previewReady && stageMode === 'live')
     previewFrame.contentWindow.postMessage({ type: 'phonebox-preview', config, page: selPage }, location.origin);
   if (appearancePreviewFrame && appearancePreviewReady)
@@ -2109,6 +2348,7 @@ $('uprightReset').onclick = () => {
 for (const b of $('screenSeg').children) b.onclick = () => {
   if (!EDITOR_SCREENS[b.dataset.screen]) return;
   editorScreenId = b.dataset.screen;
+  editorScreenPicked = true;
   try { localStorage.setItem('pb-editor-screen', editorScreenId); } catch (_) {}
   if (!cfg) { applyEditorScreen(); return; }
   renderCanvas();
@@ -2147,6 +2387,8 @@ function applyEditorScreen() {
       b.hidden = !tabletRowsOn() && (b.dataset.screen === 'tablet' || b.dataset.screen === 'wide');
       b.classList.toggle('on', b.dataset.screen === shown);
       b.setAttribute('aria-pressed', String(b.dataset.screen === shown));
+      const grid = EDITOR_SCREENS[b.dataset.screen];
+      if (grid) b.title = `${grid.cols} × ${grid.rows}`;
       // without the tablet screens the choice is just landscape or upright
       if (b.dataset.screen === 'phone') {
         b.dataset.i18n = tabletRowsOn() ? 's.pages.screen.phone' : 's.pages.screen.landscape';
@@ -2191,11 +2433,12 @@ function renderCanvas(plan = null) {
     if (at.x >= cols || at.y >= rows) { hidden++; return; }
     const ww = Math.min(at.w, cols - at.x), hh = Math.min(at.h, rows - at.y);
     const d = widgetDef(w.type);
-    const el = h('div', { class: 'wb' + (i === selWidget ? ' sel' : ''), title: d.name, 'data-i': String(i) },
+    const el = h('div', { class: 'wb' + (i === selWidget ? ' sel' : ''), title: d.name, 'aria-label': d.name, role: 'button', tabindex: '0', 'data-i': String(i) },
       h('div', { class: 'wb-in' }, h('span', { class: 'wb-ico' }, rich(d.icon)), h('b', {}, d.name), h('small', {}, widgetSummary(w))),
-      h('span', { class: 'rz', title: 'Resize' }));
+      ...['n', 'e', 's', 'w'].map((dir) => h('span', { class: 'rzh', 'data-dir': dir })),
+      h('span', { class: 'rz', 'data-dir': 'se', title: 'Resize' }));
     el.style.gridArea = `${at.y + 1} / ${at.x + 1} / span ${hh} / span ${ww}`;
-    el.addEventListener('pointerdown', (e) => startDrag(e, w, i, e.target.classList.contains('rz') ? 'resize' : 'move'));
+    el.addEventListener('pointerdown', (e) => startDrag(e, w, i, e.target.dataset.dir || ''));
 
     if (w.type === 'stack') {
       el.addEventListener('dragover', (e) => {
@@ -2242,6 +2485,7 @@ function renderCanvas(plan = null) {
         ? uprightSpot(p, w.w, w.h, d.minW, d.minH, start ? (o) => start.get(o) || null : undefined)
         : freeSpot(p, w.w, w.h, d.minW, d.minH);
       if (!spot) { toast(t('s.js.noFreeSpace'), true); return; }
+      pushUndo(layoutSnap(p));
       if (start) applyUpright(p, start);
       if (upright) w.upright = spot;
       else { Object.assign(w, spot); delete w.landscapeHidden; }
@@ -2250,19 +2494,50 @@ function renderCanvas(plan = null) {
   })] : []));
 }
 
-function startDrag(e, w, i, mode) {
+// Layout undo (Ctrl+Z): a page's widgets as they were before each move, resize, add or removal, newest last.
+const undoStack = [];
+const layoutSnap = (p = curPage()) => ({ page: p, widgets: JSON.stringify(p.widgets), upright: p.upright });
+function pushUndo(snap) {
+  undoStack.push(snap);
+  if (undoStack.length > 50) undoStack.shift();
+  $('layoutUndo').disabled = false;
+}
+function undoLayout() {
+  let u;
+  // a page deleted since (or settings reverted or reloaded) has nothing left to undo
+  do u = undoStack.pop(); while (u && !cfg.pages.includes(u.page));
+  $('layoutUndo').disabled = !undoStack.length;
+  if (!u) return false;
+  const p = u.page, old = JSON.parse(u.widgets);
+  // Same widgets as before: only their places go back, so an option changed since stays changed.
+  if (old.length === p.widgets.length && old.every((o, i) => o.type === p.widgets[i].type)) {
+    p.widgets.forEach((w, i) => { for (const k of ['x', 'y', 'w', 'h', 'upright', 'landscapeHidden']) if (k in old[i]) w[k] = old[i][k]; else delete w[k]; });
+  } else p.widgets = old;
+  if (u.upright === undefined) delete p.upright; else p.upright = u.upright;
+  selPage = cfg.pages.indexOf(p);
+  if (selWidget >= p.widgets.length) selWidget = -1;
+  changed(); renderPages();
+  return true;
+}
+const hits = (q, x, y, ww, hh) => x < q.x + q.w && q.x < x + ww && y < q.y + q.h && q.y < y + hh;
+
+/** dir: '' moves the widget; otherwise the edges being pulled ('e', 'se', 'n', ...). */
+function startDrag(e, w, i, dir) {
   e.preventDefault();
   const canvas = $('canvas'), p = curPage(), d = widgetDef(w.type);
+  e.currentTarget.focus({ preventScroll: true }); // so the arrow keys work on the widget just clicked
   if (selWidget !== i) { selWidget = i; renderInspector(); }
   canvas.querySelectorAll('.wb').forEach((b) => b.classList.toggle('sel', b.dataset.i === String(i)));
   // Upright on the automatic layout a click only selects. Once the pointer really moves, the canvas shows the places
   // the page's own layout would start from (uprightPlan); they become the page's own only when the widget has
   // actually been moved or resized, and the automatic layout comes back when it was not.
   let plan = uprightOn() && !ownUpright(p) ? uprightPlan(p) : null;
-  const sx = e.clientX, sy = e.clientY, r0 = canvas.getBoundingClientRect();
+  const sx = e.clientX, sy = e.clientY, r0 = canvas.getBoundingClientRect(), snap = layoutSnap(p);
   // half a cell of the grid drawn now counts as a real move
   const slopX = r0.width / (+canvas.dataset.cols || gridCols()) / 2, slopY = r0.height / (+canvas.dataset.rows || gridRows()) / 2;
   let at, cols, rows, cw, ch, s, el, started = !plan, moved = false, converted = false, stuck = false;
+  // the widget moved out of the way: where it was (home) and where it went (to)
+  let swap = null;
   const begin = () => {
     if (plan) renderCanvas(plan);
     at = plan ? plan.get(w) : place(w);
@@ -2270,9 +2545,24 @@ function startDrag(e, w, i, mode) {
     const r = canvas.getBoundingClientRect();
     cols = gridCols(); rows = gridRows(); cw = r.width / cols; ch = r.height / rows; s = { ...at };
     el = canvas.querySelector(`.wb[data-i="${i}"]`);
+    canvas.classList.add('dragging');
     return true;
   };
   if (!plan && !begin()) return;
+  const paint = (o, q) => {
+    const b = canvas.querySelector(`.wb[data-i="${p.widgets.indexOf(o)}"]`);
+    if (b) b.style.gridArea = `${q.y + 1} / ${q.x + 1} / span ${Math.max(1, Math.min(q.h, rows - q.y))} / span ${Math.max(1, Math.min(q.w, cols - q.x))}`;
+    return b;
+  };
+  /** Dropped onto one other widget: it takes the dragged widget's starting corner, if it fits there whole. */
+  const swapFor = (x, y, ww, hh, at2) => {
+    const others = p.widgets.filter((o) => o !== w && at2(o) && hits(at2(o), x, y, ww, hh));
+    if (others.length !== 1) return null;
+    const o = others[0], q = at2(o), to = { x: s.x, y: s.y };
+    if (q.y + q.h > rows || to.x + q.w > cols || to.y + q.h > rows || hits({ ...to, w: q.w, h: q.h }, x, y, ww, hh)) return null;
+    if (p.widgets.some((r) => r !== w && r !== o && at2(r) && hits(at2(r), to.x, to.y, q.w, q.h))) return null;
+    return { o, at: q, home: { x: q.x, y: q.y }, to };
+  };
   const onMove = (ev) => {
     if (stuck) return;
     if (!started) {
@@ -2287,33 +2577,115 @@ function startDrag(e, w, i, mode) {
     // and its saved place there belongs to a taller screen: it does not move or resize vertically here, because
     // clamping it to the visible rows would quietly move or shorten it on the tablet.
     const clipped = s.y + s.h > rows;
-    if (mode === 'move') {
+    const minW = Math.min(d.minW, cols), minH = Math.min(d.minH, rows);
+    if (!dir) {
       if (dx) x = Math.max(0, Math.min(cols - ww, s.x + dx));
       if (dy && !clipped) y = Math.max(0, Math.min(rows - hh, s.y + dy));
     } else {
-      if (dx) ww = Math.max(Math.min(d.minW, cols), Math.min(cols - s.x, s.w + dx));
-      if (dy && !clipped) hh = Math.max(Math.min(d.minH, rows), Math.min(rows - s.y, s.h + dy));
+      if (dx && dir.includes('e')) ww = Math.max(minW, Math.min(cols - s.x, s.w + dx));
+      if (dx && dir.includes('w')) { x = Math.min(s.x + s.w - minW, Math.max(0, s.x + dx)); ww = s.w + s.x - x; }
+      if (dy && !clipped && dir.includes('s')) hh = Math.max(minH, Math.min(rows - s.y, s.h + dy));
+      if (dy && !clipped && dir.includes('n')) { y = Math.min(s.y + s.h - minH, Math.max(0, s.y + dy)); hh = s.h + s.y - y; }
     }
+    if (x === at.x && y === at.y && ww === at.w && hh === at.h) return;
     const start = plan, at2 = start ? (o) => start.get(o) || null : place;
-    if ((x !== at.x || y !== at.y || ww !== at.w || hh !== at.h) && !overlaps(p, w, x, y, ww, hh, at2)) {
-      // the first real change upright makes the places shown the page's own layout
-      if (plan) { applyUpright(p, plan); plan = null; converted = true; }
-      Object.assign(at, { x, y, w: ww, h: hh });
-      el.style.gridArea = `${y + 1} / ${x + 1} / span ${Math.max(1, Math.min(hh, rows - y))} / span ${Math.max(1, Math.min(ww, cols - x))}`;
-      moved = true;
+    // a widget swapped out of the way goes back home once the dragged one moves on
+    const back = swap;
+    if (back) { Object.assign(back.at, back.home); swap = null; }
+    if (overlaps(p, w, x, y, ww, hh, at2) && (dir || !(swap = swapFor(x, y, ww, hh, at2)))) {
+      if (back) { Object.assign(back.at, back.to); swap = back; } // blocked: keep the swap as it was
+      return;
     }
+    if (back) paint(back.o, back.at)?.classList.remove('swap');
+    // the first real change upright makes the places shown the page's own layout
+    if (plan) { applyUpright(p, plan); plan = null; converted = true; }
+    Object.assign(at, { x, y, w: ww, h: hh });
+    paint(w, at);
+    if (swap) { Object.assign(swap.at, swap.to); paint(swap.o, swap.at)?.classList.add('swap'); }
+    moved = true;
   };
   const onUp = () => {
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
-    if (moved) { changed(); if (converted) renderCanvas(); renderInspector(); }
-    else if (started && plan) renderCanvas(); // nothing changed: back to the automatic layout
+    canvas.classList.remove('dragging');
+    canvas.querySelector('.wb.swap')?.classList.remove('swap');
+    if (moved) { pushUndo(snap); changed(); if (converted) renderCanvas(); renderInspector(); return; }
+    if (started && plan) renderCanvas(); // nothing changed: back to the automatic layout
+    // a click that only selected: bring the widget's options into view under the canvas, once, without a drag under way
+    const ins = $('inspector');
+    if (ins && ins.getBoundingClientRect().top > innerHeight - 200)
+      $('stage').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
 }
 
-let palQuery = '';
+/** Arrow keys move the focused widget a cell; with Shift they grow or shrink it from its bottom-right corner. */
+function nudgeWidget(i, dx, dy, resize) {
+  const p = curPage(), w = p.widgets[i], d = widgetDef(w.type);
+  const start = uprightOn() && !ownUpright(p) ? uprightPlan(p) : null;
+  const at2 = start ? (o) => start.get(o) || null : place;
+  const cur = at2(w);
+  if (!cur) return;
+  const cols = gridCols(), rows = gridRows();
+  const n = resize ? { ...cur, w: cur.w + dx, h: cur.h + dy } : { ...cur, x: cur.x + dx, y: cur.y + dy };
+  // as in the inspector, only the axis being changed has to fit the rows shown (a tablet row can stay clipped)
+  const fits = dx ? n.x >= 0 && n.w >= Math.min(d.minW, cols) && n.x + n.w <= cols : n.y >= 0 && n.h >= Math.min(d.minH, rows) && n.y + n.h <= rows;
+  if (!fits || overlaps(p, w, n.x, n.y, n.w, n.h, at2)) return;
+  const snap = layoutSnap(p);
+  if (start) applyUpright(p, start);
+  Object.assign(cur, n);
+  pushUndo(snap); selWidget = i; changed(); renderCanvas(); renderInspector();
+  $('canvas').querySelector(`.wb[data-i="${i}"]`)?.focus();
+}
+
+function removeWidget(i) {
+  const p = curPage();
+  pushUndo(layoutSnap(p));
+  p.widgets.splice(i, 1); tidyUpright(p); selWidget = -1; changed(); renderCanvas(); renderInspector();
+  $('pageTabs').querySelectorAll('.pt-n')[selPage].textContent = p.widgets.length;
+}
+
+$('canvas').addEventListener('keydown', (e) => {
+  const el = e.target.closest?.('.wb');
+  if (!el || !cfg) return;
+  const i = +el.dataset.i;
+  if (e.key === 'Delete') { e.preventDefault(); removeWidget(i); return; }
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selWidget = i; renderCanvas(); renderInspector(); $('canvas').querySelector(`.wb[data-i="${i}"]`)?.focus(); return; }
+  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  nudgeWidget(i, step[0], step[1], e.shiftKey);
+});
+// A widget dragged from the catalog lands on the cell under the pointer (a Smart Stack under it takes it instead).
+$('canvas').addEventListener('dragover', (e) => {
+  if (!cfg || !e.dataTransfer.types.includes('application/phonebox-widget-type')) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'copy';
+  $('canvas').classList.add('drop');
+});
+$('canvas').addEventListener('dragleave', (e) => { if (!$('canvas').contains(e.relatedTarget)) $('canvas').classList.remove('drop'); });
+$('canvas').addEventListener('drop', (e) => {
+  const canvas = $('canvas');
+  canvas.classList.remove('drop');
+  if (e.defaultPrevented || !cfg) return;
+  const d = catalog.widgets.find((cw) => cw.type === e.dataTransfer.getData('application/phonebox-widget-type'));
+  if (!d) return;
+  e.preventDefault();
+  const r = canvas.getBoundingClientRect();
+  addWidget(d, { x: Math.floor((e.clientX - r.left) / r.width * (+canvas.dataset.cols || gridCols())), y: Math.floor((e.clientY - r.top) / r.height * (+canvas.dataset.rows || gridRows())) });
+});
+$('layoutUndo').append(icon('rotate-ccw', 'm'), tc('Undo'));
+$('layoutUndo').title = 'Ctrl+Z';
+$('layoutUndo').onclick = undoLayout;
+document.addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z' || !cfg) return;
+  // text fields keep their own undo
+  if (!$('pages').classList.contains('on') || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  if (undoLayout()) e.preventDefault();
+});
+
+let palQuery = '', moreOptsOpen = false;
 function renderPalette() {
   const q = palQuery.trim().toLowerCase();
   const list = catalog.widgets.filter((d) => !q || `${d.name} ${d.desc} ${d.type} ${d.category}`.toLowerCase().includes(q));
@@ -2333,10 +2705,25 @@ function renderPalette() {
       h('span', { class: 'pal-ico' }, rich(d.icon)), h('span', {}, h('b', {}, d.name), h('small', {}, d.desc))))]) : [h('p', { class: 'hint' }, t('s.js.noWidgetMatch'))]));
 }
 
-function addWidget(d) {
+/** A d.w × d.h place (or smaller, down to the minimum) with its top-left corner at the cell a widget was dropped on. */
+function dropSpot(p, d, cx, cy) {
+  const cols = gridCols(), rows = gridRows();
+  for (let hh = Math.min(d.h, rows); hh >= Math.min(d.minH, rows); hh--)
+    for (let ww = Math.min(d.w, cols); ww >= Math.min(d.minW, cols); ww--) {
+      const x = Math.max(0, Math.min(cx, cols - ww)), y = Math.max(0, Math.min(cy, rows - hh));
+      if (!overlaps(p, null, x, y, ww, hh)) return { x, y, w: ww, h: hh };
+    }
+  return null;
+}
+
+/** cell: where it was dropped on the canvas; without one (or no room there) the first free spot. */
+function addWidget(d, cell = null) {
   const p = curPage();
-  const spot = newWidgetSpot(p, d.w, d.h, d.minW, d.minH);
+  let spot = cell && !uprightOn() ? dropSpot(p, d, cell.x, cell.y) : null;
+  if (spot && ownUpright(p)) { const u = uprightSpot(p, d.w, d.h, d.minW, d.minH); if (u) spot.upright = u; }
+  spot ||= newWidgetSpot(p, d.w, d.h, d.minW, d.minH);
   if (!spot) { toast(t('s.js.noFreeSpace'), true); return; }
+  pushUndo(layoutSnap(p));
   p.widgets.push({ id: '', type: d.type, ...spot, options: defaultOptions(d.type) });
   tidyUpright(p);
   selWidget = p.widgets.length - 1;
@@ -2365,19 +2752,26 @@ function renderInspector() {
       // Check the axis being edited: a widget clipped by this view (it runs onto tablet rows) can still change its column.
       const horizontal = key === 'x' || key === 'w';
       if ((horizontal ? n.x + n.w > gridCols() : n.y + n.h > gridRows()) || overlaps(p, w, n.x, n.y, n.w, n.h, start ? (o) => start.get(o) || null : place)) { toast(t('s.js.doesNotFit'), true); e.target.value = cur[key]; return; }
+      pushUndo(layoutSnap(p));
       if (start) applyUpright(p, start);
       cur[key] = v; changed(); renderCanvas();
     } }));
+  const shown = d.options.filter((o) => optionShown(w, d, o));
+  const field = (o) => [...(o.section ? [h('h4', { class: 'opt-section' }, o.section)] : []), optionField(w, o)];
+  // A widget with many options keeps its first four in view and folds the rest away (one already in sections is not).
+  const main = shown.length > 5 && !shown.some((o) => o.section) ? shown.slice(0, 4) : shown, more = shown.slice(main.length);
   box.replaceChildren(
     h('div', { class: 'row', style: { justifyContent: 'space-between', marginBottom: '8px' } },
       h('h3', { style: { margin: 0 } }, rich(`${d.icon} ${d.name}`)),
       h('div', { class: 'row', style: { gap: '6px' } },
         ...(at ? [h('button', { class: 'btn sm', title: uprightOn() && gridLib.landscapePlace(w) ? t('s.js.leaveOffUprightHint') : undefined, onclick: () => {
+          const snap = layoutSnap(p);
           if (uprightOn()) {
             const start = autoPlan();
             if (start) applyUpright(p, start);
             delete w.upright;
           } else w.landscapeHidden = true;
+          pushUndo(snap);
           tidyUpright(p);
           selWidget = -1;
           changed(); renderCanvas(); renderInspector();
@@ -2388,16 +2782,18 @@ function renderInspector() {
           const copy = { ...JSON.parse(JSON.stringify(w)), id: '', ...spot };
           if (!spot.upright) delete copy.upright;
           delete copy.landscapeHidden;
+          pushUndo(layoutSnap(p));
           p.widgets.push(copy); tidyUpright(p); selWidget = p.widgets.length - 1; changed(); renderCanvas(); renderInspector();
         } }, t('s.js.dup')),
-        h('button', { class: 'btn sm danger', onclick: () => {
-          p.widgets.splice(selWidget, 1); tidyUpright(p); selWidget = -1; changed(); renderCanvas(); renderInspector();
-        } }, t('s.js.remove')))),
+        h('button', { class: 'btn sm danger', onclick: () => removeWidget(selWidget) }, t('s.js.remove')))),
     h('p', { class: 'hint', style: { margin: '0 0 12px' } }, d.desc),
-    ...d.options.filter((o) => optionShown(w, d, o)).flatMap((o) => [...(o.section ? [h('h4', { class: 'opt-section' }, o.section)] : []), optionField(w, o)]),
+    ...main.flatMap(field),
+    ...(more.length ? [h('details', { class: 'more-opts', open: moreOptsOpen, ontoggle: (e) => { moreOptsOpen = e.target.open; } },
+      h('summary', {}, `${t('panel.showMore')} (${more.length})`), ...more.flatMap(field))] : []),
     appearanceEditor(w, () => [cfg.display?.appearance, p.appearance], t('s.js.widgetAppearance'), true),
     h('div', { class: 'row', style: { gap: '8px' } }, num('x', t('s.js.col'), 0, gridCols() - 1), num('y', t('s.js.row'), 0, gridRows() - 1),
-      num('w', t('s.js.width'), d.minW, gridCols()), num('h', t('s.js.height'), d.minH, gridRows())));
+      num('w', t('s.js.width'), d.minW, gridCols()), num('h', t('s.js.height'), d.minH, gridRows())),
+    h('p', { class: 'hint', style: { margin: '4px 0 0' } }, tc('Arrow keys move the selected widget, Shift + arrow keys resize it, Delete removes it. Drop a widget on another one to swap them. Ctrl+Z undoes a layout change.')));
 }
 
 function renderStackWidgetsOption(w, o) {
@@ -3121,6 +3517,12 @@ async function loadPhones(renderList = true) {
   if (!previewPhones.some(p => p.id === previewDeviceId)) previewDeviceId = '';
   if (!previewPhones.some(p => p.id === automaticPreviewDeviceId))
     automaticPreviewDeviceId = previewPhones[0]?.id ?? '';
+  // Until a screen is picked, edit on the grid of the tablet that is connected (its rows, as the panel works them out).
+  if (!editorScreenPicked && cfg && gridLib && tabletRowsOn() && previewPhones.length) {
+    const v = previewViewport(EDITOR_SCREENS.phone), rows = gridLib.designGrid(v.width, v.height, { tabletRows: true }).rows;
+    const id = ['tablet', 'wide'].find((k) => EDITOR_SCREENS[k].rows === rows);
+    if (id && id !== editorScreenId) { editorScreenId = id; renderCanvas(); }
+  }
   syncPreviewViewports();
   if (renderList) renderPhones();
 }

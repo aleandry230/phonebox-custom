@@ -83,3 +83,34 @@ html.beat-3 .radio-eq i:nth-child(1),html.beat-2 .radio-eq i:nth-child(2),html.b
   .deck-media-header~.deck-toolbar{gap:3px}
   .deck-media-header~.deck-toolbar>.deck-button{flex:1;min-width:0;min-height:26px;padding:0}
 }
+
+/* default theme: channels as soft tiles without outlines, a big light level, a tonal mute button (see style.css) */
+:where(body[data-theme="default"]:not(.e-ink)) .deck-channel{background:rgba(255,255,255,.035);border-color:transparent;border-radius:var(--r-md,14px)}
+:where(body[data-theme="default"]:not(.e-ink)) :is(.deck-button,.deck-hold):not(.selected):not([aria-pressed=true]){border-color:transparent;background:rgba(255,255,255,.06)}
+:where(body[data-theme="default"]:not(.e-ink)) .deck-vertical .deck-channel{padding:12px 8px 10px;gap:10px}
+:where(body[data-theme="default"]:not(.e-ink)) .deck-vertical .deck-value{font-size:clamp(20px,9cqmin,36px);font-weight:300;letter-spacing:-.02em}
+:where(body[data-theme="default"]:not(.e-ink)) .deck-vertical .deck-channel-name{color:var(--muted);font-weight:600}
+:where(body[data-theme="default"]:not(.e-ink)) .deck-vertical .deck-mute{border-radius:999px;width:44px;min-width:44px;height:44px}
+:where(body[data-theme="default"]:not(.e-ink)) .deck-vertical .deck-slider::-webkit-slider-runnable-track{background:linear-gradient(to top,rgba(255,255,255,.78) var(--p,0%),rgba(255,255,255,.1) var(--p,0%))}
+
+/* custom: application mixer, layout "faders" (option layout: 'faders'): one row per app with its icon, its name over
+   the level meter, a wide fader reached through a hold-to-drag cover (.deck-guard), the level and a round mute */
+.deck-faders{justify-content:center;gap:clamp(6px,2.4cqh,14px)}
+.deck-faders .deck-channel{flex:1 1 0;min-height:52px;max-height:92px;display:grid;grid-template-columns:auto minmax(0,24%) minmax(0,1fr) 2.4em auto;align-items:center;column-gap:clamp(10px,2.6cqw,22px);padding:4px clamp(10px,2cqw,18px)}
+.deck-fico{width:clamp(30px,10cqh,44px);height:clamp(30px,10cqh,44px);border-radius:28%;display:grid;place-items:center;overflow:hidden;color:#fff;font-size:clamp(13px,4.4cqh,19px);font-weight:700}
+.deck-fico img{width:100%;height:100%;object-fit:contain}
+.deck-fname{min-width:0;display:flex;flex-direction:column;gap:7px}
+.deck-faders .deck-channel-name{font-size:clamp(13px,4.4cqh,19px);font-weight:600}
+.deck-faders .deck-meter{height:3px;max-width:8em}
+.deck-ftrack{position:relative;display:flex;align-items:center;min-width:0;align-self:stretch}
+.deck-ftrack .deck-slider{pointer-events:none;height:100%;min-height:40px}
+.deck-guard{position:absolute;inset:0;touch-action:pan-x pan-y;cursor:pointer}
+.deck-faders .deck-slider::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(to right,color-mix(in srgb,var(--text,#fff) 85%,transparent) var(--p,0%),color-mix(in srgb,var(--text,#fff) 10%,transparent) var(--p,0%))}
+.deck-faders .deck-slider::-webkit-slider-thumb{width:26px;height:26px;margin-top:-8px;background:var(--text,#fff)}
+.deck-faders .deck-value{font-size:clamp(16px,5.4cqh,26px);font-weight:300;text-align:end;letter-spacing:-.02em}
+.deck-faders .deck-mute{width:46px;min-width:46px;height:46px;border-radius:50%}
+.deck-faders .deck-muted .deck-slider::-webkit-slider-runnable-track{background:linear-gradient(to right,color-mix(in srgb,var(--text,#fff) 28%,transparent) var(--p,0%),color-mix(in srgb,var(--text,#fff) 8%,transparent) var(--p,0%))}
+.deck-faders .deck-muted :is(.deck-value,.deck-channel-name){color:var(--muted,#94a3b8)}
+.deck-faders .deck-muted .deck-fico{opacity:.45;filter:grayscale(1)}
+.deck-faders .deck-muted .deck-slider::-webkit-slider-thumb{background:color-mix(in srgb,var(--text,#fff) 45%,#000)}
+.deck-faders .deck-muted .deck-mute{border-color:transparent;background:rgba(239,68,68,.2);color:#f87171}

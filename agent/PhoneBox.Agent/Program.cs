@@ -85,6 +85,7 @@ builder.Services.AddSingleton<AudioControl>();
 builder.Services.AddSingleton<AppCatalog>();
 builder.Services.AddSingleton(_ => new ShortcutIconUploads(Path.Combine(configDir, "icons")));
 builder.Services.AddSingleton(_ => new WallpaperStore(configDir));
+builder.Services.AddSingleton(_ => new PageBackdropStore(Path.Combine(configDir, "backdrops")));
 builder.Services.AddSingleton<PairingCodes>();
 // The iOS app's cable link: usbmuxd reaches the app's loopback relay, and each authenticated pipe carries the
 // panel's TLS to the Wi-Fi listener above (see IosUsbBridge). It starts on its own and is quiet without an iPhone.
@@ -467,7 +468,7 @@ app.MapGet("/api/settings", (HttpRequest req, ConfigStore cfg, HttpResponse res)
     return Results.Text(settings.ToJsonString(ConfigStore.WriteOpts), "application/json; charset=utf-8");
 });
 
-app.MapPut("/api/settings", async (HttpRequest req, ConfigStore cfg, ControlDeck deck, PhotoFrame photos, CameraFeeds cameras, ShortcutIconUploads icons, ILogger<Program> log, CancellationToken ct) =>
+app.MapPut("/api/settings", async (HttpRequest req, ConfigStore cfg, ControlDeck deck, PhotoFrame photos, CameraFeeds cameras, ShortcutIconUploads icons, PageBackdropStore backdrops, ILogger<Program> log, CancellationToken ct) =>
 {
     if (req.ContentType?.StartsWith("application/json") != true) return Results.StatusCode(415);
     using var r = new StreamReader(req.Body);
@@ -517,6 +518,7 @@ app.MapPut("/api/settings", async (HttpRequest req, ConfigStore cfg, ControlDeck
     cameras.SettingsSaved();
     deck.ReconcileRadios(waitForGate: true);
     icons.Cleanup(() => cfg.Get().Shortcuts.Select(s => s.Id)); // drop uploads for shortcuts that got deleted
+    backdrops.Cleanup(cfg.Get().Pages.Select(p => p.Id)); // and backdrop pictures of deleted pages
     ShortcutIcons.ClearHasIconCache();
     log.LogInformation("settings saved");
     return Results.Ok(new { version = savedVersion.ToString(CultureInfo.InvariantCulture) });
@@ -571,6 +573,31 @@ app.MapPost("/api/widget/{pageId}/{widgetId}/checklist", (string pageId, string 
         200 => Results.Ok(new { version = r.Version, items = r.Items }),
         404 => Results.NotFound(new { error = r.Error }),
         409 => Results.Json(new { error = r.Error }, statusCode: StatusCodes.Status409Conflict),
+        _ => Results.BadRequest(new { error = r.Error }),
+    };
+});
+
+// The phone's layout write (the panel's edit mode, LayoutEdit): page order, which pages show, and each page's widgets
+// with the options the phone may set. Nothing else of the settings. Query string only, like the writes above.
+app.MapPost("/api/layout", (string? layout, string? version, ConfigStore cfg, ControlDeck deck, PhotoFrame photos, CameraFeeds cameras, ILogger<Program> log) =>
+{
+    long? expected = long.TryParse(version, NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) ? v : null;
+    LayoutEdit.Result r;
+    lock (IconCommit) r = LayoutEdit.Apply(cfg, layout, expected);
+    if (r.Status == 200)
+    {
+        // pages shown or hidden and widgets removed switch features on and off, as a save in the settings page does
+        deck.StopDisabledControls();
+        photos.SettingsSaved();
+        cameras.SettingsSaved();
+        deck.ReconcileRadios(waitForGate: true);
+        log.LogInformation("layout saved from the phone");
+    }
+    return r.Status switch
+    {
+        200 => Results.Ok(new { version = r.Version }),
+        409 => Results.Json(new { error = r.Error }, statusCode: StatusCodes.Status409Conflict),
+        413 => Results.Json(new { error = r.Error }, statusCode: StatusCodes.Status413PayloadTooLarge),
         _ => Results.BadRequest(new { error = r.Error }),
     };
 });
@@ -1302,7 +1329,7 @@ app.MapGet("/api/spectrum", (SpectrumAnalyzer spectrum) =>
 app.MapGet("/api/widget/{page}/{widget}", (string page, string widget, bool? force, CommandRunner runner) =>
     runner.Get(page, widget, force == true) is { } r ? Results.Json(r) : Results.NotFound());
 
-app.MapGet("/api/config", (ConfigStore cfg, HttpRequest req, ShortcutIconUploads icons, WallpaperStore wallpaper) =>
+app.MapGet("/api/config", (ConfigStore cfg, HttpRequest req, ShortcutIconUploads icons, WallpaperStore wallpaper, PageBackdropStore backdrops) =>
 {
     var settings = cfg.Get();
     var standby = req.HttpContext.Connection.LocalPort == usb.Port && usb.MatchesPhone(settings.DeviceSerial, req.Headers.Authorization);
@@ -1310,7 +1337,7 @@ app.MapGet("/api/config", (ConfigStore cfg, HttpRequest req, ShortcutIconUploads
     {
         version = cfg.Version.ToString(),
         config = settings.ToPublic(req.Headers["X-PhoneBox-Device"].ToString(),
-            s => icons.Revision(s.Id) is { } up ? (up, true) : (ShortcutIcons.Revision(s), false), wallpaper.Revision(), standby)
+            s => icons.Revision(s.Id) is { } up ? (up, true) : (ShortcutIcons.Revision(s), false), wallpaper.Revision(), standby, backdropRev: backdrops.Revision)
     });
 });
 
@@ -1354,6 +1381,49 @@ app.MapDelete("/api/settings/wallpaper", (HttpRequest req, ConfigStore cfg, Wall
         if (cfg.VersionConflict(req.Headers["X-Config-Version"])) return Results.Json(new { error = ConfigStore.Conflict }, statusCode: StatusCodes.Status409Conflict);
         var error = wallpaper.Remove();
         cfg.Touch(); // also when a file stayed: the panel must load whatever is there now
+        return error is null ? Results.Ok(new { version = cfg.VersionText })
+            : Results.Json(new { error, version = cfg.VersionText }, statusCode: StatusCodes.Status409Conflict);
+    }
+});
+
+// A page's backdrop picture (Settings › Pages › Backdrop): like the wallpaper, one picture per page id, asked with ?v=<revision>.
+app.MapGet("/api/pagebg", (string id, PageBackdropStore backdrops, HttpResponse res, string? v) =>
+{
+    if (backdrops.For(id).Read() is not { } found) return Results.NotFound();
+    res.Headers.CacheControl = v == WallpaperStore.ContentRevision(found.Bytes).ToString(System.Globalization.CultureInfo.InvariantCulture)
+        ? "private, max-age=31536000, immutable" : "no-store";
+    res.Headers.XContentTypeOptions = "nosniff";
+    return Results.File(found.Bytes, found.ContentType);
+});
+// Uploading and removing it, local only like the rest of /api/settings; only for a page that is saved in the settings.
+app.MapPost("/api/settings/pagebg", async (string id, HttpRequest req, ConfigStore cfg, PageBackdropStore backdrops) =>
+{
+    var configVersion = req.Headers["X-Config-Version"].ToString();
+    if (cfg.VersionConflict(configVersion)) return Results.Json(new { error = ConfigStore.Conflict }, statusCode: StatusCodes.Status409Conflict);
+    if (id.Length == 0 || !cfg.Get().Pages.Any(p => p.Id == id)) return Results.BadRequest(new { error = "Save the page first, then upload its picture" });
+    var bytes = await WallpaperStore.ReadBounded(req.Body);
+    lock (IconCommit)
+    {
+        if (cfg.VersionConflict(configVersion)) return Results.Json(new { error = ConfigStore.Conflict }, statusCode: StatusCodes.Status409Conflict);
+        var store = backdrops.For(id);
+        var before = store.Revision();
+        if (store.Save(bytes) is { } err)
+        {
+            if (store.Revision() == before) return Results.BadRequest(new { error = err });
+            cfg.Touch();
+            return Results.Json(new { error = err, version = cfg.VersionText }, statusCode: StatusCodes.Status409Conflict);
+        }
+        cfg.Touch();
+        return Results.Ok(new { version = cfg.VersionText });
+    }
+});
+app.MapDelete("/api/settings/pagebg", (string id, HttpRequest req, ConfigStore cfg, PageBackdropStore backdrops) =>
+{
+    lock (IconCommit)
+    {
+        if (cfg.VersionConflict(req.Headers["X-Config-Version"])) return Results.Json(new { error = ConfigStore.Conflict }, statusCode: StatusCodes.Status409Conflict);
+        var error = backdrops.For(id).Remove();
+        cfg.Touch();
         return error is null ? Results.Ok(new { version = cfg.VersionText })
             : Results.Json(new { error, version = cfg.VersionText }, statusCode: StatusCodes.Status409Conflict);
     }

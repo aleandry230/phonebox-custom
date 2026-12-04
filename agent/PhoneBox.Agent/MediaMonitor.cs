@@ -19,6 +19,7 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log) : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
+        DoNotDisturb.PauseMedia = PauseAsync;
         try
         {
             while (!ct.IsCancellationRequested)

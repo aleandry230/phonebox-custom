@@ -1,5 +1,6 @@
-import { $, API, D, LEVEL_COLOR, alarmWake, isWorkBuddyApproval, approvals, lightOf, phoneMediaArt, phoneMediaControl, phoneAudio, phoneMute, phoneVolume, setMediaChoice, swapOn, swapPhone, LOCALE, mediaHtml, METRICS, PANEL_HEADERS, PREVIEW, Q_STYLE, S_ORDER, agentClock, ago, api, bridge, averageColor, buildLayout, buzz, cfg, chime, cfgVersion, chart, whiteChartDash, color, cssVar, currentProcessesSort, emit, fillIcon, fmtClock, clockPeriod, fmtDur, fmtHM, fmtMem, fmtReset, fmtTime, fmtValue, gotoProcesses, gpuMem, gpusOf, h, en, haptic, hasProcessesPage, hist, hour12, icon, keyButton, setKeyFace, labelled, levelOf, media, mediaPosMs, metricText, online, openSheet, paceInfo, pad, prRow, pushView, quotaProviders, quotaWanted, r1, swapGb, registerProcessesSorter, renderStatus, ringSvg, setArtColor, configMark, configReadSince, localWriteStored, setMediaState, setVolDragging, shortDur, shortGpu, store, t, tick, toast, volDragging, wxBlock, wxDeg, wxIcon, emo, rich, tp, tpv, quotaText, providersFor, pages, curPage, gotoPageRef } from '../main.js';
+import { $, API, D, LEVEL_COLOR, alarmWake, isWorkBuddyApproval, approvals, lightOf, phoneMediaArt, phoneMediaControl, phoneAudio, phoneMute, phoneVolume, setMediaChoice, swapOn, swapPhone, LOCALE, mediaHtml, METRICS, PANEL_HEADERS, PREVIEW, Q_STYLE, S_ORDER, agentClock, ago, api, bridge, averageColor, buildLayout, buzz, cfg, chime, cfgVersion, chart, whiteChartDash, color, cssVar, currentProcessesSort, emit, fillIcon, fmtClock, clockPeriod, fmtDur, fmtHM, fmtMem, fmtReset, fmtResetDay, fmtTime, fmtValue, gotoProcesses, gpuMem, gpusOf, h, en, haptic, hasProcessesPage, hist, hour12, icon, keyButton, setKeyFace, labelled, levelOf, media, mediaPosMs, metricText, online, openSheet, paceInfo, pad, prRow, pushView, quotaProviders, quotaWanted, r1, swapGb, registerProcessesSorter, renderStatus, ringSvg, setArtColor, configMark, configReadSince, localWriteStored, setMediaState, setVolDragging, shortDur, shortGpu, store, t, tick, toast, volDragging, wxBlock, wxDeg, wxIcon, emo, rich, tp, tpv, quotaText, providersFor, pages, curPage, gotoPageRef } from '../main.js';
 import { W } from '../registry.js';
+import { forecast } from '../forecast.js';
 import { weekStartDay } from './time.js';
 import { invalidateDeckState } from './controls.js';
 import { parseWidgets } from './stack.js';
@@ -26,9 +27,18 @@ W.clock = {
     const hh = h('span', 'hh', '--'), colon = h('span', 'colon', ':'), mm = h('span', 'mm', '--'), ss = h('span', 'sec'), ap = h('span', 'ap');
     const date = o.date !== false ? h('div', 'date') : null;
     const wx = o.weather !== false ? wxBlock() : null;
-    box.classList.toggle('clock-centered', o.align === 'center');
-    box.append(status || '', h('div', 'clock', hh, colon, mm, ss, ap), date || '', wx || '');
-    box.style.setProperty('--tf', (0.84 - (status ? 0.1 : 0) - (date ? 0.11 : 0) - (wx ? 0.2 : 0)).toFixed(2));
+    // "editorial" (custom): centred, bold hours and light minutes, date and weather on one small line under it
+    const editorial = o.style === 'editorial';
+    box.classList.toggle('clock-centered', o.align === 'center' && !editorial);
+    box.classList.toggle('clock-editorial', editorial);
+    if (editorial) {
+      const line = h('div', 'clk-line', date || '', date && wx ? h('span', 'clk-sep', '·') : '', wx || '');
+      box.append(status || '', h('div', 'clock', hh, colon, mm, ss, ap), date || wx ? line : '');
+      box.style.setProperty('--tf', (0.74 - (status ? 0.1 : 0)).toFixed(2));
+    } else {
+      box.append(status || '', h('div', 'clock', hh, colon, mm, ss, ap), date || '', wx || '');
+      box.style.setProperty('--tf', (0.84 - (status ? 0.1 : 0) - (date ? 0.11 : 0) - (wx ? 0.2 : 0)).toFixed(2));
+    }
     return {
       // without the weather line the clock must not make the panel fetch the weather
       needs: wx ? W.clock.needs : W.clock.needs.filter((k) => k !== 'weather'),
@@ -43,7 +53,7 @@ W.clock = {
           // the colon blinks once a second from here, not from a CSS animation: a running animation makes the browser draw a frame
           // on every display refresh (120 a second on some phones) for something that changes once a second
           colon.classList.toggle('dim', now.getSeconds() % 2 === 1);
-          if (date) date.textContent = now.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
+          if (date) date.textContent = now.toLocaleDateString(LOCALE, editorial ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'long', day: 'numeric', month: 'long' });
           if (status && now.getSeconds() % 30 === 0) renderStatus(status, o); // battery
         } else if (kind === 'weather') wx?.update();
         else if (status) renderStatus(status, o);
@@ -112,7 +122,7 @@ W.forecast = {
 // so the pager scrolls and the press ends in a pointercancel). A mouse drags at once. A tap that does not move counts as
 // a press at that point. Once armed, the drag keeps the finger: the page does not scroll under it.
 const HOLD_MS = 300, HOLD_SLOP = 8;
-function holdDrag(el, { start, move, end, cancel }) {
+export function holdDrag(el, { start, move, end, cancel }) {
   let p = null; // { id, x, y, armed, timer } while pressed
   const drop = () => { if (p) clearTimeout(p.timer); p = null; };
   const arm = () => {
@@ -158,6 +168,7 @@ W.media = {
   create(box, { o }) {
     box.innerHTML = mediaHtml();
     box.classList.toggle('media-centered', o.align === 'center');
+    box.classList.toggle('media-bare', o.controls === false); // cover and text only
     const q = (s) => box.querySelector(s);
     const img = q('.art'), vol = q('.volr');
     const sourceIcon = q('.m-source-icon');
@@ -186,6 +197,19 @@ W.media = {
         emit('tick');
       } catch (_) {}
     }));
+    if (o.controls === false) { // no buttons: tap the cover to play / pause, swipe sideways for the next / previous track
+      const press = (a) => q(`[data-media="${a}"]`)?.click();
+      let x0 = null;
+      const top = q('.m-top');
+      top.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+      top.addEventListener('pointerup', (e) => {
+        if (x0 === null) return;
+        const dx = e.clientX - x0; x0 = null;
+        if (Math.abs(dx) > 60) press(dx < 0 ? 'next' : 'prev');
+        else if (e.target.closest('.art-wrap')) press('playpause');
+      });
+      top.addEventListener('pointercancel', () => { x0 = null; });
+    }
     // both the computer and the phone play: a two-sided switch shows which one the widget follows
     q('.m-swap').addEventListener('click', () => { haptic(); setMediaChoice(swapPhone ? 'mac' : 'phone'); });
     // The position bar is a slider. Holding it (touch, mouse) or moving it with the arrow keys shows a bubble with the time
@@ -392,12 +416,18 @@ W.stat = {
     const lbl = h('div', 't-label', tp(m.label));
     const val = h('b', null, '—'), unit = h('small'), sub = h('div', 't-sub', ' ');
     box.append(canvas, lbl, h('div', 't-val', val, unit), sub);
+    // custom: layout 'hero' (style.css): one big thin number over a faint trace, as on the Claude page
+    box.classList.toggle('stat-hero', o.layout === 'hero');
     if (o.metric === 'cpu' || o.metric === 'ram') bindProcessLink(box, o.metric === 'cpu' ? 'cpu' : 'mem');
     return {
       update() {
         const s = D.state;
         if (!s) return;
         const [v, u] = metricText(m, s);
+        const raw = m.val(s);
+        box.classList.toggle('t-none', raw == null); // no reading (FPS without RTSS): a quiet dash
+        box.classList.toggle('t-warn', !!m.hot && raw > m.hot[0] && raw <= m.hot[1]);
+        box.classList.toggle('t-crit', !!m.hot && raw > m.hot[1]);
         val.textContent = v;
         unit.textContent = u;
         const pctVal = m.pct?.(s);
@@ -639,6 +669,43 @@ W.quotas = {
       return card;
     };
 
+    // Hero layout (option layout: 'hero'): the 5-hour window as one big number and a thick bar, the other windows as quiet
+    // rows under it. The state is the bar's colour; words appear only when something needs attention.
+    const stateOf = (l, pace, fc) => l.percent >= 95 || l.severity === 'critical' || fc?.kind === 'runout' || fc?.kind === 'limit' || pace?.cls === 'over' ? 'crit'
+      : l.percent >= 80 || l.severity === 'warning' || pace?.cls === 'fast' ? 'warn' : 'ok';
+    const resetText = (ts) => ts ? t('q.resetIn', { dur: fmtDur(ts - Date.now()) }) + ' · ' + fmtResetDay(ts) : '';
+    // the ghost fill and the notch: where usage would be if spread evenly over the window
+    const bar = (l, pace) => {
+      const b = h('div', 'qh-bar', pace ? h('i', 'qh-ghost') : null, h('b'), pace ? h('i', 'qh-notch') : null);
+      b.style.setProperty('--p', Math.max(0, Math.min(100, l.percent)) + '%');
+      if (pace) b.style.setProperty('--e', (pace.elapsed * 100).toFixed(1) + '%');
+      return b;
+    };
+    const heroParts = (p) => {
+      const main = p.limits.find((l) => l.windowSec === 18000) || p.limits[0];
+      const pace = paceInfo(main);
+      const fc = main.windowSec === 18000 ? forecast(main.percent, main.windowSec, main.resetsAt, Date.now()) : null;
+      const fcText = fc ? (fc.kind === 'runout' ? t('q.runout', { time: fmtHM(new Date(fc.at)) }) : fc.kind === 'safe' ? t('q.safe') : tp('pace.limitReached'))
+        : pace?.cls === 'over' || pace?.cls === 'fast' ? pace.text : '';
+      const b = bar(main, pace);
+      if (pace) b.append(h('span', 'qh-pace', t('q.pace', { n: Math.round(pace.elapsed * 100) })));
+      const hero = h('div', 'qh-main qh-' + stateOf(main, pace, fc),
+        h('div', 'qh-top',
+          h('div', 'qh-num', String(Math.round(main.percent)), h('small', null, '%')),
+          h('div', 'qh-info', h('div', 'qh-label', quotaText(main.label)), h('div', 'qh-reset', resetText(main.resetsAt)),
+            fcText ? h('div', 'qh-fc ' + (fc?.kind || pace.cls), fcText) : null)),
+        b);
+      const rows = h('div', 'qh-rows', ...p.limits.filter((l) => l !== main).map((l) => {
+        const lp = paceInfo(l);
+        return h('div', 'qh-row qh-' + stateOf(l, lp, null),
+          h('div', 'qh-row-top', h('span', 'qh-row-label', quotaText(l.label)), h('span', 'qh-row-pct', String(Math.round(l.percent)), h('small', null, '%'))),
+          bar(l, lp),
+          h('div', 'qh-row-sub', h('span', null, resetText(l.resetsAt)), lp?.cls === 'over' || lp?.cls === 'fast' ? h('span', 'qh-row-warn', lp.text) : null));
+      }));
+      const foot = p.extra || p.error ? h('div', 'q-foot', h('span', p.extra?.startsWith('Limit reached') ? 'q-alert' : null, quotaText(p.extra) || ''), p.error ? h('span', 'q-err', p.error) : h('span')) : null;
+      return [hero, rows.childNodes.length ? rows : null, foot].filter(Boolean);
+    };
+
     const render = () => {
       if (!D.quotas) return;
       const want = getProviders();
@@ -668,24 +735,36 @@ W.quotas = {
         card.style.setProperty('--q', document.body.dataset.theme === 'white' ? st.light || 'var(--muted)' : st.color);
         card.style.flex = needsPaging && ps === 2 ? '1 1 0' : String(Math.max(1, p.limits.length) + 0.3);
         card.appendChild(h('div', 'q-head', h('span', 'q-logo', st.logo), h('span', 'q-name', p.name), h('span', 'q-plan', p.id === 'ollama' ? quotaText(p.plan) : p.plan),
-          p.updatedAt ? h('span', 'q-upd', fmtDur(Date.now() - p.updatedAt) + ' ago') : null));
+          p.updatedAt ? h('span', 'q-upd', t('time.ago', { dur: fmtDur(Date.now() - p.updatedAt) })) : null));
+        if (o.layout === 'hero' && p.limits.length) {
+          card.classList.add('qh');
+          card.append(...heroParts(p));
+          grid.appendChild(card);
+          continue;
+        }
         const compact = p.limits.length >= 4;
         const rings = h('div', 'q-rings' + (compact ? ' q-rings-grid' : ''));
         for (const l of p.limits) {
           const pace = paceInfo(l);
+          const fc = l.windowSec === 18000 ? forecast(l.percent, l.windowSec, l.resetsAt, Date.now()) : null; // the 5 h window only
           const dial = h('div', 'q-dial');
           if (compact) {
             dial.style.width = '86px';
             dial.style.height = '86px';
           }
+          // green -> orange -> red, same 80 / 95 thresholds as before
           if (l.percent >= 95 || l.severity === 'critical') dial.style.setProperty('--qc', 'var(--err)');
           else if (l.percent >= 80 || l.severity === 'warning') dial.style.setProperty('--qc', 'var(--warn)');
+          else if (!compact) dial.style.setProperty('--qc', 'var(--ok)');
           dial.innerHTML = ringSvg(l.percent, pace?.elapsed); // numbers only
           const pctEl = h('div', 'q-pct', String(Math.round(l.percent)), h('small', null, '%'));
           if (compact) pctEl.style.fontSize = 'calc(22px * var(--widget-font-scale, 1))';
           dial.appendChild(pctEl);
           rings.appendChild(h('div', 'q-ring', dial, h('div', 'q-label', quotaText(l.label)), p.id === 'codex' ? h('div', 'q-left', tpv('{n}% left', { n: Math.max(0, Math.round(100 - l.percent)) })) : null, h('div', 'q-reset', fmtReset(l.resetsAt)),
-            pace ? h('div', 'q-pace ' + pace.cls, pace.text) : null));
+            pace ? h('div', 'q-pace ' + pace.cls, pace.text) : null,
+            // the white tick on the ring: where usage would be if spread evenly over the window
+            pace ? h('div', 'q-tickl', h('i'), t('q.pace', { n: Math.round(pace.elapsed * 100) })) : null,
+            fc ? h('div', 'q-fc ' + fc.kind, fc.kind === 'runout' ? t('q.runout', { time: fmtHM(new Date(fc.at)) }) : fc.kind === 'safe' ? t('q.safe') : tp('pace.limitReached')) : null));
         }
         if (!p.limits.length) rings.appendChild(h('div', 'q-reset', tp('No data')));
         card.append(rings);
@@ -1075,11 +1154,13 @@ W.sessions = {
             // inside the name's column, so the bar and the list sit under the meta line across its width
             h('span', 'sess-main', h('span', 'nm', titleOf(s)), h('span', 'sess-meta', [
               folderOf(s),
-              [s.model, s.effort].filter(Boolean).join(' · ') || statusText(s),
+              statusText(s) + (s.waitingFor ? ': ' + s.waitingFor : ''),
+              [s.model, s.effort].filter(Boolean).join(' · '),
               // the running step's name, unless the full list below already shows it (past the 50 steps sent, it doesn't)
               prog ? tpv('{done}/{total} steps', { done: prog.done, total: prog.total })
                 + (prog.current && (detail !== 'full' || !prog.steps?.some((st) => st.status === 'in_progress')) ? ' · ' + prog.current : '') : '',
-            ].filter(Boolean).join(' · ')), bar, list),
+            ].filter(Boolean).join(' · ')),
+              s.startedAt ? h('span', 'sess-meta sess-age', t('sess.activeFor', { dur: shortDur(Date.now() - s.startedAt) })) : null, bar, list),
             h('span', 'ds', shortDur(Date.now() - s.since)),
             stale ? h('span', 'stale-badge', tp('stale')) : null);
           row.type = 'button';

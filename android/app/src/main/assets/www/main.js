@@ -6,6 +6,7 @@ import { W } from './registry.js';
 import './appearance.js';
 import './tones.js';
 import { batteryReminder } from './battery-reminder.js';
+import { editing, enterEdit } from './edit.js';
 import { cached } from './widgets/helpers.js';
 import './widgets/basic.js';
 import './widgets/stack.js';
@@ -157,7 +158,7 @@ export let pushVersion = null;
 export const D = { state: null, quotas: null, llamaswap: null, work: null, procs: null, push: {}, weather: null, calendar: null, notes: store.get('notes', []) };
 
 export const HIST = 90;
-export const hist = { cpu: [], gpu: [], ram: [], swap: [], vram: [], down: [], up: [], ping: [], gputemp: [], cputemp: [], hotspot: [], gpupower: [], gpuclock: [], cpupower: [] };
+export const hist = { cpu: [], gpu: [], ram: [], swap: [], vram: [], down: [], up: [], ping: [], gputemp: [], cputemp: [], hotspot: [], gpupower: [], gpuclock: [], cpupower: [], fps: [] };
 export const pushHist = (k, v) => { const a = hist[k]; a.push(v ?? 0); if (a.length > HIST) a.shift(); };
 // the agent numbers its samples (pc.seq); a state sent again for a media or volume change carries the same one and
 // adds no point, so the charts move once per sample. Agents before seq send none: every state adds a point, as before
@@ -781,6 +782,9 @@ export const METRICS = {
     sub: (s) => (s.pc?.cpuTemp == null ? tp('needs LibreHardwareMonitor') : shortCpu(s.pc?.cpuName)) },
   cpupower: { label: 'CPU POWER', name: 'CPU power', color: '--cpupower', unit: 'W', max: () => Math.max(...hist.cpupower, 50), val: (s) => s.pc?.cpuPower,
     sub: (s) => (s.pc?.cpuPower != null ? shortCpu(s.pc?.cpuName) : s.os === 'windows' ? tp('needs LibreHardwareMonitor') : tp('No power data')) },
+  // the game in front, from RivaTuner Statistics Server (Windows agent); no style.css colour of its own, so GPU clock's
+  fps: { label: 'FPS', name: 'FPS', color: '--gpuclock', unit: 'FPS', max: () => Math.max(240, ...hist.fps), val: (s) => s.pc?.fps,
+    sub: (s) => (s.pc?.fps != null ? tp('Game in front') : tp('needs RivaTuner (RTSS)')) },
 };
 
 export function metricText(m, s) {
@@ -1244,12 +1248,16 @@ export const Q_STYLE = {
   ollama: { color: '#a5b4fc', light: '#4338ca', logo: '◉' },
 };
 
-export function fmtReset(ts) {
-  if (!ts) return '';
+/** The reset's clock time, with the weekday when it is not today. */
+export function fmtResetDay(ts) {
   const d = new Date(ts);
   const hm = fmtHM(d);
-  const day = d.toDateString() === new Date().toDateString() ? hm : d.toLocaleDateString(LOCALE, { weekday: 'short' }) + ' ' + hm;
-  return `${day} · ${t('time.inDur', { dur: fmtDur(ts - Date.now()) })}`;
+  return d.toDateString() === new Date().toDateString() ? hm : d.toLocaleDateString(LOCALE, { weekday: 'short' }) + ' ' + hm;
+}
+
+export function fmtReset(ts) {
+  if (!ts) return '';
+  return `${fmtResetDay(ts)} · ${t('time.inDur', { dur: fmtDur(ts - Date.now()) })}`;
 }
 
 /** Compares the share of the quota used with the share of the window elapsed. */
@@ -2024,7 +2032,14 @@ function pageLayout(page, viewport, designed) {
   return { cols: viewport.cols, rows: packed.rows, at: (w) => packed.pos.get(w) };
 }
 
+// Edit mode (edit.js) draws on the pages as they are: a new config waits until it is done or cancelled.
+let editLock = false;
+export function setEditLock(on) { editLock = on; }
+/** Builds the pages again even when nothing they show changed (edit mode left its frames on them). */
+export function rebuildLayout() { layoutKey = ''; buildLayout(); }
+
 export function buildLayout() {
+  if (editLock) return;
   const theme = applyTheme();
   const enabled = (cfg.pages || []).filter((p) => p.enabled !== false && Array.isArray(p.widgets));
   const next = enabled.length ? enabled : FALLBACK_PAGES;
@@ -2095,6 +2110,29 @@ export function buildLayout() {
       sec.prepend(bg);
       // the tick drives the slideshow: fetch the list, then a new picture every minute on this page only
       photoBg.set(p.id, { id: p.id, layer: imgs, front: 0, inflight: null, order: [], pos: 0, listAt: 0, nextAt: 0, every: 60_000, urls: new Set(), alive: true });
+    }
+    // the page's own backdrop (Settings › Pages › Backdrop): three colours drifting slowly (style.css .page-aurora; the
+    // colours and the speed are custom properties), or a picture uploaded for this page
+    else if (p.backdrop?.mode === 'gradient') {
+      const bd = p.backdrop;
+      const bg = h('div', 'page-bg page-aurora');
+      ['#5a46e6', '#14a0b4', '#be3ca0'].forEach((def, i) => {
+        const c = bd.colors?.[i];
+        bg.style.setProperty(`--bd-${i + 1}`, typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : def);
+      });
+      bg.style.setProperty('--bd-speed', `${Math.max(10, Math.min(300, Number(bd.speed) || 40))}s`);
+      sec.prepend(bg);
+      sec.classList.add('has-backdrop');
+    } else if (p.backdrop?.mode === 'image' && p.backdrop.rev != null) {
+      const bd = p.backdrop;
+      const im = h('img', 'page-bg-img on');
+      im.alt = ''; im.decoding = 'async';
+      im.onerror = () => im.remove(); // no picture (deleted by hand): no broken-image mark
+      im.src = `${API}/pagebg?id=${encodeURIComponent(p.id)}&v=${encodeURIComponent(String(bd.rev))}`;
+      const shade = h('div', 'page-bg-dim');
+      shade.style.setProperty('--pb-dim', String(Math.max(0, Math.min(90, Number(bd.dim) || 0)) / 100));
+      sec.prepend(h('div', 'page-bg', im, shade));
+      sec.classList.add('has-backdrop');
     }
     PhoneBoxAppearance.page(sec, grid, pageAppearance);
     sec.dataset.id = p.id;
@@ -2847,6 +2885,9 @@ export function openOverview() {
   const oc = $('ovConn');
   oc.hidden = PREVIEW || !bridge?.connectionSettings;
   oc.replaceChildren(icon('wifi', 'm'), t('status.wiFi'));
+  const oe = $('ovEdit');
+  oe.hidden = PREVIEW;
+  oe.replaceChildren(icon('settings', 'm'), t('edit.enter'));
   // several paired computers: switch between them here (a USB cable always wins)
   const pcs = pairedPcs();
   $('ovPcs').replaceChildren(...(pcs.length > 1 ? pcs.map((pc) => {
@@ -2877,6 +2918,7 @@ $('nAodExit').addEventListener('click', (e) => { e.stopPropagation(); setAod(fal
 document.body.classList.toggle('aod', aodOn);
 $('ovBridge').addEventListener('click', (e) => { e.stopPropagation(); haptic(); closeOverview(); bridge?.openBridge?.(); });
 $('ovConn').addEventListener('click', (e) => { e.stopPropagation(); haptic(); closeOverview(); bridge?.connectionSettings?.(); });
+$('ovEdit').addEventListener('click', (e) => { e.stopPropagation(); closeOverview(); enterEdit(); });
 
 let dotsHoldTimer = 0, dotsHoldStart = null, heldDots = false;
 // ---- the page bar: the dots shown as buttons with each page's icon and name (Settings › Display › Page navigation)
@@ -3040,7 +3082,9 @@ export let pressAt = null;
 pager.addEventListener('pointerdown', (e) => {
   if (!e.target.classList.contains('grid') && !e.target.classList.contains('page')) return;
   pressAt = [e.clientX, e.clientY];
-  pressTimer = setTimeout(() => { pressAt = null; openOverview(); }, 550);
+  if (editing()) return;
+  // edit mode, or the overview while the dots are hidden (then this press is its only way in, #475)
+  pressTimer = setTimeout(() => { pressAt = null; if (pageBarMode() === 'hidden') openOverview(); else enterEdit(); }, 550);
 });
 pager.addEventListener('pointermove', (e) => { if (pressAt && Math.hypot(e.clientX - pressAt[0], e.clientY - pressAt[1]) > 12) { clearTimeout(pressTimer); pressAt = null; } });
 ['pointerup', 'pointercancel'].forEach((ev) => pager.addEventListener(ev, () => { clearTimeout(pressTimer); pressAt = null; }));
@@ -3862,6 +3906,7 @@ export function applyState(s, replayGen = null) {
       pushHist('gpupower', pc.gpu?.power ?? pc.gpu?.powerPct);
       pushHist('gpuclock', pc.gpu?.clock);
       pushHist('cpupower', pc.cpuPower);
+      pushHist('fps', pc.fps);
     }
   }
   emit('state');
@@ -4057,6 +4102,23 @@ if (!PREVIEW && bridge?.battery) {
 // index.html's boot watchdog waits for this: reaching the end of the module means the panel got through its first
 // render, so a throw anywhere above shows up as a message there instead of a black screen.
 window.__pbUp = true;
+// custom: a greeting over the panel when the app opens (style.css .pb-hello); the panel waits behind it (body.pb-intro)
+{
+  const GREET_NAME = 'Andrea';
+  const hi = document.createElement('div');
+  hi.className = 'pb-hello';
+  hi.innerHTML = '<span>Ciao</span><b></b>';
+  const name = hi.lastChild;
+  name.dataset.name = GREET_NAME; // the glint layer (b::after) draws the same text
+  // one span per letter, so the name comes in letter by letter (--i drives the delay)
+  [...GREET_NAME].forEach((ch, i) => { const c = document.createElement('i'); c.textContent = ch; c.style.setProperty('--i', i); name.appendChild(c); });
+  document.body.classList.add('pb-intro');
+  document.body.appendChild(hi);
+  const reveal = () => { document.body.classList.add('pb-intro-go'); document.body.classList.remove('pb-intro'); };
+  hi.addEventListener('animationstart', (e) => { if (e.animationName === 'pb-hello-out') reveal(); });
+  hi.addEventListener('animationend', (e) => { if (e.animationName === 'pb-hello-out') { hi.remove(); setTimeout(() => document.body.classList.remove('pb-intro-go'), 1200); } });
+  setTimeout(() => { reveal(); hi.remove(); }, 6000); // never leave the panel hidden if an animation event is missed
+}
 // A slow module graph can still arrive after the watchdog spoke: with the boot warning left in place the panel would
 // report a failure while working normally.
 if (window.__pbClear) window.__pbClear('the panel did not finish booting');

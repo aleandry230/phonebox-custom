@@ -153,7 +153,7 @@ public static class Lan
         || path == "/api/stocks" || path == "/api/stocks/minutes"
         || path == "/api/guba"
         // the Synced lyrics widget: the playing track's lyrics (LRCLIB is asked only for a widget with its lookup on)
-        || path == "/api/lyrics" || path == "/api/wallpaper" || path == "/api/llamaswap"
+        || path == "/api/lyrics" || path == "/api/wallpaper" || path == "/api/pagebg" || path == "/api/llamaswap"
         // the MQTT widget: the connection's state, the time of its last message and a kind of error, nothing else (never the
         // broker, the user name or a topic), and its actions, sent by id (the topics and payloads are set on this computer;
         // the agent runs an action only for a widget that lists it with its control option on). The values come through the
@@ -165,6 +165,9 @@ public static class Lan
         || path == "/api/github-stars"
         // the Bambu printer widget: the printers' names, connection states and reports (read-only; /api/bambu/test stays local)
         || path == "/api/bambu"
+        // the panel's edit mode: the widget catalog (read-only) and the one layout write (LayoutEdit: page order, shown
+        // pages, widgets and their phone-settable options; nothing else of the settings)
+        || path == "/api/catalog" || path == "/api/layout"
         || path.StartsWithSegments("/api/work") || path.StartsWithSegments("/api/procs") || path.StartsWithSegments("/api/run")
         || path.StartsWithSegments("/api/apps") || path.StartsWithSegments("/api/shortcuts/icon") || path.StartsWithSegments("/api/console") || path == "/api/dictate"
         // the Steam library widget: the list of installed games, an installed game's cover (the tiles' <img>), and starting a

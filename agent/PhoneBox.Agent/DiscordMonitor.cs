@@ -167,6 +167,7 @@ public sealed partial class DiscordMonitor(ConfigStore config, ILogger<DiscordMo
 
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
+        DoNotDisturb.SetDiscordMute = SetMuteAsync;
         _life = ct;
         string? lastError = null;
         (string? Id, string? Secret)? refusedFor = null;
@@ -800,6 +801,13 @@ public sealed partial class DiscordMonitor(ConfigStore config, ILogger<DiscordMo
         }
         catch (Exception ex) { return ex.Message; }
         finally { _act.Release(); }
+    }
+
+    /// <summary>Sets the mic mute (not a toggle), for Do not disturb. True when it changed it; false when it was already so, Discord is not connected or control is off.</summary>
+    public async Task<bool> SetMuteAsync(bool muted)
+    {
+        var s = _snap;
+        return s.Connected && s.Muted != muted && await ActAsync("mute", null) is null;
     }
 
     /// <summary>

@@ -1,5 +1,6 @@
-import { API, PANEL_HEADERS, api, applyState, bridge, buzz, curPage, D, dimmed, eInk, evSeq, fmtTime, h, en, haptic, icon, idle, nightOn, pages, toast, store, scrollBehavior, t, tp, tpv } from '../main.js';
+import { API, PANEL_HEADERS, api, applyState, bridge, buzz, curPage, D, dimmed, eInk, evSeq, fillIcon, fmtTime, h, en, haptic, icon, idle, nightOn, pages, setVolDragging, toast, store, scrollBehavior, t, tp, tpv } from '../main.js';
 import { W } from '../registry.js';
+import { holdDrag } from './basic.js'; // basic.js imports this module too: fine, holdDrag is a hoisted function used only at run time
 
 let cached = null, at = 0, epoch = 0, pending = null, cachedLevels = false, pendingLevels = false;
 // the widget types that draw level meters (the agent checks the same list against the enabled pages)
@@ -166,8 +167,30 @@ const WINDOWS_ONLY = {
   balance: () => tp('Balance is only on Windows for now'),
 };
 
+// The "faders" layout's track is reached through a cover that waits for a held press, like the media widget's volume
+// (#881): a swipe across the wide fader turns the page; holding still for 300 ms grabs it, a tap sets it there. The
+// cover drives the slider's own handlers (pointerdown: editing, change: send), so nothing else changes.
+const FADER_THUMB = 26; // style.css: .deck-faders thumb width
+function guardFader(guard, input) {
+  const at = (x) => {
+    const r = input.getBoundingClientRect(), lo = +input.min || 0, hi = +input.max || 100;
+    const f = Math.min(1, Math.max(0, (x - r.left - FADER_THUMB / 2) / Math.max(1, r.width - FADER_THUMB)));
+    input.value = String(Math.round(lo + f * (hi - lo)));
+    input.dispatchEvent(new Event('input'));
+  };
+  const stop = (type) => { setVolDragging(input, false); input.dispatchEvent(new Event(type)); };
+  return holdDrag(guard, {
+    start: (x) => { if (input.disabled) return false; setVolDragging(input, true); input.dispatchEvent(new Event('pointerdown')); at(x); },
+    move: at,
+    end: () => stop('change'),
+    cancel: () => stop('pointercancel'),
+  });
+}
+
 function audioView(box, options, mode) {
-  const root = h('div', `deck-list ${options.layout === 'vertical' ? 'deck-vertical' : ''}`);
+  // faders: one row per channel, icon and name, a wide fader, the level and a round mute (option layout: 'faders')
+  const faders = options.layout === 'faders' && mode !== 'balance' && mode !== 'meter';
+  const root = h('div', `deck-list ${options.layout === 'vertical' ? 'deck-vertical' : faders ? 'deck-faders' : ''}`);
   box.append(root);
   const rows = new Map();
   return data => {
@@ -205,6 +228,13 @@ function audioView(box, options, mode) {
           left.set(item.volume); right.set(item.volume);
           balance.push(left, right);
           el.append(h('label', '', 'L', left.input, left.number), h('label', '', 'R', right.input, right.number));
+        } else if (faders) {
+          const face = h('span', 'deck-fico');
+          // an app's own icon (the agent's process icon) over its initial; a device keeps the initial
+          fillIcon(face, { name: item.processName || item.name, title: item.name, hasIcon: kind === 'session' && !!item.processName });
+          const guard = h('span', 'deck-guard');
+          guardFader(guard, controls.input);
+          el.replaceChildren(face, h('div', 'deck-fname', name, signal), h('div', 'deck-ftrack', controls.input, guard), controls.number, mute);
         } else if (mode !== 'meter') el.append(controls.input, h('div', 'deck-channel-foot', controls.number, mute));
         row = { el, name, signal, controls, mute, item, balance }; rows.set(item.id, row);
       }
