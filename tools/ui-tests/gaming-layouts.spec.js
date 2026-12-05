@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 // The Gaming and PC stats options: the application mixer's "faders" layout, the Discord widget's "stage" layout, the
 // play time under the running Steam game and the Statistic's "hero" layout. Against the web demo (tools/pages/demo.js).
 
-async function show(page, widgets, { tweak } = {}) {
+async function show(page, widgets, { tweak, display } = {}) {
   // a game started 72 minutes ago, or FPS from RTSS: made-up data the demo does not send by itself
   if (tweak) await page.addInitScript(({ tweak }) => {
     const wrap = (f) => async (input, init) => {
@@ -12,17 +12,23 @@ async function show(page, widgets, { tweak } = {}) {
       const edit = (fn) => r.clone().json().then((j) => { fn(j); return new Response(JSON.stringify(j), { status: r.status, headers: { 'content-type': 'application/json' } }); });
       if (tweak === 'played' && url.includes('/api/steam/library')) return edit((j) => { for (const g of j.games) if (g.id === j.running) g.lastPlayed = Math.floor(Date.now() / 1000) - 72 * 60; });
       if (tweak === 'fps' && /\/api\/state\b/.test(url)) return edit((j) => { if (j.pc) j.pc.fps = 144; });
+      // a voice channel with this many people: long names, one speaking, some muted or deafened
+      const n = /^members:(\d+)$/.exec(tweak)?.[1];
+      if (n && /\/api\/discord$/.test(url.split('?')[0])) return edit((j) => {
+        const names = ['aleandry230', 'Tippy', 'Piccione05', '_Gianni_', 'A very long display name indeed', 'Mo', 'xX_SniperWolf_Xx', 'Giulia', 'Ü', 'Lorenzo the Magnificent'];
+        if (j.snapshot?.members) j.snapshot.members = names.slice(0, +n).map((name, i) => ({ id: String(i + 1), name, speaking: i === 1, muted: i === 2, deafened: i === 4 }));
+      });
       return r;
     };
     let f = wrap(window.fetch.bind(window));
     Object.defineProperty(window, 'fetch', { configurable: true, get: () => f, set: (v) => { f = wrap(v); } });
   }, { tweak });
   await page.goto('/panel/');
-  await page.evaluate((widgets) => {
+  await page.evaluate(({ widgets, display }) => {
     localStorage.clear();
-    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [],
+    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], display,
       pages: [{ id: 'g', title: 'Gaming', enabled: true, widgets }] }));
-  }, widgets);
+  }, { widgets, display });
   await page.reload();
 }
 const watch = (page) => { const errors = []; page.on('pageerror', (e) => errors.push(String(e))); return errors; };
@@ -80,6 +86,37 @@ test('Discord stage: the call only, big avatars with the speaking ring, mic / so
   const mic = box.locator('.dcf-call.mute');
   await mic.click();
   await expect(mic).toHaveClass(/\bon\b/);
+  expect(errors).toEqual([]);
+});
+
+// The tablet's panel (2880x1800 at density 400, tablet rows) with the widget in the bottom-left half, as on the Gaming page.
+// Shots: set PB_SHOTS to a folder.
+for (const n of [1, 3, 6, 10]) test(`Discord stage with ${n} in the channel: everyone fits, named, nothing overlaps`, async ({ page }) => {
+  const errors = watch(page);
+  await page.setViewportSize({ width: 1152, height: 720 });
+  await show(page, [{ id: 'd', type: 'discord', x: 0, y: 4, w: 6, h: 4, options: { control: true, channels: false, layout: 'stage' } }], { tweak: `members:${n}`, display: { tabletRows: true } });
+  const box = page.locator('.w-discord.dcf-stage');
+  await expect(box.locator('.dcf-chip')).toHaveCount(n);
+  await expect(page.locator('body')).not.toHaveClass(/pb-intro/, { timeout: 12000 }); // the greeting has gone and the panel settled
+  await expect(box.locator('.dcf-chip').nth(Math.min(1, n - 1))).toHaveClass(n > 1 ? /speaking/ : /dcf-chip/);
+  const r = await box.evaluate((b) => {
+    const rect = (el) => el.getBoundingClientRect();
+    const out = (a, c) => a.left < c.left - 1 || a.right > c.right + 1 || a.top < c.top - 1 || a.bottom > c.bottom + 1;
+    const hit = (a, c) => a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom;
+    const chips = [...b.querySelectorAll('.dcf-chip')].map(rect), wb = rect(b);
+    const fixed = [...b.querySelectorAll('.dcf-name, .dcf-label, .dcf-calls')].map(rect);
+    return {
+      av: Math.min(...[...b.querySelectorAll('.dcf-av')].map((a) => rect(a).width)),
+      names: [...b.querySelectorAll('.dcf-chip > span:last-child')].map((s) => rect(s).width > 6 && rect(s).height > 8),
+      outside: chips.some((c) => out(c, wb)),
+      overlap: chips.some((c, i) => chips.some((d, j) => i !== j && hit(c, d)) || fixed.some((f) => hit(c, f))),
+    };
+  });
+  if (process.env.PB_SHOTS) await box.screenshot({ path: require('path').join(process.env.PB_SHOTS, `stage-${n}.png`) });
+  expect(r.names.every(Boolean)).toBe(true); // every name shows (cut with an ellipsis when long)
+  expect(r.outside).toBe(false);
+  expect(r.overlap).toBe(false);
+  expect(r.av).toBeGreaterThanOrEqual(n <= 6 ? 70 : 56);
   expect(errors).toEqual([]);
 });
 

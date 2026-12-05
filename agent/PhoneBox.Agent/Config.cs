@@ -308,6 +308,8 @@ public sealed class DisplayConfig
     /// it is a distinct entry from pt, not a variant of it, so it must survive a save in this exact form.</summary>
     internal static readonly string[] Languages = ["auto", "en", "tr", "de", "fr", "es", "it", "pt", "pt-BR", "ro", "nl", "pl", "ru", "el", "vi", "zh", "ja", "ko", "id", "th", "uk", "hi", "cs", "ar", "zh-Hant"];
     public bool ShowSeconds { get; set; } = true;
+    /// <summary>custom: the name in the opening greeting ("Ciao …"); empty = just the greeting word.</summary>
+    public string GreetName { get; set; } = "";
     public string WeekStart { get; set; } = "monday";
     /// <summary>false ("14:05", default), true ("2:05 PM") or "auto" (follow the phone).</summary>
     [JsonConverter(typeof(Hour12JsonConverter))]
@@ -1267,6 +1269,8 @@ public sealed partial class ConfigStore(string path)
         c.Display.Theme = c.Display.Theme is "amoled" or "midnight" or "warm" or "graphite" or "white" ? c.Display.Theme : "default";
         c.Display.Hour12 = Hour12JsonConverter.Normalize(c.Display.Hour12);
         c.Display.WeekStart = c.Display.WeekStart is "auto" or "sunday" ? c.Display.WeekStart : "monday";
+        var greet = (c.Display.GreetName ?? "").Trim();
+        c.Display.GreetName = greet.Length > 24 ? greet[..24] : greet;
         c.Display.PageBar = c.Display.PageBar is "dots" or "auto" or "bar" or "hidden" ? c.Display.PageBar : "dots";
         c.Display.PageBarSide = c.Display.PageBarSide is "bottom" or "left" or "right" ? c.Display.PageBarSide : "bottom";
         c.Display.ControlsSide = c.Display.ControlsSide is "left" or "right" ? c.Display.ControlsSide : "none";

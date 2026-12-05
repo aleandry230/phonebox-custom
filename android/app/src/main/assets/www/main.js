@@ -1,4 +1,4 @@
-// PhoneBox desk panel: core, pages, navigation and data from the agent. The widgets live in widgets/*.js;
+// Deskmate desk panel: core, pages, navigation and data from the agent. The widgets live in widgets/*.js;
 // they import what they need from here, so this module must not run code that needs them while it loads
 // (the start section at the end runs after every module has loaded).
 import { designGrid, gridForViewport, hasUprightLayout, landscapePlace, placeWidget, portraitLayout, uprightPlace, UPRIGHT_COLS, UPRIGHT_ROWS, widgetsOnGrid } from './grid.js';
@@ -30,9 +30,9 @@ import './widgets/github-stars.js';
 import './widgets/bambu.js';
 import './widgets/phoneapps.js';
 
-// PhoneBox desk panel. Pages are grids of widgets, designed in the agent's settings page.
+// Deskmate desk panel. Pages are grids of widgets, designed in the agent's settings page.
 // A phone is 12 × 6. A tablet keeps the 12 columns and adds rows, so the page holds more widgets.
-// The panel talks to the PhoneBox agent through "/agent/*", which the Android shell proxies over USB
+// The panel talks to the Deskmate agent through "/agent/*", which the Android shell proxies over USB
 // (adb reverse) or Wi-Fi to the computer.
 
 export const API = '/agent/api';
@@ -2396,6 +2396,7 @@ export function togglePagePaused() {
 
 export function buildDots() {
   const dots = $('dots');
+  document.body.classList.toggle('no-dots', pages.length < 2); // custom: page dock — its room is kept only when it shows
   if (pages.length < 2) {
     pagePauseBtn = pageAllBtn = null;
     dots.replaceChildren();
@@ -2414,7 +2415,7 @@ export function buildDots() {
   });
   // each dot is a finger-sized button that goes to its page; the dot itself stays the small <i> inside
   const dot = (p, i) => {
-    const b = h('button', 'dot', h('i'), p.icon ? h('span', 'dot-ic', rich(p.icon)) : null, h('span', 'dot-nm', p.title || `${i + 1}`));
+    const b = h('button', p.icon ? 'dot has-ic' : 'dot', h('i'), p.icon ? h('span', 'dot-ic', rich(p.icon)) : null, h('span', 'dot-nm', p.title || `${i + 1}`));
     b.type = 'button';
     b.dataset.i = i;
     b.setAttribute('aria-label', `${i + 1} · ${`${p.icon || ''} ${p.title || ''}`.trim()}`);
@@ -2430,10 +2431,12 @@ export function buildDots() {
     openOverview();
   });
   dots.style.setProperty('--n', pages.length);
-  dots.replaceChildren(...pages.map(dot), pageAllBtn, pagePauseBtn);
+  // custom: page dock — the lit capsule behind the current page's button, moved by updateDots() (a transform only)
+  dots.replaceChildren(h('span', 'dock-ind'), ...pages.map(dot), pageAllBtn, pagePauseBtn);
   dots.hidden = false;
   syncPagePauseUi();
   fitPageBar();
+  updateDots();
 }
 
 /** A widget that hides itself (box.hidden, like the Discord bar outside a voice channel) gives its cells away: the
@@ -2468,7 +2471,17 @@ export function reflowPage(pi) {
 export function updateDots() {
   $('dots').querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === curPage));
   $('dots').querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === curPage));
+  $('dots').style.setProperty('--cur', Math.max(0, curPage));
+  wakeDock();
 }
+// custom: page dock — it rests (dimmer, never gone) a few seconds after the last touch or page change
+let dockRestTimer = 0;
+function wakeDock() {
+  $('dots').classList.remove('rest');
+  clearTimeout(dockRestTimer);
+  dockRestTimer = setTimeout(() => $('dots').classList.add('rest'), 5000);
+}
+window.addEventListener('pointerdown', wakeDock, { passive: true, capture: true });
 
 export let snapTimer = 0;
 // The page goPage() takes the pager to, for a moment (a smooth scroll lands a little later). Any other page change is a
@@ -3079,12 +3092,24 @@ $('dots').addEventListener('click', (e) => {
 // Long press on an empty part of a page opens the overview too.
 export let pressTimer = 0;
 export let pressAt = null;
+// custom: a long press on a widget's own surface enters edit mode too (the home is often all widgets); controls that
+// have their own hold (buttons, sliders, bars, inputs) keep it, and the tap that ends the press is swallowed
+const OWN_HOLD = 'button, a, input, select, textarea, [role="slider"], [draggable="true"], .m-bar, .m-prog, .bar, .fader, .no-hold';
+let swallowClick = false;
+pager.addEventListener('click', (e) => { if (swallowClick) { swallowClick = false; e.preventDefault(); e.stopPropagation(); } }, true);
 pager.addEventListener('pointerdown', (e) => {
-  if (!e.target.classList.contains('grid') && !e.target.classList.contains('page')) return;
+  const empty = e.target.classList.contains('grid') || e.target.classList.contains('page');
+  const onWidget = !empty && e.target.closest('.w') && !e.target.closest(OWN_HOLD);
+  if (!empty && !onWidget) return;
   pressAt = [e.clientX, e.clientY];
   if (editing()) return;
+  swallowClick = false;
   // edit mode, or the overview while the dots are hidden (then this press is its only way in, #475)
-  pressTimer = setTimeout(() => { pressAt = null; if (pageBarMode() === 'hidden') openOverview(); else enterEdit(); }, 550);
+  pressTimer = setTimeout(() => {
+    pressAt = null;
+    if (onWidget) { swallowClick = true; haptic(); enterEdit(); return; }
+    if (pageBarMode() === 'hidden') openOverview(); else enterEdit();
+  }, onWidget ? 700 : 550);
 });
 pager.addEventListener('pointermove', (e) => { if (pressAt && Math.hypot(e.clientX - pressAt[0], e.clientY - pressAt[1]) > 12) { clearTimeout(pressTimer); pressAt = null; } });
 ['pointerup', 'pointercancel'].forEach((ev) => pager.addEventListener(ev, () => { clearTimeout(pressTimer); pressAt = null; }));
@@ -4102,22 +4127,43 @@ if (!PREVIEW && bridge?.battery) {
 // index.html's boot watchdog waits for this: reaching the end of the module means the panel got through its first
 // render, so a throw anywhere above shows up as a message there instead of a black screen.
 window.__pbUp = true;
-// custom: a greeting over the panel when the app opens (style.css .pb-hello); the panel waits behind it (body.pb-intro)
+// custom: the opening sequence (index.html .pb-hello, style.css). Its connecting scene is on screen from the first paint;
+// it turns into the greeting (.go) once the computer answered or the panel knows it can't, after at least WAIT_MIN so the
+// scene plays once, at most WAIT_MAX so a slow computer never holds the panel back. The panel waits behind it (body.pb-intro).
 {
-  const GREET_NAME = 'Andrea';
-  const hi = document.createElement('div');
-  hi.className = 'pb-hello';
-  hi.innerHTML = '<span>Ciao</span><b></b>';
-  const name = hi.lastChild;
-  name.dataset.name = GREET_NAME; // the glint layer (b::after) draws the same text
-  // one span per letter, so the name comes in letter by letter (--i drives the delay)
-  [...GREET_NAME].forEach((ch, i) => { const c = document.createElement('i'); c.textContent = ch; c.style.setProperty('--i', i); name.appendChild(c); });
-  document.body.classList.add('pb-intro');
-  document.body.appendChild(hi);
-  const reveal = () => { document.body.classList.add('pb-intro-go'); document.body.classList.remove('pb-intro'); };
-  hi.addEventListener('animationstart', (e) => { if (e.animationName === 'pb-hello-out') reveal(); });
-  hi.addEventListener('animationend', (e) => { if (e.animationName === 'pb-hello-out') { hi.remove(); setTimeout(() => document.body.classList.remove('pb-intro-go'), 1200); } });
-  setTimeout(() => { reveal(); hi.remove(); }, 6000); // never leave the panel hidden if an animation event is missed
+  // the name comes from Settings › Display (display.greetName); empty = just "Ciao"
+  const GREET_NAME = String(cfg.display?.greetName ?? '').trim().slice(0, 24), WAIT_MIN = 800, WAIT_MAX = 4000;
+  const hi = document.querySelector('.pb-hello');
+  if (hi) {
+    // one <i> per letter: --i staggers the name, --o is the letter's place from the middle (CIAO closes in on it)
+    const letters = (el, text) => [...text].forEach((ch, i, all) => {
+      const c = document.createElement('i'); c.textContent = ch;
+      c.style.setProperty('--i', i); c.style.setProperty('--o', i - (all.length - 1) / 2);
+      el.appendChild(c);
+    });
+    const hello = hi.querySelector(':scope > span'), name = hi.querySelector('b');
+    letters(hello, 'Ciao');
+    letters(name, GREET_NAME);
+    const glint = document.createElement('em'); // the glint draws the same letters once more, bright
+    letters(glint.appendChild(document.createElement('span')), GREET_NAME);
+    name.appendChild(glint);
+    hi.querySelector('small').textContent = t('panel.connecting');
+    document.body.classList.add('pb-intro');
+    const reveal = () => { document.body.classList.add('pb-intro-go'); document.body.classList.remove('pb-intro'); };
+    const last = (e) => e.target === hi && (e.animationName === 'pb-hello-out' || e.animationName === 'pb-hello-fade');
+    hi.addEventListener('animationstart', (e) => { if (last(e)) reveal(); });
+    hi.addEventListener('animationend', (e) => { if (last(e)) { hi.remove(); setTimeout(() => document.body.classList.remove('pb-intro-go'), 1300); } });
+    const go = () => hi.classList.add('go');
+    if (PREVIEW) go();
+    else {
+      // performance.now() counts from the page's start, so the scene's own time is what is measured
+      const wait = setInterval(() => {
+        const ms = performance.now();
+        if (ms >= WAIT_MAX || (online !== null && ms >= WAIT_MIN)) { clearInterval(wait); go(); }
+      }, 100);
+    }
+    setTimeout(() => { reveal(); hi.remove(); }, WAIT_MAX + 6000); // never leave the panel hidden if an animation event is missed
+  }
 }
 // A slow module graph can still arrive after the watchdog spoke: with the boot warning left in place the panel would
 // report a failure while working normally.

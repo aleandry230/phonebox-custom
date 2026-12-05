@@ -663,6 +663,16 @@ const dcFocus = {
       const wrap = h('div', 'dcf-wrap', left, right);
       box.replaceChildren(wrap);
       ['.dcf-wrap', '.dcf-right', '.dcf-plist'].forEach((q, i) => { const el = box.querySelector(q); if (el) el.scrollTop = places[i]; });
+      // stage: the members as a grid with the columns that give the biggest avatars in their space (style.css sizes
+      // them from --cols / --rows); the widget's size is in the render key, so a resize lays them out again
+      const chips = box.classList.contains('dcf-stage') && box.querySelector('.dcf-chips');
+      if (chips?.clientWidth) {
+        const n = chips.childElementCount, W = chips.clientWidth, H = chips.clientHeight;
+        for (let c = 1, best = -Infinity; c <= n; c++) {
+          const r = Math.ceil(n / c), size = Math.min((W - (c - 1) * 16) / c - 16, (H - (r - 1) * 12) / r - 40);
+          if (size > best) { best = size; chips.style.setProperty('--cols', c); chips.style.setProperty('--rows', r); }
+        }
+      }
       const list = box.querySelector('.dcf-msgs');
       if (list) list.scrollTop = stick ? list.scrollHeight : oldTop;
     };
@@ -1212,7 +1222,7 @@ W.discord = {
   create(box, ctx) {
     // "focus" (Side by side, a choice) is its own body above; "list", the default, is below
     if (ctx.o.layout === 'focus') return dcFocus.create(box, ctx);
-    // "stage" (custom): the side-by-side body reduced by style.css to the call only: big avatars with the speaking
+    // "stage" (custom): the side-by-side body reduced by style.css to the call only: avatars sized to fit, the speaking
     // ring, mic / sound / leave; its channel list, tabs, screen and chat buttons are hidden
     if (ctx.o.layout === 'stage') { box.classList.add('dcf-stage'); return dcFocus.create(box, ctx); }
     const { o, page, w } = ctx;
@@ -2254,22 +2264,23 @@ W.pcswitch = {
     let shown = '';
     const render = () => {
       const pcs = pairedPcs(), usb = transport() === 'usb';
-      const key = JSON.stringify([pcs, usb, !!bridge]);
+      const key = JSON.stringify([pcs, usb, !!bridge, D.state?.host]);
       if (key === shown) return;
       shown = key;
       if (!bridge) { row.replaceChildren(h('div', 'empty', tp('Only on the phone'))); sub.textContent = ''; return; }
-      if (pcs.length < 2) {
-        row.replaceChildren(h('div', 'empty', pcs.length ? tp('Pair another computer over Wi-Fi to switch here') : tp('No computer paired over Wi-Fi')));
-        sub.textContent = '';
-        return;
-      }
+      if (!pcs.length) { row.replaceChildren(h('div', 'empty', tp('No computer paired over Wi-Fi'))); sub.textContent = ''; return; }
+      // custom: a single segmented switch; the computer in use is the lit half
+      row.className = 'pcs-row pcs-seg';
       row.replaceChildren(...pcs.map((pc) => {
-        const b = h('button', 'ov-pc' + (pc.active && !usb ? ' on' : ''), icon('monitor', 'm'), pc.name || t('panel.computer'));
-        b.disabled = usb;
+        // the computer actually serving the panel (by its name), so the cable's computer is lit too
+        const on = D.state?.host ? pc.name === D.state.host : pc.active && !usb;
+        const b = h('button', 'pcs-opt' + (on ? ' on' : ''), h('span', 'pcs-name', pc.name || t('panel.computer')),
+          on ? h('span', 'pcs-state', '● ' + tp(usb ? 'Connected via USB' : 'Connected')) : '');
+        b.disabled = usb || pc.active;
         b.addEventListener('click', (e) => { e.stopPropagation(); switchPc(pc); });
         return b;
       }));
-      sub.textContent = usb ? tp('USB cable connected: the panel uses that computer') : '';
+      sub.textContent = pcs.length < 2 ? tp('Pair another computer over Wi-Fi to switch here') : '';
     };
     render();
     return { update: render };

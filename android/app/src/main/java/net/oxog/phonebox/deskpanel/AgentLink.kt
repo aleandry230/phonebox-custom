@@ -107,7 +107,7 @@ class AgentLink(private val context: Context) {
     /** The paired computers for the panel: [{"id", "name", "active"}]. */
     fun pcsJson(): String {
         val active = activePc()?.id
-        return JSONArray().apply { pcs.forEach { put(JSONObject().put("id", it.id).put("name", it.name).put("active", it.id == active)) } }.toString()
+        return JSONArray().apply { pcs.forEach { put(JSONObject().put("id", it.id).put("name", it.name).put("active", it.id == active).put("host", it.hosts.firstOrNull() ?: "")) } }.toString()
     }
 
     /** Makes another paired computer the one used over Wi-Fi. */

@@ -1,4 +1,4 @@
-import { API, PANEL_HEADERS, api, cfg, fmtDur, h, haptic, t, toast } from '../main.js';
+import { API, PANEL_HEADERS, ago, api, cfg, fmtDur, h, haptic, t, toast } from '../main.js';
 import { W } from '../registry.js';
 import { every } from './helpers.js';
 
@@ -9,23 +9,34 @@ export const gameInitials = (name) => String(name || '?').split(/[\s:._–-]+/).
   .map((w) => Array.from(w)[0]).join('').toUpperCase() || '?';
 
 /** A game's cover over its initials: from Steam's library cache, or for one of your own games the picture uploaded
- *  for its shortcut. */
-export function gameCover(game) {
+ *  for its shortcut. `art`: pictures tried first, in order (the showcase's landscape art); when only the portrait
+ *  cover loads in their place, the cover is marked sl-portrait with the picture in --art for a blurred backdrop. */
+export function gameCover(game, art = []) {
   const wrap = h('div', 'sl-cover', h('span', 'sl-initials', gameInitials(game.name)));
   const src = game.shortcut ? `${API}/shortcuts/icon?id=${encodeURIComponent(game.shortcut)}&upload=true`
     : `${API}/steam/cover?id=${encodeURIComponent(game.id)}`;
-  if (game.cover) {
+  const srcs = [...art, ...(game.cover ? [src] : [])];
+  if (srcs.length) {
+    let i = 0;
     const img = h('img');
     img.alt = '';
     img.decoding = 'async';
     img.loading = 'lazy';
-    img.addEventListener('load', () => wrap.classList.add('has-art'), { once: true });
-    img.addEventListener('error', () => img.remove(), { once: true });
-    img.src = src;
+    img.addEventListener('load', () => {
+      wrap.classList.add('has-art');
+      if (art.length && srcs[i] === src) { wrap.classList.add('sl-portrait'); wrap.style.setProperty('--art', `url("${img.currentSrc || src}")`); }
+    }, { once: true });
+    img.addEventListener('error', () => { if (++i < srcs.length) img.src = srcs[i]; else img.remove(); });
+    img.src = srcs[0];
     wrap.append(img);
   }
   return wrap;
 }
+
+/** Landscape art of a Steam game from Steam's public CDN (the app id is in the address; no account or key), for the
+ *  showcase layout. Your own games and the ones found outside Steam have none. */
+export const steamArt = (game, files) => (/^\d+$/.test(String(game.id)) && !game.shortcut
+  ? files.map((f) => `https://shared.steamstatic.com/store_item_assets/steam/apps/${game.id}/${f}`) : []);
 
 /** What a tile says under the name: playing now, an update and its progress, or nothing. */
 export function gameStatus(game, running, playedMs = 0) {
@@ -119,6 +130,15 @@ W['steam-library'] = {
     const isFound = (g) => String(g.id).startsWith('x:');
     const wq = 'widget=' + encodeURIComponent(`${page.id}/${w.id}`);
     const confirm = o.confirm !== false;
+    // layout 'showcase': the game being played (or else the one played last) big, the others as landscape tiles beside it
+    const showcase = o.layout === 'showcase';
+    // the showcase keeps each game's art element, so the re-render every minute (the time played) does not reload it
+    const covers = new Map();
+    const showCover = (g, hero) => {
+      const k = [g.id, g.cover, hero].join('|');
+      if (!covers.has(k)) covers.set(k, gameCover(g, steamArt(g, hero ? ['library_hero.jpg', 'header.jpg'] : ['header.jpg'])));
+      return covers.get(k);
+    };
     const limit = Math.max(1, Math.min(60, Math.round(+o.limit || 8)));
     const favorites = new Set((Array.isArray(o.favorites) ? o.favorites : []).map(String));
     let data = null, failed = false, armed = null, armTimer = 0, busy = null, lastKey = '';
@@ -138,6 +158,7 @@ W['steam-library'] = {
     const own = ownGames(o.games, cfg.shortcuts); // the layout is rebuilt when the shortcuts change
     const count = h('span', 'sl-count');
     const grid = h('div', 'sl-grid');
+    box.classList.toggle('sl-show', showcase);
     const title = h('div', 'w-title', o.title || t('w.steamlib.title'), count);
     box.append(title, grid);
 
@@ -164,13 +185,22 @@ W['steam-library'] = {
       } catch (_) { toast(t('w.unavailable'), 'err'); }
       busy = null; render(true);
     };
-    const tile = (g) => {
+    const tile = (g, role) => {
       const running = data?.running === g.id;
       const isArmed = armed === g.id;
-      const status = isArmed ? t('w.steamlib.tapAgain') : gameStatus(g, running, playedMs(g));
-      const b = h('button', 'sl-tile' + (running ? ' running' : '') + (favShown.has(g.id) ? ' fav' : '') + (g.shortcut || (g.source && !g.art) ? ' own' : '') + (isArmed ? ' armed' : '') + (busy === g.id ? ' busy' : '')
-        + (g.state !== 'ready' ? ' sl-' + g.state : ''), gameCover(g),
-        h('span', 'sl-name', g.name), status ? h('span', 'sl-status', status) : null);
+      let status = isArmed ? t('w.steamlib.tapAgain') : gameStatus(g, running, playedMs(g));
+      let kids = [role ? showCover(g, role !== 'side') : gameCover(g), h('span', 'sl-name', g.name), status ? h('span', 'sl-status', status) : null];
+      if (role === 'hero') {
+        // the showcase's hero: what it is (playing now / played last), the name, how long or how long ago, a Play button
+        const ms = playedMs(g), last = (Number(g.lastPlayed) || 0) * 1000;
+        const kicker = running ? t('w.steamlib.playing') : last ? t('w.steamlib.lastPlayed') : '';
+        const sub = running ? (ms >= 60_000 ? fmtDur(ms) : '') : gameStatus(g, false) || (last ? ago(last) : '');
+        const play = canLaunch && !running && (!isFound(g) || canLaunchOthers) ? t(isArmed ? 'w.steamlib.tapAgain' : 'w.steamlib.play') : '';
+        kids = [kids[0], kicker ? h('span', 'sl-kicker', kicker) : null, kids[1], sub ? h('span', 'sl-status', sub) : null, play ? h('span', 'sl-play', play) : null];
+        status = isArmed ? play : [kicker, sub].filter(Boolean).join(', ');
+      }
+      const b = h('button', 'sl-tile' + (role === 'hero' ? ' sl-hero' : role === 'wide' ? ' sl-wide' : '') + (running ? ' running' : '') + (favShown.has(g.id) ? ' fav' : '') + (g.shortcut || (g.source && !g.art) ? ' own' : '') + (isArmed ? ' armed' : '') + (busy === g.id ? ' busy' : '')
+        + (g.state !== 'ready' ? ' sl-' + g.state : ''), ...kids);
       b.type = 'button';
       b.title = g.name;
       b.dataset.id = g.id;
@@ -199,7 +229,15 @@ W['steam-library'] = {
       const others = otherGames(data?.others, own);
       const steam = [...(data?.enabled && data?.found ? data.games : []), ...others];
       const twins = foundTwins(data?.others, own);
-      const games = pickGames(steam, o.favorites, o.onlyFavorites === true, limit, own, twins);
+      let games = pickGames(steam, o.favorites, o.onlyFavorites === true, limit, own, twins);
+      if (showcase && games.length) {
+        // the hero: the game being played, even one that is not a favorite; else the one played last
+        const run = steam.find((g) => g.id === data?.running);
+        if (run && !games.includes(run)) games = [run, ...games];
+        const hero = games.includes(run) ? run : games.reduce((a, g) => ((Number(g.lastPlayed) || 0) > (Number(a.lastPlayed) || 0) ? g : a));
+        // shortcut: at most 9 tiles beside the hero (3 x 3), the rest of a long list is left out; a scrolling strip if asked
+        games = [hero, ...games.filter((g) => g !== hero)].slice(0, 10);
+      }
       favShown = new Set(favorites);
       for (const [id, twin] of twins) if (favorites.has(id)) favShown.add(twin.id);
       // how many are installed: also when the tiles shown stay the same (a game found beyond the ones shown)
@@ -208,7 +246,9 @@ W['steam-library'] = {
       // the count is in the key too: the empty message depends on it (no games at all, or none of your favorites)
       // the minutes played change the running tile's line: they count in the key too
       const played = Math.floor(Math.max(0, ...games.map(playedMs)) / 60_000);
-      const key = JSON.stringify([games, n, [...favShown], data?.running, played, data?.enabled, data?.found, data?.error, failed, armed, busy]);
+      // the showcase's hero says how long ago it was played: once a minute
+      const key = JSON.stringify([games, n, [...favShown], data?.running, played, data?.enabled, data?.found, data?.error, failed, armed, busy,
+        showcase ? Math.floor(Date.now() / 60_000) : 0]);
       if (!force && key === lastKey) return;
       lastKey = key;
       box.classList.toggle('sl-can-launch', canLaunch);
@@ -222,7 +262,15 @@ W['steam-library'] = {
       if (!games.length) { message(t(n ? 'w.steamlib.noFavorites' : 'w.steamlib.empty')); return; }
       // a tile that had the focus (a keyboard or switch user) keeps it in its new copy, so a second Enter confirms
       const focused = grid.contains(document.activeElement) ? document.activeElement.dataset?.id : null;
-      grid.replaceChildren(...games.map(tile));
+      if (showcase) {
+        // beside the hero: up to 4 tiles in one column, more in two (sized in the CSS from these counts, near Steam's
+        // header proportions); an odd last one spans both columns with the wide art, so no cell is left empty
+        const side = games.length - 1, cols = side > 4 ? 2 : 1, rows = Math.ceil(side / cols);
+        grid.classList.toggle('sl-solo', !side);
+        grid.style.setProperty('--rows', Math.max(rows, 1));
+        grid.style.setProperty('--cols', cols);
+        grid.replaceChildren(...games.map((g, i) => tile(g, !i ? 'hero' : cols === 2 && side % 2 && i === side ? 'wide' : 'side')));
+      } else grid.replaceChildren(...games.map((g) => tile(g)));
       if (focused) grid.querySelector(`.sl-tile[data-id="${CSS.escape(focused)}"]`)?.focus();
     };
     // an update under way is followed every 5 s; otherwise the list changes rarely and is read every 30 s

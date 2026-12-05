@@ -452,6 +452,16 @@ class MainActivity : Activity(), SensorEventListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // custom: ask for the display's fastest refresh rate at the current resolution; HyperOS otherwise keeps
+        // a WebView app at 60 Hz on a 120 Hz panel, and every animation looks choppy
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            @Suppress("DEPRECATION") val disp = windowManager.defaultDisplay
+            val cur = disp.mode
+            disp.supportedModes.filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight }
+                .maxByOrNull { it.refreshRate }?.let { fast ->
+                    window.attributes = window.attributes.apply { preferredDisplayModeId = fast.modeId }
+                }
+        }
         link = AgentLink(this)
         // once per process, not per activity, on a thread of its own: this activity's executor may be shut down before it runs
         if (lastRunLogged.compareAndSet(false, true)) Thread({ logLastRun() }, "fd-last-run").apply { isDaemon = true }.start()
@@ -478,7 +488,8 @@ class MainActivity : Activity(), SensorEventListener {
             })
             return
         }
-        web.setBackgroundColor(0xFF000000.toInt())
+        // custom: the opening scene's colour (themes.xml intro_bg), so no black flash before the page paints
+        web.setBackgroundColor(0xFF05060A.toInt())
         setContentView(web)
 
         with(web.settings) {

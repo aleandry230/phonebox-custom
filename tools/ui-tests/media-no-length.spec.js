@@ -30,7 +30,8 @@ test('a video without a length shows no times and an empty bar', async ({ page }
   await apply(page, { app: 'Firefox', title: 'Video', artist: 'Channel', album: '', playing: true, posMs: 0, durMs: 0, canSeek: false, ageMs: 0 });
   await expect(w(page)).toHaveClass(/no-length/);
   await expect(w(page).locator('.times')).toBeHidden();
-  await expect(w(page).locator('.fill')).toHaveAttribute('style', /width: 0/); // nothing left from the song before
+  // nothing left from the song before (the fill moves by transform, eased over the 250 ms tick)
+  await expect.poll(() => w(page).locator('.fill').evaluate((el) => el.getBoundingClientRect().width)).toBeLessThan(1);
   await expect(w(page).locator('.bar')).toHaveAttribute('aria-disabled', 'true');
 
   // the length arrives (KDE's Plasma Integration player): times and bar come back

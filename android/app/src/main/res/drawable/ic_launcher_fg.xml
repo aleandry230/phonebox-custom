@@ -1,21 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- screen -->
-    <path
-        android:pathData="M35,36h38a5,5 0,0 1,5 5v22a5,5 0,0 1,-5 5h-38a5,5 0,0 1,-5 -5v-22a5,5 0,0 1,5 -5z"
-        android:strokeWidth="3"
-        android:strokeColor="#E8ECF1"
-        android:fillColor="#00000000" />
-    <!-- bars -->
-    <path android:pathData="M38,61v-6h5v6z" android:fillColor="#2DD4BF" />
-    <path android:pathData="M46,61v-13h5v13z" android:fillColor="#76B900" />
-    <path android:pathData="M54,61v-9h5v9z" android:fillColor="#A78BFA" />
-    <!-- clock dot -->
-    <path android:pathData="M64,47a4,4 0,1 0,8 0a4,4 0,1 0,-8 0z" android:fillColor="#F59E0B" />
-    <!-- stand -->
-    <path android:pathData="M51,68h6v5h-6z M43,73h22v3h-22z" android:fillColor="#E8ECF1" />
+<!-- custom: Deskmate icon - the opening sequence's light line and spark over violet, magenta and teal glows -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M15.919999999999998,46.16a26.88,26.88 0,1 0,53.76,0a26.88,26.88 0,1 0,-53.76,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="42.8" android:centerY="46.16" android:gradientRadius="26.88">
+                <item android:offset="0" android:color="#F26A55FF"/>
+                <item android:offset="1" android:color="#006A55FF"/>
+            </gradient></aapt:attr></path>
+    <path android:pathData="M46.160000000000004,41.68a19.04,19.04 0,1 0,38.08,0a19.04,19.04 0,1 0,-38.08,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="65.2" android:centerY="41.68" android:gradientRadius="19.04">
+                <item android:offset="0" android:color="#D9E0479E"/>
+                <item android:offset="1" android:color="#00E0479E"/>
+            </gradient></aapt:attr></path>
+    <path android:pathData="M40.56,65.2a23.52,23.52 0,1 0,47.04,0a23.52,23.52 0,1 0,-47.04,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="64.08" android:centerY="65.2" android:gradientRadius="23.52">
+                <item android:offset="0" android:color="#E619B8C8"/>
+                <item android:offset="1" android:color="#0019B8C8"/>
+            </gradient></aapt:attr></path>
+    <path android:pathData="M20.4,53.0h67.2v2.0h-67.2z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="20.4" android:startY="0" android:endX="87.6" android:endY="0">
+                <item android:offset="0" android:color="#00FFFFFF"/>
+                <item android:offset="0.5" android:color="#F2FFFFFF"/>
+                <item android:offset="1" android:color="#00FFFFFF"/>
+            </gradient></aapt:attr></path>
+    <path android:pathData="M51.2,54a10.64,3.4 0,1 0,21.28,0a10.64,3.4 0,1 0,-21.28,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="61.84" android:centerY="54" android:gradientRadius="10.64">
+                <item android:offset="0" android:color="#FFFFFFFF"/>
+                <item android:offset="0.35" android:color="#E6DCD6FF"/>
+                <item android:offset="1" android:color="#00B9AEFF"/>
+            </gradient></aapt:attr></path>
 </vector>

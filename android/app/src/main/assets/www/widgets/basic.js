@@ -20,6 +20,19 @@ function bindProcessLink(box, sortTarget) {
 // Each widget: { needs: [data kinds], bare?: no card background, create(box, ctx) -> { update(kind) } }
 // Data kinds: tick (every second), fast (4×/s), state, weather, quotas, work, procs, push, notes.
 
+// custom: the clock's styles besides the default "classic" (widgets.json, option style; style.css "custom: clock styles")
+const CLOCK_STYLES = ['editorial', 'dial', 'poster', 'flip', 'ring'];
+// Writes a clock digit pair only when it changes; on the flip style the change turns its card over once (transform and
+// opacity only, half a second once a minute), not on the first fill and not on e-ink or with reduced motion.
+function flipTo(el, v, flip) {
+  if (el.textContent === v) return;
+  const was = el.textContent;
+  el.textContent = v;
+  if (!flip || was === '--' || document.body.classList.contains('e-ink') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.parentNode.animate([{ transform: 'perspective(5em) rotateX(-80deg)', opacity: 0.3 }, { transform: 'none', opacity: 1 }],
+    { duration: 520, easing: 'cubic-bezier(.2, .8, .25, 1)' });
+}
+
 W.clock = {
   bare: true, needs: ['tick', 'state', 'weather', 'quotas', 'work'],
   create(box, { o }) {
@@ -28,13 +41,44 @@ W.clock = {
     const date = o.date !== false ? h('div', 'date') : null;
     const wx = o.weather !== false ? wxBlock() : null;
     // "editorial" (custom): centred, bold hours and light minutes, date and weather on one small line under it
-    const editorial = o.style === 'editorial';
-    box.classList.toggle('clock-centered', o.align === 'center' && !editorial);
-    box.classList.toggle('clock-editorial', editorial);
+    // custom clock styles: dial (analog face), poster (heavy hours over minutes), flip (cards), ring (the day's progress round the time)
+    const style = CLOCK_STYLES.includes(o.style) ? o.style : 'classic';
+    const editorial = style === 'editorial';
+    box.classList.toggle('clock-centered', o.align === 'center' && style === 'classic');
+    for (const s of CLOCK_STYLES) box.classList.toggle('clock-' + s, s === style);
+    const wd = style === 'poster' && date ? h('div', 'clk-wd') : null;
+    const info = h('div', 'clk-info', wd || '', date || '', wx || '');
+    const svg = (html) => { const d = h('div', style === 'dial' ? 'clk-face' : 'clk-arc'); d.innerHTML = html; return d; };
+    let face = null, shown = -1;
     if (editorial) {
       const line = h('div', 'clk-line', date || '', date && wx ? h('span', 'clk-sep', '·') : '', wx || '');
       box.append(status || '', h('div', 'clock', hh, colon, mm, ss, ap), date || wx ? line : '');
       box.style.setProperty('--tf', (0.74 - (status ? 0.1 : 0)).toFixed(2));
+    } else if (style === 'dial') {
+      const at = (r, i) => [(50 + r * Math.sin((i * Math.PI) / 6)).toFixed(2), (50 - r * Math.cos((i * Math.PI) / 6)).toFixed(2)];
+      const marks = Array.from({ length: 12 }, (_, i) => {
+        const [x1, y1] = at(i % 3 ? 43 : 40, i), [x2, y2] = at(46, i);
+        return `<line class="tk${i % 3 ? '' : ' q'}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      }).join('');
+      face = svg(`<svg viewBox="0 0 100 100"><circle class="rim" cx="50" cy="50" r="49"/>${marks}` +
+        '<line class="dh" x1="50" y1="55" x2="50" y2="25"/><line class="dm" x1="50" y1="56" x2="50" y2="9"/>' +
+        '<line class="ds" x1="50" y1="59" x2="50" y2="7"/><circle class="hub" cx="50" cy="50" r="2"/></svg>');
+      box.append(status || '', h('div', 'clk-body', face, info));
+    } else if (style === 'poster') {
+      // diagonal: hours top-left, date and weather top-right, minutes bottom-right
+      // colours: the album's (the minutes follow the ambient colour) or the user's own two
+      const own = o.colors === 'custom';
+      box.style.setProperty('--clk-h', own ? o.hourColor || '#f1f5f9' : '');
+      box.style.setProperty('--clk-m', own ? o.minuteColor || '#2dd4bf' : '');
+      // weather in the top-left corner, the date at the foot; the digits keep the diagonal in the middle
+      box.append(status || '', wx ? h('div', 'clk-top', wx) : '', h('div', 'clk-body clk-stack', hh, h('div', 'clk-mm', mm, h('span', 'clk-x', ss, ap))),
+        h('div', 'clk-info clk-foot', wd || '', date || ''));
+    } else if (style === 'flip') {
+      box.append(status || '', h('div', 'clk-body', h('div', 'clk-flip', h('span', 'clk-card', hh), h('span', 'clk-card', mm), h('span', 'clk-x', ss, ap)), info));
+    } else if (style === 'ring') {
+      face = svg('<svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="47"/>' +
+        '<circle class="arc" cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 50 50)"/><g class="tip"><circle cx="50" cy="3" r="1.6"/></g></svg>');
+      box.append(status || '', h('div', 'clk-body', h('div', 'clk-ring', face, h('div', 'clock', hh, colon, mm, ss, ap), info)));
     } else {
       box.append(status || '', h('div', 'clock', hh, colon, mm, ss, ap), date || '', wx || '');
       box.style.setProperty('--tf', (0.84 - (status ? 0.1 : 0) - (date ? 0.11 : 0) - (wx ? 0.2 : 0)).toFixed(2));
@@ -45,15 +89,27 @@ W.clock = {
       update(kind) {
         if (kind === 'tick') {
           const now = new Date();
-          const H = now.getHours(), h12 = hour12();
-          hh.textContent = h12 ? String(H % 12 || 12) : pad(H);
+          const H = now.getHours(), M = now.getMinutes(), S = now.getSeconds(), h12 = hour12(), sec = cfg.display?.showSeconds !== false;
+          flipTo(hh, h12 ? String(H % 12 || 12) : pad(H), style === 'flip');
           ap.textContent = h12 ? clockPeriod(now) : '';
-          mm.textContent = pad(now.getMinutes());
-          ss.textContent = cfg.display?.showSeconds === false ? '' : pad(now.getSeconds());
+          flipTo(mm, pad(M), style === 'flip');
+          ss.textContent = sec ? pad(S) : '';
           // the colon blinks once a second from here, not from a CSS animation: a running animation makes the browser draw a frame
           // on every display refresh (120 a second on some phones) for something that changes once a second
-          colon.classList.toggle('dim', now.getSeconds() % 2 === 1);
-          if (date) date.textContent = now.toLocaleDateString(LOCALE, editorial ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'long', day: 'numeric', month: 'long' });
+          colon.classList.toggle('dim', S % 2 === 1);
+          if (date) date.textContent = now.toLocaleDateString(LOCALE, editorial ? { weekday: 'short', day: 'numeric', month: 'short' } : wd ? { day: 'numeric', month: 'long' } : { weekday: 'long', day: 'numeric', month: 'long' });
+          if (wd) wd.textContent = now.toLocaleDateString(LOCALE, { weekday: 'long' });
+          // the dial's hands and the ring's arc move once a minute (the dial's seconds hand once a second when seconds are on)
+          if (face && (H * 60 + M !== shown || sec)) {
+            shown = H * 60 + M;
+            const turn = (sel, deg) => face.querySelector(sel)?.setAttribute('transform', `rotate(${deg.toFixed(2)} 50 50)`);
+            turn('.dh', (H % 12) * 30 + M * 0.5);
+            turn('.dm', M * 6 + (sec ? S * 0.1 : 0));
+            turn('.ds', S * 6);
+            face.querySelector('.ds')?.classList.toggle('off', !sec);
+            face.querySelector('.arc')?.setAttribute('stroke-dasharray', `${((shown / 1440) * 100).toFixed(2)} 100`);
+            turn('.tip', (shown / 1440) * 360);
+          }
           if (status && now.getSeconds() % 30 === 0) renderStatus(status, o); // battery
         } else if (kind === 'weather') wx?.update();
         else if (status) renderStatus(status, o);
@@ -170,7 +226,10 @@ W.media = {
     box.classList.toggle('media-centered', o.align === 'center');
     box.classList.toggle('media-bare', o.controls === false); // cover and text only
     const q = (s) => box.querySelector(s);
-    const img = q('.art'), vol = q('.volr');
+    // custom: media redesign: a backdrop made from the cover, and the bar's knob as its own element (the fill moves by transform)
+    box.prepend(h('div', 'm-bg'));
+    q('.fill').after(h('div', 'm-knob'));
+    const img = q('.art'), vol = q('.volr'), bg = q('.m-bg');
     const sourceIcon = q('.m-source-icon');
     const sourceIcons = {
       YouTube: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="5" fill="#ff0033"/><path d="m10 8 6 4-6 4z" fill="#fff"/></svg>',
@@ -178,8 +237,21 @@ W.media = {
       'Internet Radio': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 6.8 18.5 2a1 1 0 0 1 .7 1.9L10.8 7H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2.2zm1.8 5.2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm6 1.5v1.8h4v-1.8h-4zm0 3.2v1.8h4v-1.8h-4z" fill="#38bdf8"/></svg>',
     };
     let artId = -1, volTimer = 0, volumeRelease = 0;
-    img.addEventListener('load', () => { img.classList.add('on'); setArtColor(averageColor(img)); });
-    img.addEventListener('error', () => img.classList.remove('on'));
+    // the cover drawn once into a tiny blurred canvas and stretched over the card: a static picture, no CSS filter to repaint
+    const paintBackdrop = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = c.height = 24;
+        const g = c.getContext('2d');
+        g.filter = 'blur(2px) saturate(1.35)';
+        g.drawImage(img, -6, -6, 36, 36); // drawn past the edges: the blur would fade them to transparent
+        bg.style.backgroundImage = `url(${c.toDataURL()})`;
+        bg.classList.add('on');
+      } catch (_) { bg.classList.remove('on'); }
+    };
+    const noArt = () => { img.classList.remove('on'); bg.classList.remove('on'); };
+    img.addEventListener('load', () => { img.classList.add('on'); setArtColor(averageColor(img)); paintBackdrop(); });
+    img.addEventListener('error', noArt);
     box.querySelectorAll('[data-media]').forEach((btn) => btn.addEventListener('click', async () => {
       haptic();
       const action = btn.dataset.media;
@@ -216,6 +288,7 @@ W.media = {
     // the song will continue from; it seeks on release, not while moving. Meanwhile the once-a-second state and the 250 ms
     // refresh leave the bar alone (see update()).
     const bar = q('.bar'), tip = q('.scrub-tip');
+    const setPos = (f) => bar.style.setProperty('--pos', Math.min(1, Math.max(0, f || 0))); // the fill and the knob follow it by transform
     let scrub = null, seekTimer = 0, ariaSec = -1; // scrub: { id, ms, key } while held
     const canScrub = () => !!(media && media.durMs > 0 && media.canSeek);
     // which song a held bar belongs to: a different one underneath (next track) cancels the scrub instead of seeking it
@@ -231,7 +304,7 @@ W.media = {
     };
     const paintScrub = (ms) => {
       const pct = (ms / media.durMs) * 100;
-      q('.fill').style.width = pct + '%';
+      setPos(ms / media.durMs);
       q('.m-pos').textContent = tip.textContent = fmtTime(ms);
       bar.style.setProperty('--tip', pct + '%');
       paintAria(ms);
@@ -332,12 +405,12 @@ W.media = {
           if (!media || scrub) return; // while the bar is held it shows the chosen time, not the song's
           if (media.durMs > 0) {
             const pos = mediaPosMs(media);
-            q('.fill').style.width = (pos / media.durMs) * 100 + '%';
+            setPos(pos / media.durMs);
             q('.m-pos').textContent = fmtTime(pos);
             if (Math.floor(pos / 1000) !== ariaSec) { ariaSec = Math.floor(pos / 1000); paintAria(pos); } // once a second, not every 250 ms
           } else if (media.app === 'Internet Radio') {
             const pos = mediaPosMs(media);
-            q('.fill').style.width = media.playing ? '100%' : '0';
+            setPos(media.playing ? 1 : 0);
             q('.m-pos').textContent = fmtTime(pos);
           }
           return;
@@ -364,10 +437,10 @@ W.media = {
           sourceIcon.replaceChildren();
           q('.m-title').textContent = t('w.nothingPlaying');
           q('.m-artist').textContent = t('w.pressToResume');
-          q('.fill').style.width = '0';
+          setPos(0);
           q('.m-pos').textContent = q('.m-dur').textContent = '0:00';
           ariaSec = -1; paintAria(0); bar.setAttribute('aria-disabled', 'true');
-          if (artId !== 0) { artId = 0; img.classList.remove('on'); setArtColor(null); }
+          if (artId !== 0) { artId = 0; noArt(); setArtColor(null); }
           return;
         }
         box.classList.toggle('playing', m.playing);
@@ -376,12 +449,12 @@ W.media = {
         q('.m-title').textContent = m.title || tp('Unknown track');
         q('.m-artist').textContent = [m.artist, m.album].filter(Boolean).join(' · ') || '—';
         if (m.app === 'Internet Radio' && !(m.durMs > 0)) {
-          q('.fill').style.width = m.playing ? '100%' : '0';
+          setPos(m.playing ? 1 : 0);
           q('.m-pos').textContent = fmtTime(m.posMs || 0);
           q('.m-dur').textContent = m.playing ? tp('LIVE') : '0:00';
         } else {
           q('.m-dur').textContent = fmtTime(m.durMs);
-          if (!(m.durMs > 0)) { q('.fill').style.width = '0'; q('.m-pos').textContent = '0:00'; } // nothing left from the song before
+          if (!(m.durMs > 0)) { setPos(0); q('.m-pos').textContent = '0:00'; } // nothing left from the song before
         }
         // the slider's range and value for assistive technology (its maximum defaults to 100 without this)
         if (m.durMs > 0) {
@@ -398,7 +471,7 @@ W.media = {
           artId = m.artId;
           const phoneArt = m.artId && m.phone ? phoneMediaArt(m.artId) : '';
           if (phoneArt || (m.artId && !m.phone)) img.src = phoneArt || `${API}/art?id=${m.artId}`;
-          else { img.classList.remove('on'); setArtColor(null); }
+          else { noArt(); setArtColor(null); }
         }
       },
       destroy() { dropBar(); dropVol(); endScrub(false); cancelVolumeDrag(); },
@@ -1112,17 +1185,21 @@ W.sessions = {
         // the statuses that mean a turn is over count together as finished; unknown gets its own
         // fragment so a list of rows never reads as "no open sessions"
         const done = (counts.completed || 0) + (counts.failed || 0) + (counts.stopped || 0);
-        sum.textContent = [
+        // custom: sessions redesign: the waiting count leads and is lit, the rest stays quiet text
+        const parts = [
+          counts.waiting ? h('b', 'sum-wait', tpv('{n} waiting', { n: counts.waiting })) : '',
           counts.busy + counts.shell ? tpv('{n} working', { n: counts.busy + counts.shell }) : '',
-          counts.waiting ? tpv('{n} waiting', { n: counts.waiting }) : '',
           counts.idle ? tpv('{n} idle', { n: counts.idle }) : '',
           done ? tpv('{n} finished', { n: done }) : '',
           counts.unknown ? tpv('{n} unknown', { n: counts.unknown }) : '',
-        ].filter(Boolean).join(' · ')
+        ].filter(Boolean);
+        sum.replaceChildren(...(parts.length ? parts.flatMap((p, i) => (i ? [' · ', p] : [p]))
           // rows that are all terminal or unknown are still sessions: the headline
           // names them instead of contradicting the list with "no open sessions"
-          || (sessions.length ? tpv('{n} sessions', { n: sessions.length }) : t('w.noOpenSessions'));
+          : [sessions.length ? tpv('{n} sessions', { n: sessions.length }) : t('w.noOpenSessions')]));
         const sorted = [...sessions].sort((a, b) => (S_ORDER[a.status] ?? 9) - (S_ORDER[b.status] ?? 9) || b.since - a.since);
+        // one to three sessions get big tiles on a wide card (style.css "sessions redesign")
+        list.classList.toggle('s-few', sorted.length > 0 && sorted.length <= 3);
         // How far a session row itself draws a chat's step list: the agent's switch (a "compact"
         // or "full" row needs its per-step data). An older agent sends no field, which reads as
         // off here — the row stays as it was, and the steps keep living in the details panel.
@@ -1149,13 +1226,16 @@ W.sessions = {
             prog.steps.map((st) => h('span', 'sess-step ' + st.status,
               h('span', 'sess-step-mark', st.status === 'completed' ? '✓' : st.status === 'in_progress' ? '◌' : '○'),
               h('span', 'sess-step-subject', st.subject || '—')))) : null;
+          // the state leads (with its dot), then what the session waits for or is doing; model and effort live in the details
+          const doing = s.status === 'waiting' ? s.waitingFor : s.status === 'busy' ? s.lastTool : null;
+          // the tool's glyph sits in the state line, so every part of the tile has a place of its own in plain flex boxes
           const row = h('button', 'sess ' + s.status + (stale ? ' stale' : ''),
-            h('span', 'st'), h('span', 'tl ' + s.tool, toolIcon(s.tool)),
             // inside the name's column, so the bar and the list sit under the meta line across its width
-            h('span', 'sess-main', h('span', 'nm', titleOf(s)), h('span', 'sess-meta', [
+            h('span', 'sess-main', h('span', 'sess-state', h('span', 'tl ' + s.tool, toolIcon(s.tool)), h('span', 'st'),
+              h('span', 'sess-word', s.status === 'waiting' ? tp('Needs you') : statusText(s))),
+              h('span', 'nm', titleOf(s)), h('span', 'sess-meta', [
+              doing,
               folderOf(s),
-              statusText(s) + (s.waitingFor ? ': ' + s.waitingFor : ''),
-              [s.model, s.effort].filter(Boolean).join(' · '),
               // the running step's name, unless the full list below already shows it (past the 50 steps sent, it doesn't)
               prog ? tpv('{done}/{total} steps', { done: prog.done, total: prog.total })
                 + (prog.current && (detail !== 'full' || !prog.steps?.some((st) => st.status === 'in_progress')) ? ' · ' + prog.current : '') : '',
