@@ -263,13 +263,7 @@ body.pagebar-docked.pagebar-right #dots.pagebar.pb-vertical { left: auto; right:
 .rot-overlay-icon svg { width: 38px; height: 38px; fill: currentColor; }
 body.night #pagePauseOverlay { display: none; }
 
-#ptitle {
-  position: fixed; left: 50%; top: 10px; transform: translate(-50%, -8px); z-index: 7;
-  padding: 5px 14px; border-radius: 99px; font-size: 13px; font-weight: 600;
-  background: rgba(20, 24, 30, .92); border: 1px solid var(--line);
-  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
-}
-#ptitle.on { opacity: 1; transform: translate(-50%, 0); }
+/* #ptitle (the page name shown on a page change): the "custom: page banner" block */
 
 .battery-reminder {
   position: fixed; z-index: 19; top: 56px; left: 50%; transform: translateX(-50%);
@@ -1097,14 +1091,7 @@ html.beat-3 .sess.busy .st, html.beat-4 .sess.shell .st, html.beat-2 .sess.waiti
 .w-analog { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .analog { width: min(100cqh, 100cqw); aspect-ratio: 1; flex: 0 1 auto; min-height: 0; }
 .w-analog:has(.an-l) .analog { width: min(88cqh, 100cqw); }
-.analog .face { fill: rgba(255, 255, 255, .035); stroke: var(--line); stroke-width: .8; }
-.analog .tk { stroke: rgba(255, 255, 255, .25); stroke-width: .6; stroke-linecap: round; }
-.analog .tk.b { stroke: rgba(255, 255, 255, .7); stroke-width: 1.6; }
-.analog text { fill: var(--muted); font-size: 8px; text-anchor: middle; font-weight: 500; }
-.analog .hh { stroke: var(--text); stroke-width: 3.4; stroke-linecap: round; }
-.analog .mh { stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; }
-.analog .sh { stroke: rgb(var(--ambient)); stroke-width: .9; stroke-linecap: round; }
-.analog .hub { fill: rgb(var(--ambient)); }
+/* the face itself: .wf in the "custom: watch face" block */
 .an-l { font-size: clamp(10px, 6cqh, 14px); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
 @container (max-height: 140px) { .an-l { display: none; } }
 
@@ -2281,7 +2268,6 @@ html.beat-3 .dc-mic.on { opacity: .7; }
 /* Settings › Display › controls at the top (#181): the page dots and the Allow / Deny buttons move up, for a panel that
    stands below the screen, where the bottom edge is hard to reach */
 body.controls-top #dots { bottom: auto; top: 0; }
-body.controls-top #ptitle { top: 34px; }
 /* the space the dots need moves from the bottom to the top */
 body.controls-top .page { padding-top: 17px; padding-bottom: 10px; }
 /* the header stays first; the buttons come right after it, above the request */
@@ -3018,23 +3004,36 @@ body:not(.e-ink):not([data-theme="white"]) .w-sessions .sess.busy .ds { color: v
   body:not(.e-ink):not([data-theme="white"]) .w-sessions .s-few:not(.s-rows) { grid-template-columns: 1fr; grid-auto-rows: calc((100% - 16px) / 3); }
 }
 
-/* custom: editorial clock (clock option style = editorial): centred, bold hours, light minutes, one quiet line under it */
-.w-clock.clock-editorial { align-items: center; text-align: center; padding-inline: 2px; }
-.clock-editorial > .clock { justify-content: center; margin-inline-start: 0; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
-@supports (font-size: 1cqh) { .clock-editorial > .clock { font-size: min(calc(var(--tf, .6) * 100cqh), 36cqw); } }
-.clock-editorial .hh { font-weight: 600; }
-.clock-editorial .mm { font-weight: 200; color: rgba(238, 242, 246, .88); }
-.clock-editorial .colon, .clock-editorial .colon.dim { font-weight: 200; opacity: .3; margin: 0 .015em; }
-.clock-editorial .sec, .clock-editorial .ap { display: none; }
-.clk-line { display: flex; align-items: center; justify-content: center; gap: .7em; margin-top: clamp(4px, 3cqh, 28px);
-  font-size: clamp(13px, 4.4cqh, 32px); color: rgba(238, 242, 246, .62); letter-spacing: .02em; white-space: nowrap; min-width: 0; }
-.clk-line .date { font-size: inherit; color: inherit; margin: 0; }
-.clk-line .date::first-letter { text-transform: uppercase; }
-.clk-line .clk-sep { opacity: .45; }
-.clk-line .wx { margin: 0; gap: .45em; }
-.clk-line .wx-icon, .clk-line .wx-temp { font-size: 1.1em; font-weight: 300; color: rgba(238, 242, 246, .85); }
-.clk-line .wx-meta { font-size: inherit; flex-direction: row; }
-.clk-line .wx-range { display: none; }
+/* custom: editorial clock (clock option style = editorial): a magazine page. A tracked small-caps dateline between hairlines,
+   the time set large in the system serif (Noto Serif on Android) with italic accent minutes, the weather as a quiet italic
+   caption. Colours as poster (--clk-h / --clk-m from basic.js). Static: the colon does not blink. */
+.w-clock.clock-editorial { --ed-serif: "Noto Serif", Cambria, Georgia, serif; padding-inline: clamp(8px, 3.5cqw, 44px); }
+.clk-ed { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(4px, 4cqh, 40px); text-align: center; }
+.clk-dl { display: flex; align-items: center; gap: .9em; font-size: clamp(10px, 2.6cqh, 22px); font-weight: 500; letter-spacing: .26em;
+  text-transform: uppercase; color: var(--muted); white-space: nowrap; min-width: 0; line-height: 1.2; }
+.clk-dl::before, .clk-dl::after { content: ""; flex: 1 1 0; min-width: 1.5em; height: 1px; background: currentColor; opacity: .4; }
+.clk-dl .clk-wd, .clk-dl .date { font-size: inherit; letter-spacing: inherit; margin: 0; opacity: 1; color: inherit; overflow: visible; }
+.clk-dl .clk-wd { color: var(--clk-m, rgb(var(--ambient))); font-weight: 700; margin-inline-end: .5em; }
+.clk-dl .date { margin-inline-end: -.26em; }
+.clock-editorial .clock { justify-content: center; margin: 0; font-family: var(--ed-serif); font-weight: 400; line-height: 1; letter-spacing: -.02em;
+  font-variant-numeric: lining-nums tabular-nums; }
+@supports (font-size: 1cqh) {
+  /* width caps leave room for Noto Serif's slightly wider figures on the tablet (the tests run with Cambria) */
+  .clock-editorial .clock { font-size: min(calc(var(--tf, .5) * 100cqh), 34cqw); }
+  /* seconds or AM/PM beside the minutes take a little width */
+  .clock-editorial .clock:has(.clk-x > :not(:empty)) { font-size: min(calc(var(--tf, .5) * 100cqh), 28cqw); }
+}
+.clock-editorial .hh { color: var(--clk-h, var(--text)); }
+.clock-editorial .mm { color: var(--clk-m, rgb(var(--ambient))); font-style: italic; }
+/* the colon at full size reads heavy between serif figures: set smaller, centred on them */
+.clock-editorial .colon, .clock-editorial .colon.dim { font-size: .6em; align-self: center; opacity: .5; margin: 0 .08em; }
+.clock-editorial .clk-x { align-self: flex-start; margin: .3em 0 0 .2em; font-family: Roboto, "Segoe UI", system-ui, sans-serif; font-size: .11em;
+  font-weight: 500; letter-spacing: .16em; line-height: 1.5; }
+.clk-cap { display: flex; justify-content: center; min-width: 0; }
+.clk-cap .wx { margin: 0; gap: .55em; min-width: 0; font-size: clamp(12px, 3.4cqh, 28px); }
+.clk-cap .wx-icon, .clk-cap .wx-temp { font-size: 1.1em; font-weight: 300; }
+.clk-cap .wx-meta { font-size: inherit; font-family: var(--ed-serif); font-style: italic; color: var(--muted); }
+.clk-cap .wx-range { display: none; }
 
 /* custom: clock styles (clock option style = dial / poster / flip / ring; widgets/basic.js). Static layouts: the only motion
    is the flip card's one-off turn (transform and opacity, from basic.js), the hands and the ring move once a minute. */
@@ -3055,19 +3054,39 @@ body:not(.e-ink):not([data-theme="white"]) .w-sessions .sess.busy .ds { color: v
 .clock-dial .clk-face { flex: 1 1 0; min-height: 0; width: 100%; display: flex; justify-content: center; }
 .clock-dial .clk-face svg { height: 100%; max-width: 100%; aspect-ratio: 1; display: block; }
 .clock-dial .clk-info { align-items: center; text-align: center; }
+/* the weather stays a quiet caption under the face */
+.clock-dial .clk-info .wx-icon, .clock-dial .clk-info .wx-temp { font-size: clamp(15px, 4.6cqh, 36px); font-weight: 300; }
 @container (min-aspect-ratio: 7/5) {
   .clock-dial .clk-body { flex-direction: row; }
   .clock-dial .clk-face { flex: 0 0 auto; width: auto; height: 100%; }
   .clock-dial .clk-info { flex: 1 1 0; align-items: flex-start; text-align: start; }
 }
-.clk-face .rim { fill: rgba(255, 255, 255, .025); stroke: rgba(255, 255, 255, .09); stroke-width: .5; }
-.clk-face .tk { stroke: var(--dim); stroke-width: .8; stroke-linecap: round; }
-.clk-face .tk.q { stroke: var(--text); stroke-width: 1.3; }
-.clk-face .dh { stroke: var(--text); stroke-width: 2.1; stroke-linecap: round; }
-.clk-face .dm { stroke: var(--text); stroke-width: 1; stroke-linecap: round; }
-.clk-face .ds { stroke: rgb(var(--ambient)); stroke-width: .6; stroke-linecap: round; }
-.clk-face .ds.off { display: none; }
-.clk-face .hub { fill: var(--bg, #000); stroke: rgb(var(--ambient)); stroke-width: 1.2; }
+/* custom: watch face (widgets/helpers.js watchFace; the dial style and the analog widget). A static face lit from above
+   (gradients, a soft vignette, a bevelled rim); hands in the hours colour, the accent (minutes colour or the album's) on the
+   minute tip, the seconds hand and the date. The only motion: a short transform transition when a hand moves. */
+.wf { --wf-h: var(--clk-h, var(--text)); --wf-a: var(--clk-m, rgb(var(--ambient))); overflow: visible; }
+.wf .f0 { stop-color: rgba(255, 255, 255, .09); }
+.wf .f1 { stop-color: rgba(255, 255, 255, .012); }
+.wf .v0 { stop-color: rgba(0, 0, 0, 0); }
+.wf .v1 { stop-color: rgba(0, 0, 0, .38); }
+.wf .r0 { stop-color: rgba(255, 255, 255, .2); }
+.wf .r1 { stop-color: rgba(255, 255, 255, .04); }
+.wf .rim { fill: none; stroke-width: .45; }
+.wf .tk { stroke: var(--text); stroke-opacity: .28; stroke-width: .35; }
+.wf .ix { stroke: var(--text); stroke-opacity: .85; stroke-width: 1.2; stroke-linecap: round; }
+.wf .nu { fill: var(--text); fill-opacity: .92; font-size: 9px; font-weight: 300; letter-spacing: -.03em; text-anchor: middle; dominant-baseline: central; }
+.wf .win rect { fill: rgba(0, 0, 0, .4); stroke: rgba(255, 255, 255, .16); stroke-width: .35; }
+.wf .win text { fill: var(--wf-a); font-size: 5.8px; font-weight: 600; text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.wf .hh, .wf .mh, .wf .cap { fill: var(--wf-h); }
+.wf .lume { fill: var(--wf-a); }
+.wf .ds { fill: var(--wf-a); stroke: var(--wf-a); stroke-width: .55; stroke-linecap: round; }
+.wf .ds .tail { stroke-width: 1.2; }
+.wf .ds.off { display: none; }
+.wf .pin { fill: var(--bg, #000); }
+.wf .hand { transform-box: view-box; transform-origin: 50% 50%; }
+.wf.live .hand { transition: transform .7s cubic-bezier(.5, 0, .2, 1); }
+.wf.live .ds { transition: transform .22s cubic-bezier(.3, 1.5, .6, 1); }
+@media (prefers-reduced-motion: reduce) { .wf.live .hand { transition: none; } }
 
 /* poster: heavy hours over accent minutes, set tight; the weekday, date and weather stand at the foot beside them */
 /* one grid row: the info stands on the minutes' foot while the pair stays centred in the cell */
@@ -3092,34 +3111,100 @@ body:not(.e-ink):not([data-theme="white"]) .w-sessions .sess.busy .ds { color: v
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: .3em; }
 .clock-poster .clk-info .date { font-size: clamp(14px, 5.4cqh, 46px); font-weight: 300; opacity: 1; letter-spacing: -.01em; }
 
-/* flip: hours and minutes on two dark cards split across the middle; a changed card turns over once */
-.clock-flip .clk-body { flex-direction: column; justify-content: center; gap: clamp(8px, 5cqh, 52px); }
-.clk-flip { display: flex; align-items: center; gap: .07em; max-width: 100%; font-size: min(34cqh, 32cqw); font-weight: 600; line-height: 1;
-  letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.clk-card { position: relative; display: block; padding: .06em .09em .18em; border-radius: .09em;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .05) 50%, rgba(255, 255, 255, .035) 50%, rgba(255, 255, 255, .06));
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
-.clk-card::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: max(2px, .014em); background: rgba(0, 0, 0, .6); }
-.clk-flip .clk-x { align-self: flex-end; margin: 0 0 .1em .1em; }
-.clock-flip .clk-info { align-items: center; text-align: center; }
+/* flip: a split-flap clock. Hours and minutes on two dark cards lit from above, each with its own top and bottom half, a
+   hinge gap with a pin at each side, and condensed digits centred on the hinge; the date and weather as one quiet caption.
+   A changed card's leaves (basic.js flipTo, present only during the flip) fold over the hinge. */
+.clock-flip .clk-body { flex-direction: column; justify-content: center; gap: clamp(8px, 4.5cqh, 44px); }
+.clk-flip { --fl-ink: #ecebe6; display: flex; align-items: stretch; gap: .07em; max-width: 100%; font-size: min(40cqh, 31cqw);
+  font-family: "Roboto Condensed", sans-serif-condensed, Bahnschrift, "Arial Narrow", Roboto, sans-serif; font-stretch: 85%; font-weight: 700;
+  line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.clk-card { position: relative; display: flex; align-items: center; justify-content: center; width: calc(2ch + .26em); height: 1.26em;
+  border-radius: .075em; color: var(--clk-h, var(--fl-ink)); perspective: 3.2em;
+  /* top half brighter and fading toward the hinge, the bottom half in the top leaf's shadow just under it */
+  background: linear-gradient(180deg, #2e3137, #24272c calc(50% - .01em), #17181c calc(50% + .01em), #1f2125 60%, #1b1d21);
+  /* the stack of flaps under the card shows as a thin lip below its foot */
+  box-shadow: inset 0 1px rgba(255, 255, 255, .09), inset 0 -1px rgba(0, 0, 0, .5), 0 .02em 0 -.007em #111215, 0 .03em .03em rgba(0, 0, 0, .5),
+    0 .1em .16em -.05em rgba(0, 0, 0, .65); }
+.clk-card + .clk-card { color: var(--clk-m, var(--fl-ink)); }
+.clk-card > span:not(.clk-leaf), .clk-leaf > b { display: block; font-weight: inherit; text-box: trim-both cap alphabetic; text-shadow: 0 .01em .01em rgba(0, 0, 0, .45); }
+/* the hinge gap, a faint lip under it, and the pins at its ends */
+.clk-card::after, .clk-card::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 50%; pointer-events: none; }
+.clk-card::after { height: max(2px, .016em); transform: translateY(-50%); background: #060607; box-shadow: 0 1px rgba(255, 255, 255, .05); }
+.clk-card::before { height: .075em; transform: translateY(-50%);
+  background: linear-gradient(90deg, #050506 .022em, #34373d .022em .03em, transparent .03em calc(100% - .03em), #34373d calc(100% - .03em) calc(100% - .022em), #050506 calc(100% - .022em)); }
+.clk-leaf { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; border-radius: inherit;
+  background: inherit; backface-visibility: hidden; will-change: transform; }
+.clk-leaf.top { clip-path: inset(0 0 50% 0); }
+.clk-leaf.bot { clip-path: inset(50% 0 0 0); }
+.clk-leaf > i { position: absolute; inset: 0; background: #000; opacity: 0; }
+/* AM/PM at the top, the seconds on a small split card at the foot; neither flips */
+.clk-flip .clk-x { align-items: flex-start; margin-left: .06em; padding-top: .08em; font-size: .13em; font-weight: 600; font-stretch: 85%; letter-spacing: .06em; }
+.clk-flip .clk-x .sec { margin-top: auto; padding: .26em .3em; border-radius: .18em; font-size: 1.45em; letter-spacing: 0; color: var(--fl-ink); text-box: trim-both cap alphabetic;
+  background: linear-gradient(180deg, #2b2e33, #222428 calc(50% - 1px), #060607 calc(50% - 1px) calc(50% + 1px), #18191d calc(50% + 1px), #1c1e22);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .08), 0 .1em .2em rgba(0, 0, 0, .5); }
+.clock-flip .clk-info { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 1.1em; row-gap: .3em;
+  font-size: clamp(11px, 2.9cqh, 22px); text-align: center; }
+.clock-flip .clk-info .date { font-size: inherit; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; opacity: .62; white-space: nowrap; }
+.clock-flip .clk-info .wx { margin: 0; gap: .45em; font-size: inherit; align-items: center; }
+.clock-flip .clk-info .wx-icon { font-size: 1.25em; }
+.clock-flip .clk-info .wx-temp { font-size: 1.1em; font-weight: 500; }
+.clock-flip .clk-info .wx-meta { font-size: inherit; color: var(--muted); }
+.clock-flip .clk-info .wx-range { display: none; }
+@container (max-height: 260px) { .clock-flip .clk-info .wx-meta { display: none; } }
+body.e-ink .clk-card, body.e-ink .clk-flip .sec { background: #1c1c1c; box-shadow: none; } /* gradients band on e-ink */
 
-/* ring: the time inside a thin ring that fills with the day (midnight at the top), the date and weather under the time */
+/* ring: the day's progress round the time. A fine track with 24 hour ticks (0/6/12/18 labelled) and the forecast's daylight a
+   shade lighter between two warm sunrise/sunset marks; the arc fills from midnight at the top, fading in from its tail to a
+   head dot with a static glow (conic mask on .clk-prog, --a = now). The time sits dead centre (hours regular, minutes thin),
+   the weekday and date above it, the weather as a quiet caption below. */
 .clock-ring .clk-body { justify-content: center; }
-.clk-ring { position: relative; height: min(100cqh, 100cqw); max-height: 100%; aspect-ratio: 1; container-type: size;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.clk-arc { position: absolute; inset: 0; }
+.clk-ring { --rc: var(--clk-m, rgb(var(--ambient))); position: relative; height: min(100cqh, 100cqw); max-height: 100%; aspect-ratio: 1;
+  container-type: size; display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; text-align: center; }
+.clk-arc, .clk-arc > * { position: absolute; inset: 0; }
 .clk-arc svg { width: 100%; height: 100%; display: block; }
-.clk-arc .trk, .clk-arc .arc { fill: none; stroke-width: 1; }
-.clk-arc .trk { stroke: rgba(255, 255, 255, .08); }
-.clk-arc .arc { stroke: rgb(var(--ambient)); stroke-linecap: round; }
-.clk-arc .tip { fill: rgb(var(--ambient)); }
-.clock-ring .clk-ring > .clock { position: relative; font-size: 25cqw; margin: 0; justify-content: center; }
-.clock-ring .clk-info { position: relative; align-items: center; max-width: 74cqw; margin-top: 1.5cqw; }
-.clock-ring .clk-info .date { font-size: max(11px, 4.4cqw); }
-.clock-ring .clk-info .wx { margin-top: 2.6cqw; gap: 1.6cqw; }
-.clock-ring .clk-info .wx-icon, .clock-ring .clk-info .wx-temp { font-size: max(13px, 6cqw); }
-.clock-ring .clk-info .wx-meta { font-size: max(10px, 2.6cqw); }
-@container (max-width: 320px) { .clock-ring .clk-info .wx-meta { display: none; } }
+.clk-arc .trk, .clk-arc .day, .clk-arc .arc { fill: none; stroke-width: 1.6; }
+.clk-arc .trk { stroke: rgba(255, 255, 255, .055); }
+.clk-arc .day { display: none; stroke: rgba(255, 255, 255, .12); }
+.clk-arc .sun { display: none; fill: #fcd9a0; fill-opacity: .85; }
+.clk-arc.lit .day, .clk-arc.lit .sun { display: inline; }
+.clk-arc .tk { stroke: var(--text); stroke-opacity: .2; stroke-width: .3; stroke-linecap: round; }
+.clk-arc .tk.mj { stroke-opacity: .5; stroke-width: .42; }
+.clk-arc .lbl { fill: var(--text); fill-opacity: .4; font-size: 3px; font-weight: 500; text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.clk-arc .arc { stroke: var(--rc); stroke-linecap: round; }
+/* past the head (its round cap, then the empty track) the mask drops back to the tail's strength, so the tail's cap matches */
+.clk-prog { -webkit-mask-image: conic-gradient(rgb(0 0 0 / .28), #000 var(--a, 0deg), #000 calc(var(--a, 0deg) + 4deg), rgb(0 0 0 / .28) 0);
+  mask-image: conic-gradient(rgb(0 0 0 / .28), #000 var(--a, 0deg), #000 calc(var(--a, 0deg) + 4deg), rgb(0 0 0 / .28) 0); }
+.clk-head .g0, .clk-head .g1, .clk-head .g2 { stop-color: var(--rc); }
+.clk-head .g0 { stop-opacity: .5; }
+.clk-head .g1 { stop-opacity: .16; }
+.clk-head .g2 { stop-opacity: 0; }
+.clk-head .dot { fill: var(--rc); }
+.clk-head .core { fill: #fff; fill-opacity: .9; }
+.clk-head .tip { transform-box: view-box; transform-origin: 50% 50%; }
+.clk-arc.live .arc { transition: stroke-dashoffset .9s cubic-bezier(.3, .7, .2, 1); }
+.clk-arc.live .tip { transition: transform .9s cubic-bezier(.3, .7, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .clk-arc.live .arc, .clk-arc.live .tip { transition: none; } }
+.clock-ring .clk-ring > .clock { grid-row: 2; position: relative; margin: 0; font-size: 20cqw; line-height: 1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.clock-ring .clock .hh { font-weight: 400; color: var(--clk-h, var(--text)); }
+.clock-ring .clock .mm { font-weight: 200; color: var(--clk-m, var(--text)); }
+.clock-ring .clock .colon { font-weight: 200; opacity: .4; }
+.clock-ring .clock .colon.dim { opacity: .15; }
+/* AM/PM at the digits' top, the seconds at their foot, in a side margin the time keeps on both sides: neither moves it off centre */
+.clock-ring .clk-ring > .clock { padding-inline: .42em; }
+.clock-ring .clock .sec, .clock-ring .clock .ap { position: absolute; right: 0; margin: 0; font-size: .15em; font-weight: 500; letter-spacing: .04em; }
+.clock-ring .clock .ap { top: 1.25em; }
+.clock-ring .clock .sec { bottom: .3em; font-variant-numeric: tabular-nums; }
+.clock-ring .clk-ring > .date { grid-row: 1; align-self: end; max-width: 56cqw; margin: 0 0 2.6cqw; font-size: max(10px, 3.2cqw); font-weight: 500;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--text); opacity: .6; }
+.clock-ring .clk-ring > .wx { grid-row: 3; align-self: start; max-width: 62cqw; margin: 3.4cqw 0 0; gap: 1.2cqw; font-size: max(10px, 3.2cqw); color: var(--muted); }
+.clock-ring .clk-ring .wx-icon { font-size: 1.35em; }
+.clock-ring .clk-ring .wx-temp { font-size: 1.3em; font-weight: 300; color: var(--text); }
+.clock-ring .clk-ring .wx-meta { font-size: inherit; }
+.clock-ring .clk-ring .wx-range { display: none; }
+@container (max-width: 300px) {
+  .clock-ring .clk-arc .lbl, .clock-ring .clk-ring .wx-meta { display: none; }
+  .clock-ring .clk-ring > .date { max-width: 66cqw; letter-spacing: .06em; }
+}
 
 /* ---------- edit mode (edit.js): the widgets stay visible but take no taps; a frame per widget is what is moved ---------- */
 body.pb-editing .page { padding-top: 62px; }
@@ -3479,3 +3564,364 @@ body[data-theme="white"] #dots:not(.pagebar):not(.dots-vertical) { background: v
 body[data-theme="white"] #dots:not(.pagebar):not(.dots-vertical) :is(.page-all, .page-pause):not(.on) { color: var(--muted); }
 body.e-ink #dots:not(.pagebar):not(.dots-vertical) { background: var(--bg); box-shadow: none; }
 body.e-ink #dots:not(.pagebar):not(.dots-vertical) .dock-ind::before { box-shadow: inset 0 0 0 1.5px var(--text); background: none; }
+
+/* custom: page banner — #ptitle, the page's name on a page change (main.js showPageName), in the dock's language: a
+   small floating pill, the page icon on the same lit ambient circle (emoji greyed like the dock's), the name, then its
+   place ("3 / 6", data-pos via ::after, so the element's text stays icon + name). It drops in 10 px and fades (transform
+   and opacity only), lifts away after 1.3 s; a page change while it shows swaps the content in place. It sits under the
+   system's top-centre handle (24 px down) and above the battery reminder (56 px), and never takes a touch. */
+#ptitle {
+  position: fixed; left: 50%; top: 24px; z-index: 7;
+  display: flex; align-items: center; gap: 8px; height: 30px; max-width: min(70vw, 440px);
+  padding-block: 0; padding-inline: 3px 12px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap; color: var(--text);
+  background: linear-gradient(rgba(255, 255, 255, .035), rgba(255, 255, 255, 0)) rgba(13, 16, 21, .92);
+  border: 1px solid rgba(255, 255, 255, .08);
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .04);
+  opacity: 0; transform: translate(-50%, -10px) scale(.96); pointer-events: none;
+  transition: opacity .26s ease, transform .26s cubic-bezier(.4, 0, 1, 1);
+}
+#ptitle.on {
+  opacity: 1; transform: translate(-50%, 0);
+  transition-duration: .22s; transition-timing-function: ease-out, cubic-bezier(.22, 1, .36, 1);
+}
+#ptitle .pt-ic {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%;
+  font-size: 13px; background: rgba(var(--ambient), .22);
+  box-shadow: inset 0 0 0 1px rgba(var(--ambient), .55), 0 0 12px -3px rgba(var(--ambient), .6);
+}
+#ptitle .pt-ic:empty { width: 8px; height: 8px; margin-inline: 7px 1px; } /* a page without an icon: the lit dot alone */
+#ptitle .pt-ic b { display: inline-flex; font-weight: inherit; filter: grayscale(1) brightness(1.5); }
+#ptitle .pt-ic svg { width: 14px; height: 14px; margin: 0; }
+#ptitle .pt-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; letter-spacing: .01em; line-height: 1.35; } /* room for g, y */
+#ptitle::after {
+  content: "\2066" attr(data-pos) "\2069"; flex: none; /* isolated left-to-right: "3 / 6" reads the same in RTL */ padding-inline-start: 8px; border-inline-start: 1px solid rgba(255, 255, 255, .14);
+  color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums;
+}
+/* a dock or page bar on top: under it (a docked bar is 52 px), still above the battery reminder there (84 px) */
+body.controls-top #ptitle { top: max(calc(var(--dock-h) + 10px), 54px); }
+@media (prefers-reduced-motion: reduce) { #ptitle { transform: translate(-50%, 0); } }
+body[data-theme="white"] #ptitle { border-color: var(--line); box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .35); }
+body[data-theme="white"] #ptitle::after { border-color: var(--line); }
+body[data-theme="white"] #ptitle .pt-ic b { filter: grayscale(1); }
+body.e-ink #ptitle { box-shadow: none; border-color: var(--text); }
+body.e-ink #ptitle .pt-ic { background: none; box-shadow: inset 0 0 0 1.5px var(--text); }
+
+/* custom: shortcuts page — the Shortcuts grid as a launcher (widgets/basic.js picks the columns: an even grid, 3 x 3
+   for nine keys): quiet dark tiles, each with its icon on a rounded plate tinted with the key's colour (a program's own
+   icon on a neutral plate), the name under it. A toggle names its state (.k-state) and, when on, lights a ring and a glow
+   in its colour. Pressed: scale .96 and a faint white veil (transform and opacity only). Wide, short tiles (.sc-row) put
+   the plate beside the name. Each key is a size container, so the plate and the text follow the tile. Dark theme with
+   color-mix() and container queries only: white, e-ink and older WebViews keep the keys above (the prelude names no cq
+   unit, so cq-units.js leaves the block alone on engines without them). The Clipboard history beside it in the same
+   language: rows with a type hint (link, code, text), a tick after a copy, an empty state with an icon. */
+@supports (color: color-mix(in srgb, red 50%, blue)) and (container-type: size) {
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .deck-grid { gap: 10px; }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key {
+    --plate-base: clamp(26px, min(44cqh, 50cqw, calc(100cqh - 56px)), 104px); --plate: var(--plate-base);
+    container-type: size; gap: 8px; padding: 0; border-radius: 22px;
+    background: radial-gradient(120% 85% at 50% 0%, color-mix(in srgb, var(--k) 13%, transparent), transparent 72%), rgba(255, 255, 255, .035);
+    border: 1px solid rgba(255, 255, 255, .07);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 12px 26px -18px rgba(0, 0, 0, .9);
+    transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .2s ease; filter: none;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key.k-isz-m { --plate: clamp(26px, min(50cqh, 56cqw, calc(100cqh - 56px)), 120px); }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key.k-isz-l { --plate: clamp(26px, min(56cqh, 62cqw, calc(100cqh - 52px)), 140px); }
+  /* the press veil (a toggle's old corner dot gives way to the state label and the ring) */
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key::before {
+    content: ""; position: absolute; inset: 0; top: 0; right: 0; width: auto; height: auto; border-radius: inherit;
+    background: #fff; box-shadow: none; opacity: 0; transition: opacity .3s ease; pointer-events: none;
+  }
+  /* the run's ok / error ring: thinner, faded by opacity; a toggle that lit up already says it worked */
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key::after { box-shadow: inset 0 0 0 1.5px var(--ok); opacity: 0; transition: opacity .3s ease; }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key.ok::after { opacity: .75; }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key.err::after { box-shadow: inset 0 0 0 1.5px var(--err); opacity: 1; }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key.toggle.on.ok::after { opacity: 0; }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key:active { transform: scale(.96); filter: none; transition-duration: .08s; }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key:active::before { opacity: .07; transition-duration: .08s; }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key:not(.k-isz-max) .k-icon, body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key.k-isz-max .k-icon.k-icon-img:not(.k-icon-up) {
+    flex: none; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; width: var(--plate); height: var(--plate);
+    border-radius: 30%; font-size: calc(var(--plate) * .46); line-height: 1;
+    color: color-mix(in srgb, var(--k) 40%, #fff);
+    background: linear-gradient(155deg, color-mix(in srgb, var(--k) 40%, #262b35), color-mix(in srgb, var(--k) 18%, #12151b));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 42%, rgba(255, 255, 255, .1)), inset 0 1px 0 rgba(255, 255, 255, .1), 0 8px 18px -10px color-mix(in srgb, var(--k) 60%, #000);
+    transition: box-shadow .3s ease;
+  }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key .k-icon .ico { width: 1em; height: 1em; margin: 0; }
+  /* a program's own icon: a neutral plate, the picture at its natural proportion; an upload fills the plate */
+  /* the icon size option grows an emoji or an upload; a program's own icon keeps the plate of its unsized neighbours */
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key .k-icon.k-icon-img:not(.k-icon-up) { width: var(--plate-base); height: var(--plate-base); }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key .k-icon.k-icon-img:not(.k-icon-up) { background: linear-gradient(155deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .03)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), inset 0 1px 0 rgba(255, 255, 255, .1); }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key .k-icon.k-icon-img:not(.k-icon-up) img { width: 62%; height: 62%; border-radius: 0; }
+  /* an upload is usually an app's own artwork (round, squircle, transparent): shown whole, without the tinted plate around it */
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key:not(.k-isz-max) .k-icon.k-icon-up { background: none; box-shadow: none; }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key:not(.k-isz-max) .k-icon.k-icon-up img { width: 100%; height: 100%; object-fit: contain; border-radius: 22%; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .45)); }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key .k-label {
+    max-width: calc(100% - 20px); font-size: clamp(12px, 8cqmin, 18px); font-weight: 600; letter-spacing: .005em; color: #eef1f6; line-height: 1.25;
+  }
+  /* the state sits right under the name but out of the flow (plate + gap + name, centred), so every plate and name in a
+     row line up whether a key has a state or not */
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key .k-state {
+    position: absolute; left: 8px; right: 8px; top: calc(50% + (var(--plate) + 8px + 1.25 * clamp(12px, 8cqmin, 18px)) / 2 + 4px); overflow: hidden; text-overflow: ellipsis; text-align: center; font-size: clamp(9px, 5.4cqmin, 11.5px); font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: rgba(255, 255, 255, .34); white-space: nowrap; transition: color .3s ease;
+  }
+  /* on: the key's own colour as a ring and a soft glow, a brighter plate and the state in colour */
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key.toggle.on {
+    filter: none; border-color: transparent;
+    background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--k) 30%, transparent), transparent 75%), color-mix(in srgb, var(--k) 8%, rgba(255, 255, 255, .04));
+    box-shadow: 0 0 0 1.5px var(--k), 0 0 30px -6px color-mix(in srgb, var(--k) 75%, transparent), inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key.toggle.on .k-icon {
+    color: #fff; background: linear-gradient(155deg, color-mix(in srgb, var(--k) 85%, #fff 10%), color-mix(in srgb, var(--k) 70%, #000));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 60%, #fff), 0 0 22px -4px var(--k);
+  }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key.toggle.on .k-state { color: color-mix(in srgb, var(--k) 45%, #fff); }
+  /* short tiles drop the state label first; wide, short ones put the plate beside the name */
+  @container (max-height: 104px) { body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .key .k-state { display: none; } }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .sc-row .key, body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .sc-row .key.k-isz-m, body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .sc-row .key.k-isz-l { --plate-base: clamp(26px, 58cqh, 72px); --plate: var(--plate-base); flex-direction: row; justify-content: flex-start; gap: 14px; padding-inline: clamp(10px, 8cqh, 20px); }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .sc-row .key .k-label { flex: 0 1 auto; min-width: 0; text-align: start; font-size: clamp(12px, 22cqh, 18px); }
+  body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .sc-row .key .k-state { display: block; position: static; flex: none; margin-inline-start: auto; font-size: clamp(9px, 13cqh, 11.5px); }
+  @container (max-width: 150px) { body:not(.e-ink):not([data-theme="white"]) .w-shortcuts .sc-row .key .k-state { display: none; } }
+
+  body:not(.e-ink):not([data-theme="white"]) .w-clipboard { padding: 16px 14px 14px; gap: 0; }
+  body:not(.e-ink):not([data-theme="white"]) .w-clipboard .w-head { align-items: center; margin: 0 2px 10px; }
+  body:not(.e-ink):not([data-theme="white"]) .w-clipboard .cb-clear {
+    font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; color: var(--muted);
+    background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .07); transition: transform .12s ease;
+  }
+  body:not(.e-ink):not([data-theme="white"]) .w-clipboard .cb-clear:active { transform: scale(.95); }
+  body:not(.e-ink):not([data-theme="white"]) .cb-list { gap: 6px; margin: 0; }
+  body:not(.e-ink):not([data-theme="white"]) .cb-row {
+    position: relative; align-items: center; gap: 12px; min-height: 58px; padding: 9px 12px 9px 9px; border-radius: 16px;
+    background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .06);
+    transition: transform .26s cubic-bezier(.22, 1, .36, 1); -webkit-tap-highlight-color: transparent;
+  }
+  body:not(.e-ink):not([data-theme="white"]) .cb-row::after {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0;
+    box-shadow: inset 0 0 0 1.5px rgba(74, 222, 128, .7); background: rgba(74, 222, 128, .06); transition: opacity .35s ease;
+  }
+  body:not(.e-ink):not([data-theme="white"]) .cb-row:active { transform: scale(.98); transition-duration: .08s; }
+  body:not(.e-ink):not([data-theme="white"]) .cb-row.done::after { opacity: 1; transition-duration: .12s; }
+  body:not(.e-ink):not([data-theme="white"]) .cb-kind {
+    position: relative; flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px;
+    font-size: 17px; color: rgba(var(--ambient), 1); background: rgba(var(--ambient), .14); box-shadow: inset 0 0 0 1px rgba(var(--ambient), .3);
+  }
+  body:not(.e-ink):not([data-theme="white"]) .cb-row[data-kind="link"] .cb-kind { color: #60a5fa; background: rgba(96, 165, 250, .13); box-shadow: inset 0 0 0 1px rgba(96, 165, 250, .28); }
+  body:not(.e-ink):not([data-theme="white"]) .cb-row[data-kind="code"] .cb-kind { color: #c084fc; background: rgba(192, 132, 252, .13); box-shadow: inset 0 0 0 1px rgba(192, 132, 252, .28); }
+  body:not(.e-ink):not([data-theme="white"]) .cb-row[data-kind="text"] .cb-kind { color: #cbd5e1; background: rgba(203, 213, 225, .09); box-shadow: inset 0 0 0 1px rgba(203, 213, 225, .18); }
+  body:not(.e-ink):not([data-theme="white"]) .cb-row.done .cb-kind { color: #4ade80; background: rgba(74, 222, 128, .13); box-shadow: inset 0 0 0 1px rgba(74, 222, 128, .35); }
+  body:not(.e-ink):not([data-theme="white"]) .cb-kind .ico { width: 1em; height: 1em; margin: 0; transition: opacity .25s ease, transform .3s cubic-bezier(.22, 1, .36, 1); }
+  body:not(.e-ink):not([data-theme="white"]) .cb-kind .cb-ok { position: absolute; color: #4ade80; opacity: 0; transform: scale(.6); }
+  body:not(.e-ink):not([data-theme="white"]) .cb-row.done .cb-kind .ico:not(.cb-ok) { opacity: 0; transform: scale(.6); }
+  body:not(.e-ink):not([data-theme="white"]) .cb-row.done .cb-kind .cb-ok { opacity: 1; transform: none; }
+  body:not(.e-ink):not([data-theme="white"]) .cb-text {
+    white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+    font-size: 14.5px; line-height: 1.35; color: #e8ecf2;
+  }
+  body:not(.e-ink):not([data-theme="white"]) .cb-row[data-kind="code"] .cb-text { font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; font-weight: 400; font-variant-ligatures: none; }
+  body:not(.e-ink):not([data-theme="white"]) .cb-row small { align-self: flex-start; margin-top: 2px; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  body:not(.e-ink):not([data-theme="white"]) .cb-empty {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; height: 100%;
+    padding: 0 18px; text-align: center; font-size: 14px; line-height: 1.4; color: var(--muted);
+  }
+  body:not(.e-ink):not([data-theme="white"]) .cb-empty-ic {
+    display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; font-size: 26px;
+    color: rgba(var(--ambient), 1); background: rgba(var(--ambient), .12); box-shadow: inset 0 0 0 1px rgba(var(--ambient), .35), 0 0 30px -8px rgba(var(--ambient), .5);
+  }
+  body:not(.e-ink):not([data-theme="white"]) .cb-empty-ic .ico { margin: 0; }
+}
+.cb-empty-ic { display: none; } /* white, e-ink and older WebViews: the message alone, as before */
+.key .k-state { font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+
+/* custom: spotify widget (widgets/spotify.js). A near-black card lit only by the cover's own colours (a tiny pre-blurred
+   copy stretched once: no filter or backdrop-filter repaints), a big rounded cover, bold title, a hairline position bar
+   that moves by transform, one prominent play button. Spotify green (--sp-accent, option accent) only marks what is
+   live: the equalizer glyph, the elapsed part of the bar, a saved song, shuffle / repeat when on.
+   Four shapes by container size: mid (default: cover beside the title, transport under it), tall, wide (up next in a
+   column of its own) and strip (one row). */
+/* the layout lives on .sp-in, not on the card: a container query (and cq units) on the card itself would measure the page */
+.w.w-spotify {
+  --sp-accent: #1db954; --sp-fg: #f4f5f6; --sp-dim: rgba(255, 255, 255, .56); --sp-faint: rgba(255, 255, 255, .13);
+  isolation: isolate; padding: 0; color: var(--sp-fg); background: #0b0c0d;
+}
+.w-spotify .sp-in {
+  --sp-pad: clamp(16px, 5.2cqmin, 30px); --sp-art: clamp(72px, 40cqh, 240px);
+  position: absolute; inset: 0; display: grid; padding: var(--sp-pad);
+  grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto auto;
+  grid-template-areas: "art meta" "prog prog" "ctl ctl" "next next";
+  column-gap: clamp(14px, 4.5cqw, 30px); row-gap: clamp(8px, 3cqh, 22px); align-content: space-between;
+}
+.w-spotify .sp-bg {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; background: center / cover no-repeat;
+  transform: scale(1.25); opacity: 0; transition: opacity .7s ease;
+}
+.w-spotify .sp-bg.on { opacity: .5; }
+.w-spotify .sp-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 110% at 8% 0%, rgba(11, 12, 13, .2) 0%, rgba(11, 12, 13, .78) 55%, rgba(11, 12, 13, .94) 100%); }
+.w-spotify.sp-idle .sp-bg { opacity: 0; }
+.w-spotify [hidden] { display: none !important; } /* the buttons set their own display */
+
+/* the cover */
+.w-spotify .sp-art {
+  grid-area: art; position: relative; width: var(--sp-art); aspect-ratio: 1; align-self: end; overflow: hidden; touch-action: pan-y;
+  border-radius: clamp(8px, 2.4cqmin, 16px); background: #18191b; box-shadow: 0 22px 44px -22px rgba(0, 0, 0, .95);
+}
+.w-spotify .sp-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s ease, transform .5s ease; }
+.w-spotify .sp-art img.on { opacity: 1; }
+.w-spotify .sp-art img.on + svg { display: none; }
+.w-spotify .sp-art > svg { position: absolute; inset: 31%; width: 38%; height: 38%; fill: none; stroke: rgba(255, 255, 255, .2); stroke-width: 1.2; }
+.w-spotify:not(.sp-playing):not(.sp-idle) .sp-art img.on { opacity: .78; }
+
+/* the text */
+.w-spotify .sp-meta { grid-area: meta; min-width: 0; align-self: end; display: flex; flex-direction: column; gap: clamp(3px, 1.2cqh, 8px); }
+.w-spotify .sp-top { display: flex; align-items: center; gap: 9px; min-height: 30px; margin-bottom: clamp(0px, 1.4cqh, 10px); }
+.w-spotify .sp-src { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--sp-dim); }
+.w-spotify .sp-title {
+  font-size: clamp(18px, 8cqh, 42px); font-weight: 800; line-height: 1.06; letter-spacing: -.028em; text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+}
+.w-spotify .sp-artist { font-size: clamp(13px, 4cqh, 21px); font-weight: 500; color: var(--sp-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-spotify .sp-artist:empty { display: none; }
+
+/* the equalizer glyph: four bars that move by transform while the song plays, and rest low when it doesn't */
+.w-spotify .sp-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.w-spotify .sp-eq i { width: 3px; height: 100%; border-radius: 1px; background: var(--sp-accent); transform-origin: 50% 100%; transform: scaleY(.28); }
+.w-spotify.sp-playing .sp-eq i { animation: sp-eq .9s ease-in-out infinite alternate; }
+.w-spotify.sp-playing .sp-eq i:nth-child(2) { animation-duration: .7s; animation-delay: -.3s; }
+.w-spotify.sp-playing .sp-eq i:nth-child(3) { animation-duration: 1.05s; animation-delay: -.6s; }
+.w-spotify.sp-playing .sp-eq i:nth-child(4) { animation-duration: .8s; animation-delay: -.15s; }
+.w-spotify:not(.sp-playing) .sp-eq i { background: var(--sp-dim); }
+@keyframes sp-eq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+
+/* the heart (Web API connected): outlined, filled in the accent once saved */
+.w-spotify .sp-heart { margin-inline-start: auto; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--sp-dim); transition: transform .15s, color .2s; }
+.w-spotify .sp-heart svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.w-spotify .sp-heart.on { color: var(--sp-accent); }
+.w-spotify .sp-heart.on svg { fill: currentColor; }
+.w-spotify .sp-heart:active { transform: scale(.86); }
+
+/* the position bar: a hairline, its elapsed part scaled from the left */
+.w-spotify .sp-prog { grid-area: prog; min-width: 0; }
+.w-spotify .sp-bar { position: relative; height: 18px; cursor: pointer; }
+.w-spotify .sp-bar::before, .w-spotify .sp-fill { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px; }
+.w-spotify .sp-bar::before { background: var(--sp-faint); }
+.w-spotify .sp-fill { background: var(--sp-accent); transform-origin: 0 50%; transform: scaleX(0); transition: transform .25s linear; }
+.w-spotify:not(.sp-playing) .sp-fill { background: var(--sp-fg); }
+.w-spotify .sp-times { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--sp-dim); }
+body.e-ink .w-spotify .sp-fill { transition: none; }
+
+/* the transport: play / pause the one big control, the rest quiet */
+.w-spotify .sp-ctl { grid-area: ctl; display: flex; align-items: center; justify-content: center; gap: clamp(6px, 3cqw, 26px); }
+.w-spotify .sp-b { --s: clamp(40px, 11cqh, 54px); width: var(--s); height: var(--s); flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: var(--sp-fg); transition: transform .14s ease, background-color .2s; }
+.w-spotify .sp-b svg { width: 52%; height: 52%; fill: currentColor; }
+.w-spotify .sp-b:active { transform: scale(.88); background: rgba(255, 255, 255, .08); }
+.w-spotify .sp-b.sp-play { --s: clamp(52px, 17cqh, 78px); background: var(--sp-fg); color: #0b0c0d; box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .9); }
+.w-spotify .sp-b.sp-play svg { width: 44%; height: 44%; }
+.w-spotify .sp-b.sp-play:active { background: var(--sp-fg); }
+.w-spotify .sp-play .i-pause, .w-spotify.sp-playing .sp-play .i-play { display: none; }
+.w-spotify.sp-playing .sp-play .i-pause { display: block; }
+.w-spotify .sp-mode { --s: 40px; position: relative; color: var(--sp-dim); }
+.w-spotify .sp-mode svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.w-spotify .sp-mode.on { color: var(--sp-accent); }
+.w-spotify .sp-mode.on::after { content: ""; position: absolute; bottom: 3px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.w-spotify .sp-one { display: none; font-size: 7px; font-weight: 800; fill: currentColor; stroke: none; }
+.w-spotify .sp-repeat.one .sp-one { display: inline; }
+
+/* up next (Web API connected): one quiet line */
+.w-spotify .sp-next {
+  grid-area: next; min-width: 0; display: flex; align-items: baseline; gap: 12px; padding-top: clamp(8px, 2.4cqh, 16px);
+  border-top: 1px solid var(--sp-faint); text-align: start; color: var(--sp-dim); font-size: 13px; white-space: nowrap; overflow: hidden;
+}
+.w-spotify .sp-next-k { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.w-spotify .sp-next-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.w-spotify .sp-next-v b { font-weight: 600; color: var(--sp-fg); }
+.w-spotify .sp-next-v span::before { content: " · "; }
+.w-spotify .sp-next:active { opacity: .7; }
+
+/* the edit-mode note when the Web API is not connected (nowhere else: the card works without it) */
+.w-spotify .sp-hint { display: none; }
+body.pb-editing .w-spotify.sp-noapi:not(.sp-idle) .sp-hint {
+  display: block; position: absolute; top: 10px; right: 12px; max-width: 60%; padding: 4px 9px; border-radius: 999px;
+  font-size: 10.5px; color: var(--sp-dim); background: rgba(0, 0, 0, .55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* states: nothing from Spotify, no length, no buttons */
+.w-spotify.sp-idle :is(.sp-prog, .sp-ctl, .sp-next, .sp-heart), .w-spotify.sp-nolength .sp-prog, .w-spotify.sp-nocontrols .sp-ctl { display: none; }
+/* nothing from Spotify: a quiet, centred rest — a ring in the accent, the label, one line; a faint accent light behind */
+.w-spotify.sp-idle .sp-in {
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; grid-template-areas: "art" "meta";
+  align-content: center; justify-items: center; text-align: center; row-gap: clamp(12px, 4cqh, 26px);
+}
+.w-spotify.sp-idle .sp-art {
+  --sp-art: clamp(56px, 28cqmin, 140px); height: auto; align-self: center; border-radius: 50%;
+  background: color-mix(in srgb, var(--sp-accent) 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sp-accent) 28%, transparent);
+}
+.w-spotify.sp-idle .sp-art > svg { inset: 28%; width: 44%; height: 44%; stroke: var(--sp-accent); stroke-width: 1.1; opacity: .85; }
+.w-spotify.sp-idle .sp-meta { align-items: center; max-width: 100%; }
+.w-spotify.sp-idle .sp-top { justify-content: center; margin-bottom: 0; }
+.w-spotify.sp-idle .sp-eq { display: none; } /* the ring already says it: nothing moves at rest */
+.w-spotify.sp-idle .sp-title { color: rgba(255, 255, 255, .9); }
+.w-spotify.sp-idle .sp-bg { opacity: 1; transform: none; background-image: radial-gradient(70% 60% at 50% 32%, color-mix(in srgb, var(--sp-accent) 12%, transparent), transparent 72%) !important; }
+.w-spotify.sp-idle .sp-bg::after { content: none; }
+
+/* tall (the home slot, w5 h6): one column, the cover takes the room the rest leaves */
+@container (max-aspect-ratio: 6/5) and (min-height: 420px) {
+  /* custom: big cover — it fills the card's width, title and artist sit on it over a dark fade */
+  .w-spotify .sp-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto auto; grid-template-areas: "art" "prog" "ctl" "next"; }
+  .w-spotify:not(.sp-idle) .sp-art { width: 100%; height: 100%; aspect-ratio: auto; align-self: stretch; justify-self: stretch; }
+  .w-spotify:not(.sp-idle) .sp-art::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, rgba(0, 0, 0, .82) 0%, rgba(0, 0, 0, .35) 32%, transparent 58%); }
+  .w-spotify:not(.sp-idle) .sp-meta { grid-area: art; z-index: 1; align-self: end; padding: 0 clamp(14px, 4cqw, 26px) clamp(12px, 3cqh, 22px); pointer-events: none; }
+  .w-spotify:not(.sp-idle) .sp-meta :is(button, a, .sp-heart) { pointer-events: auto; }
+  .w-spotify:not(.sp-idle) .sp-artist { color: rgba(255, 255, 255, .78); }
+  .w-spotify .sp-title { font-size: clamp(22px, 6.2cqh, 46px); }
+  .w-spotify .sp-artist { font-size: clamp(14px, 3.2cqh, 22px); }
+  .w-spotify .sp-b.sp-play { --s: clamp(56px, 12cqh, 80px); }
+  .w-spotify .sp-b { --s: clamp(42px, 8cqh, 54px); }
+}
+
+/* wide (w12 h4): cover | title, bar and buttons | up next in its own column */
+@container (min-aspect-ratio: 5/2) and (min-height: 250px) {
+  .w-spotify .sp-in {
+    --sp-art: calc(100cqh - 2 * var(--sp-pad)); grid-template-columns: auto minmax(0, 1fr) minmax(0, .55fr);
+    grid-template-rows: 1fr auto auto; grid-template-areas: "art meta next" "art prog next" "art ctl next"; row-gap: clamp(8px, 3cqh, 18px);
+  }
+  .w-spotify .sp-ctl { justify-content: flex-start; margin-inline-start: -8px; }
+  .w-spotify .sp-next {
+    flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; align-self: stretch;
+    padding: 0 0 0 clamp(18px, 2.4cqw, 34px); border-top: 0; border-left: 1px solid var(--sp-faint); white-space: normal;
+  }
+  .w-spotify .sp-next-v { display: flex; flex-direction: column; gap: 4px; max-width: 100%; }
+  .w-spotify .sp-next-v b { font-size: clamp(15px, 5.4cqh, 22px); font-weight: 700; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .w-spotify .sp-next-v span { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .w-spotify .sp-next-v span::before { content: none; }
+}
+
+/* strip (w4 h2, any low card): one row, cover | title and bar | play */
+@container (max-height: 250px) {
+  .w-spotify .sp-in {
+    --sp-pad: clamp(12px, 8cqh, 20px); --sp-art: calc(100cqh - 2 * var(--sp-pad));
+    grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 1fr auto; grid-template-areas: "art meta ctl" "art prog ctl";
+    column-gap: clamp(12px, 4cqw, 22px); row-gap: 6px; align-content: stretch;
+  }
+  .w-spotify .sp-art { align-self: center; border-radius: 10px; }
+  .w-spotify .sp-top { min-height: 0; margin-bottom: 2px; }
+  .w-spotify .sp-heart { width: 28px; height: 28px; }
+  .w-spotify .sp-title { font-size: clamp(15px, 12cqh, 24px); -webkit-line-clamp: 1; }
+  .w-spotify .sp-artist { font-size: clamp(12px, 8cqh, 15px); }
+  .w-spotify .sp-times, .w-spotify .sp-next, .w-spotify .sp-mode { display: none; }
+  .w-spotify .sp-ctl { gap: 2px; }
+  .w-spotify .sp-b { --s: 40px; }
+  .w-spotify .sp-b.sp-play { --s: clamp(46px, 30cqh, 60px); }
+  .w-spotify.sp-idle .sp-in { grid-template-areas: "art meta"; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto; justify-items: start; text-align: start; }
+  .w-spotify.sp-idle .sp-art { --sp-art: clamp(48px, 52cqh, 110px); }
+  .w-spotify.sp-idle :is(.sp-meta, .sp-top) { align-items: flex-start; justify-content: flex-start; }
+  .w-spotify.sp-idle .sp-bg { background-image: radial-gradient(60% 120% at 12% 50%, color-mix(in srgb, var(--sp-accent) 12%, transparent), transparent 70%) !important; }
+}
+@container (max-height: 250px) and (max-width: 520px) { .w-spotify .sp-b:not(.sp-play) { display: none; } }
+
+@media (prefers-reduced-motion: reduce) { .w-spotify.sp-playing .sp-eq i { animation: none; transform: scaleY(.7); } }
+body:is(.e-ink, [data-theme="white"]) .w.w-spotify { --sp-fg: var(--text); --sp-dim: var(--muted); --sp-faint: var(--line); background: var(--card); }
+body:is(.e-ink, [data-theme="white"]) .w-spotify .sp-bg { display: none; }
+body:is(.e-ink, [data-theme="white"]) .w-spotify .sp-b.sp-play { color: var(--card); }
+body.e-ink .w-spotify .sp-eq i { animation: none !important; }

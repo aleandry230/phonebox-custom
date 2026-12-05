@@ -29,6 +29,7 @@ import './widgets/klipper.js';
 import './widgets/github-stars.js';
 import './widgets/bambu.js';
 import './widgets/phoneapps.js';
+import './widgets/spotify.js'; // custom: spotify widget
 
 // Deskmate desk panel. Pages are grids of widgets, designed in the agent's settings page.
 // A phone is 12 × 6. A tablet keeps the 12 columns and adds rows, so the page holds more widgets.
@@ -407,6 +408,10 @@ const ICONS = {
   'sliders-vertical': 'M4 21L4 14|M4 10L4 3|M12 21L12 12|M12 8L12 3|M20 21L20 16|M20 12L20 3|M2 14L6 14|M10 8L14 8|M18 16L22 16',
   'trash-2': 'M3 6h18|M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2|M10 11L10 17|M14 11L14 17',
   'umbrella': 'M22 12a10.06 10.06 1 0 0-20 0Z|M12 12v8a2 2 0 0 0 4 0|M12 2v1',
+  'link': 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71|M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71',
+  'code': 'm16 18 6-6-6-6|m8 6-6 6 6 6',
+  'check': 'M20 6 9 17l-5-5',
+  'clipboard': 'M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z|M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2',
   'volume-1': 'M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z|M16 9a5 5 0 0 1 0 6',
 };
 
@@ -2831,15 +2836,21 @@ export function renderRulesBtn() {
 }
 
 export let titleTimer = 0;
-/** Shows page i's number, icon and title at the top: until hidden (hold) or for 900 ms. -1 hides it. */
+/** Shows page i's icon, title and place ("3 / 6") at the top: until hidden (hold) or for 1.3 s. -1 hides it. */
 function showPageName(i, hold = false) {
   const el = $('ptitle');
   clearTimeout(titleTimer);
   const p = pages[i];
   if (!p || pages.length < 2) { el.classList.remove('on'); return; }
-  el.replaceChildren(rich(`${p.icon || ''} ${p.title}`.trim()));
+  // custom: page banner — a page change while it shows only swaps its content: the pill stays, nothing replays
+  const key = `${i}|${pages.length}|${p.icon || ''}|${p.title}`;
+  if (el.dataset.key !== key) {
+    el.dataset.key = key;
+    el.dataset.pos = `${i + 1} / ${pages.length}`;
+    el.replaceChildren(h('span', 'pt-ic', p.icon ? h('b', '', rich(p.icon)) : null), h('span', 'pt-nm', rich(p.title)));
+  }
   el.classList.add('on');
-  if (!hold) titleTimer = setTimeout(() => el.classList.remove('on'), 900);
+  if (!hold) titleTimer = setTimeout(() => el.classList.remove('on'), 1300);
 }
 export function flashTitle() {
   if (scrubFrom?.at != null) return; // the slide along the dots names the page under the finger

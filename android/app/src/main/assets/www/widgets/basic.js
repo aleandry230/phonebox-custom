@@ -4,7 +4,7 @@ import { forecast } from '../forecast.js';
 import { weekStartDay } from './time.js';
 import { invalidateDeckState } from './controls.js';
 import { parseWidgets } from './stack.js';
-import { every } from './helpers.js';
+import { every, watchFace } from './helpers.js';
 
 function bindProcessLink(box, sortTarget) {
   if (!hasProcessesPage()) return;
@@ -22,15 +22,29 @@ function bindProcessLink(box, sortTarget) {
 
 // custom: the clock's styles besides the default "classic" (widgets.json, option style; style.css "custom: clock styles")
 const CLOCK_STYLES = ['editorial', 'dial', 'poster', 'flip', 'ring'];
-// Writes a clock digit pair only when it changes; on the flip style the change turns its card over once (transform and
-// opacity only, half a second once a minute), not on the first fill and not on e-ink or with reduced motion.
+let ringN = 0; // the ring's glow gradient gets an id of its own per widget
+// Writes a clock digit pair only when it changes. On the flip style the changed card flips like a split-flap: the old top
+// leaf folds down to the hinge, then the new bottom leaf falls into place (transform and opacity only, ~0.6 s once a minute,
+// only the card that changed); the leaves exist only during the flip. Not on the first fill, e-ink or reduced motion.
 function flipTo(el, v, flip) {
   if (el.textContent === v) return;
   const was = el.textContent;
   el.textContent = v;
   if (!flip || was === '--' || document.body.classList.contains('e-ink') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  el.parentNode.animate([{ transform: 'perspective(5em) rotateX(-80deg)', opacity: 0.3 }, { transform: 'none', opacity: 1 }],
-    { duration: 520, easing: 'cubic-bezier(.2, .8, .25, 1)' });
+  const card = el.parentNode;
+  card.querySelectorAll('.clk-leaf').forEach((n) => n.remove());
+  // the static digit already shows the new value: the old top leaf covers its top half, the old bottom (under) its bottom half
+  const leaf = (cls, txt) => card.appendChild(h('span', 'clk-leaf ' + cls, h('b', null, txt), h('i')));
+  const top = leaf('top', was), under = leaf('bot', was), bot = leaf('bot', v);
+  const go = (n, kf, opt) => n.animate(kf, { duration: 280, fill: 'both', ...opt });
+  go(top, [{ transform: 'rotateX(0)' }, { transform: 'rotateX(-90deg)' }], { easing: 'cubic-bezier(.45, 0, .9, .45)' });
+  go(top.lastChild, [{ opacity: 0 }, { opacity: 0.55 }], { easing: 'ease-in' });
+  go(under.lastChild, [{ opacity: 0 }, { opacity: 0.35 }], { easing: 'ease-in' });
+  go(bot.lastChild, [{ opacity: 0.5 }, { opacity: 0 }], { delay: 280, duration: 240, easing: 'ease-out' });
+  // falls from edge-on to flat, then a small rebound off the stop
+  go(bot, [{ transform: 'rotateX(90deg)', easing: 'cubic-bezier(.4, 0, .9, .6)' }, { transform: 'rotateX(0)', offset: 0.72, easing: 'ease-out' },
+    { transform: 'rotateX(8deg)', offset: 0.86, easing: 'ease-in' }, { transform: 'rotateX(0)' }], { delay: 280, duration: 330 })
+    .finished.then(() => { top.remove(); under.remove(); bot.remove(); }, () => {});
 }
 
 W.clock = {
@@ -40,45 +54,72 @@ W.clock = {
     const hh = h('span', 'hh', '--'), colon = h('span', 'colon', ':'), mm = h('span', 'mm', '--'), ss = h('span', 'sec'), ap = h('span', 'ap');
     const date = o.date !== false ? h('div', 'date') : null;
     const wx = o.weather !== false ? wxBlock() : null;
-    // "editorial" (custom): centred, bold hours and light minutes, date and weather on one small line under it
+    // "editorial" (custom): a magazine page — tracked dateline between hairlines, serif time with italic minutes, weather caption
     // custom clock styles: dial (analog face), poster (heavy hours over minutes), flip (cards), ring (the day's progress round the time)
     const style = CLOCK_STYLES.includes(o.style) ? o.style : 'classic';
     const editorial = style === 'editorial';
     box.classList.toggle('clock-centered', o.align === 'center' && style === 'classic');
     for (const s of CLOCK_STYLES) box.classList.toggle('clock-' + s, s === style);
-    const wd = style === 'poster' && date ? h('div', 'clk-wd') : null;
-    const info = h('div', 'clk-info', wd || '', date || '', wx || '');
-    const svg = (html) => { const d = h('div', style === 'dial' ? 'clk-face' : 'clk-arc'); d.innerHTML = html; return d; };
-    let face = null, shown = -1;
-    if (editorial) {
-      const line = h('div', 'clk-line', date || '', date && wx ? h('span', 'clk-sep', '·') : '', wx || '');
-      box.append(status || '', h('div', 'clock', hh, colon, mm, ss, ap), date || wx ? line : '');
-      box.style.setProperty('--tf', (0.74 - (status ? 0.1 : 0)).toFixed(2));
-    } else if (style === 'dial') {
-      const at = (r, i) => [(50 + r * Math.sin((i * Math.PI) / 6)).toFixed(2), (50 - r * Math.cos((i * Math.PI) / 6)).toFixed(2)];
-      const marks = Array.from({ length: 12 }, (_, i) => {
-        const [x1, y1] = at(i % 3 ? 43 : 40, i), [x2, y2] = at(46, i);
-        return `<line class="tk${i % 3 ? '' : ' q'}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-      }).join('');
-      face = svg(`<svg viewBox="0 0 100 100"><circle class="rim" cx="50" cy="50" r="49"/>${marks}` +
-        '<line class="dh" x1="50" y1="55" x2="50" y2="25"/><line class="dm" x1="50" y1="56" x2="50" y2="9"/>' +
-        '<line class="ds" x1="50" y1="59" x2="50" y2="7"/><circle class="hub" cx="50" cy="50" r="2"/></svg>');
-      box.append(status || '', h('div', 'clk-body', face, info));
-    } else if (style === 'poster') {
-      // diagonal: hours top-left, date and weather top-right, minutes bottom-right
-      // colours: the album's (the minutes follow the ambient colour) or the user's own two
+    // poster, editorial and dial colours (the dial: hands, then accent): the album's (the minutes follow the ambient colour) or the user's own two
+    // (flip: the hours and minutes digits; with the album's colours both stay paper-white)
+    // (ring: the hours digits, then the minutes digits with the arc; with the album's colours the arc follows the ambient colour)
+    if (style === 'poster' || editorial || style === 'dial' || style === 'flip' || style === 'ring') {
       const own = o.colors === 'custom';
       box.style.setProperty('--clk-h', own ? o.hourColor || '#f1f5f9' : '');
       box.style.setProperty('--clk-m', own ? o.minuteColor || '#2dd4bf' : '');
+    }
+    const wd = (style === 'poster' || editorial) && date ? h('div', 'clk-wd') : null;
+    const info = h('div', 'clk-info', wd || '', date || '', wx || '');
+    const svg = (html) => { const d = h('div', 'clk-arc'); d.innerHTML = html; return d; };
+    let face = null, dial = null, ring = null, shown = -1;
+    if (editorial) {
+      box.append(status || '', h('div', 'clk-ed', date ? h('div', 'clk-dl', wd, date) : '',
+        h('div', 'clock', hh, colon, mm, h('span', 'clk-x', ss, ap)), wx ? h('div', 'clk-cap', wx) : ''));
+      box.style.setProperty('--tf', (0.74 - (status ? 0.1 : 0) - (date ? 0.1 : 0) - (wx ? 0.1 : 0)).toFixed(2));
+    } else if (style === 'dial') {
+      // the watch face (widgets/helpers.js) carries the day of the month in a window at 3 when the date is on
+      dial = watchFace(face = h('div', 'clk-face'), { date: !!date });
+      box.append(status || '', h('div', 'clk-body', face, info));
+    } else if (style === 'poster') {
+      // diagonal: hours top-left, minutes bottom-right
       // weather in the top-left corner, the date at the foot; the digits keep the diagonal in the middle
       box.append(status || '', wx ? h('div', 'clk-top', wx) : '', h('div', 'clk-body clk-stack', hh, h('div', 'clk-mm', mm, h('span', 'clk-x', ss, ap))),
         h('div', 'clk-info clk-foot', wd || '', date || ''));
     } else if (style === 'flip') {
-      box.append(status || '', h('div', 'clk-body', h('div', 'clk-flip', h('span', 'clk-card', hh), h('span', 'clk-card', mm), h('span', 'clk-x', ss, ap)), info));
+      box.append(status || '', h('div', 'clk-body', h('div', 'clk-flip', h('span', 'clk-card', hh), h('span', 'clk-card', mm), h('span', 'clk-x', ap, ss)), info));
     } else if (style === 'ring') {
-      face = svg('<svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="47"/>' +
-        '<circle class="arc" cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 50 50)"/><g class="tip"><circle cx="50" cy="3" r="1.6"/></g></svg>');
-      box.append(status || '', h('div', 'clk-body', h('div', 'clk-ring', face, h('div', 'clock', hh, colon, mm, ss, ap), info)));
+      // three layers on one 100×100 box: the dial (track, the forecast's daylight, 24 hour ticks, 0/6/12/18), the arc (its CSS
+      // mask fades it in from midnight to now) and the head with a static glow. Midnight at the top, 4 minutes a degree.
+      const id = 'clkrg' + ++ringN, C = 'cx="50" cy="50" r="44" pathLength="100" transform="rotate(-90 50 50)"';
+      const line = (cls, deg, y1, y2) => `<line class="${cls}" x1="50" y1="${y1}" x2="50" y2="${y2}" transform="rotate(${deg} 50 50)"/>`;
+      let dl = '';
+      for (let i = 0; i < 24; i++) dl += line(i % 6 ? 'tk' : 'tk mj', i * 15, 8.7, i % 6 ? 9.9 : 11.1);
+      for (const [n, x, y] of [[0, 50, 15], [6, 85, 50], [12, 50, 85], [18, 15, 50]]) dl += `<text class="lbl" x="${x}" y="${y}">${n}</text>`;
+      face = svg(`<svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="day" ${C}/>${dl}${'<circle class="sun" cx="50" cy="7.75" r=".6"/>'.repeat(2)}</svg>` +
+        `<div class="clk-prog"><svg viewBox="0 0 100 100"><circle class="arc" ${C} stroke-dasharray="100 100" stroke-dashoffset="100"/></svg></div>` +
+        `<svg class="clk-head" viewBox="0 0 100 100"><radialGradient id="${id}"><stop offset="0" class="g0"/><stop offset=".45" class="g1"/><stop offset="1" class="g2"/></radialGradient>` +
+        `<g class="tip"><circle cx="50" cy="6" r="5" fill="url(#${id})"/><circle class="dot" cx="50" cy="6" r="1.5"/><circle class="core" cx="50" cy="6" r=".55"/></g></svg>`);
+      const arc = face.querySelector('.arc'), prog = face.querySelector('.clk-prog'), tip = face.querySelector('.tip');
+      const day = face.querySelector('.day'), suns = face.querySelectorAll('.sun');
+      const mins = (d) => d.getHours() * 60 + d.getMinutes();
+      ring = (now, was) => {
+        // the daylight band and the sunrise and sunset marks, from the forecast already loaded (none without it, or on a polar day or night)
+        const daily = D.weather?.daily, rise = new Date(daily?.sunrise?.[0] ?? NaN), set = new Date(daily?.sunset?.[0] ?? NaN);
+        face.classList.toggle('lit', set > rise);
+        if (set > rise) {
+          day.setAttribute('stroke-dasharray', `${((mins(set) - mins(rise)) / 14.4).toFixed(2)} 100`);
+          day.setAttribute('stroke-dashoffset', (-mins(rise) / 14.4).toFixed(2));
+          [rise, set].forEach((d, i) => suns[i].setAttribute('transform', `rotate(${mins(d) / 4} 50 50)`));
+        }
+        // the arc and its head move on a short transition; the first fill and midnight jump there (no sweep back round)
+        const snap = was < 0 || now < was;
+        if (snap) face.classList.remove('live');
+        arc.style.strokeDashoffset = (100 - now / 14.4).toFixed(3);
+        tip.style.transform = `rotate(${now / 4}deg)`;
+        prog.style.setProperty('--a', now / 4 + 'deg');
+        if (snap) { getComputedStyle(arc).strokeDashoffset; face.classList.add('live'); }
+      };
+      box.append(status || '', h('div', 'clk-body', h('div', 'clk-ring', face, date || '', h('div', 'clock', hh, colon, mm, ss, ap), wx || '')));
     } else {
       box.append(status || '', h('div', 'clock', hh, colon, mm, ss, ap), date || '', wx || '');
       box.style.setProperty('--tf', (0.84 - (status ? 0.1 : 0) - (date ? 0.11 : 0) - (wx ? 0.2 : 0)).toFixed(2));
@@ -97,22 +138,20 @@ W.clock = {
           // the colon blinks once a second from here, not from a CSS animation: a running animation makes the browser draw a frame
           // on every display refresh (120 a second on some phones) for something that changes once a second
           colon.classList.toggle('dim', S % 2 === 1);
-          if (date) date.textContent = now.toLocaleDateString(LOCALE, editorial ? { weekday: 'short', day: 'numeric', month: 'short' } : wd ? { day: 'numeric', month: 'long' } : { weekday: 'long', day: 'numeric', month: 'long' });
+          if (date) date.textContent = now.toLocaleDateString(LOCALE, wd ?{ day: 'numeric', month: 'long' } : { weekday: 'long', day: 'numeric', month: 'long' });
           if (wd) wd.textContent = now.toLocaleDateString(LOCALE, { weekday: 'long' });
           // the dial's hands and the ring's arc move once a minute (the dial's seconds hand once a second when seconds are on)
           if (face && (H * 60 + M !== shown || sec)) {
+            const was = shown;
             shown = H * 60 + M;
-            const turn = (sel, deg) => face.querySelector(sel)?.setAttribute('transform', `rotate(${deg.toFixed(2)} 50 50)`);
-            turn('.dh', (H % 12) * 30 + M * 0.5);
-            turn('.dm', M * 6 + (sec ? S * 0.1 : 0));
-            turn('.ds', S * 6);
-            face.querySelector('.ds')?.classList.toggle('off', !sec);
-            face.querySelector('.arc')?.setAttribute('stroke-dasharray', `${((shown / 1440) * 100).toFixed(2)} 100`);
-            turn('.tip', (shown / 1440) * 360);
+            dial?.set(H, M, sec ? S : null, now.getDate());
+            ring?.(shown, was);
           }
           if (status && now.getSeconds() % 30 === 0) renderStatus(status, o); // battery
-        } else if (kind === 'weather') wx?.update();
-        else if (status) renderStatus(status, o);
+        } else if (kind === 'weather') {
+          wx?.update();
+          if (shown >= 0) ring?.(shown, shown); // the daylight band
+        } else if (status) renderStatus(status, o);
       },
     };
   },
@@ -1536,12 +1575,40 @@ W.shortcuts = {
       box.append(h('div', 'empty', all.length ? t('w.shortcutsMissing') : t('w.shortcutsWait')));
       return {};
     }
-    const cols = Math.min(8, Math.max(1, o.columns || 4));
-    const grid = h('div', 'deck-grid', ...list.map(keyButton));
-    grid.style.gridTemplateColumns = `repeat(${Math.min(cols, list.length)}, 1fr)`;
-    grid.style.gridTemplateRows = `repeat(${Math.ceil(list.length / cols)}, 1fr)`;
+    const max = Math.min(8, Math.max(1, o.columns || 4)), n = list.length;
+    const keys = list.map(keyButton);
+    // a toggle names its state under the label ("On" / "Off"), next to the lit ring the CSS draws
+    const states = keys.filter((k) => k.classList.contains('toggle')).map((k) => k.appendChild(h('span', 'k-state')));
+    const grid = h('div', 'deck-grid', ...keys);
+    // Columns ("Columns" is the most there may be) for the widget's shape: the largest square that fits each tile, then
+    // the fewest empty cells, so 9 keys make 3 x 3 rather than 4 + 4 + 1. Wide, short tiles lay out in a row.
+    let fitted = '';
+    const fit = () => {
+      const W = grid.clientWidth, H = grid.clientHeight, gap = 10;
+      if (!W || !H) return;
+      let best = null;
+      for (let c = 1; c <= Math.min(max, n); c++) {
+        const r = Math.ceil(n / c), tw = (W - gap * (c - 1)) / c, th = (H - gap * (r - 1)) / r;
+        const s = Math.min(tw, th) - 6 * (c * r - n);
+        if (!best || s > best.s + 0.5) best = { s, c, r, wide: tw > th * 1.9 };
+      }
+      const key = `${best.c}/${best.r}/${best.wide}`;
+      if (key === fitted) return;
+      fitted = key;
+      grid.style.gridTemplateColumns = `repeat(${best.c}, minmax(0, 1fr))`;
+      grid.style.gridTemplateRows = `repeat(${best.r}, minmax(0, 1fr))`;
+      grid.classList.toggle('sc-row', best.wide);
+    };
     box.append(grid);
-    return { update: () => applyToggles(box) };
+    const watch = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    watch?.observe(grid);
+    fit();
+    const update = () => {
+      applyToggles(box);
+      for (const s of states) s.textContent = s.parentNode.classList.contains('on') ? t('s.idx.on') : t('s.idx.off');
+    };
+    update();
+    return { update, destroy() { watch?.disconnect(); } };
   },
 };
 

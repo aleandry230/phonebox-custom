@@ -14484,10 +14484,10 @@
   // custom: the clock widget's styles (widgets.json, option style); English is the source text
   Object.assign(CATALOG.it ||= {}, {
     'Classic': 'Classico',
-    'Editorial (centred, bold hours)': 'Editoriale (centrato, ore in grassetto)',
+    'Editorial (serif, magazine dateline)': 'Editoriale (serif, stile rivista)',
     'Dial (analog face)': 'Quadrante (analogico)',
     'Poster (hours over minutes)': 'Poster (ore e minuti in diagonale)',
-    'Colours (Poster)': 'Colori (Poster)', 'Album colours (follow the cover)': 'Colori dell’album (seguono la copertina)',
+    'Colours (Poster, Editorial, Dial, Flip, Ring)': 'Colori (Poster, Editoriale, Quadrante, Flip, Anello)', 'Album colours (follow the cover)': 'Colori dell’album (seguono la copertina)',
     'My colours': 'Colori miei', 'Hours colour (My colours)': 'Colore ore (Colori miei)', 'Minutes colour (My colours)': 'Colore minuti (Colori miei)',
     'Flip cards': 'Cartellini flip',
     "Day ring (the day's progress round the time)": 'Anello del giorno (la giornata che scorre intorno all’ora)',
@@ -14563,6 +14563,23 @@
   });
   // custom: sessions redesign — the state of a session that waits for you
   Object.assign(PANEL.it, { 'Needs you': 'Ti aspetta' });
+  // custom: spotify widget (Italian only; other languages fall back to English)
+  Object.assign(PANEL.it, {
+    'Play something on Spotify': 'Avvia un brano su Spotify', 'Unknown track': 'Brano sconosciuto',
+    'Connect Spotify in desktop settings for likes and up next': 'Collega Spotify nelle impostazioni del PC per i «Mi piace» e i prossimi brani',
+    'Previous track': 'Brano precedente', 'Next track': 'Brano successivo', 'Play or pause': 'Riproduci o metti in pausa',
+    'Shuffle': 'Casuale', 'Repeat': 'Ripeti', 'Save to library': 'Salva nella libreria',
+  });
+  if (!CATALOG.it) CATALOG.it = {};
+  Object.assign(CATALOG.it, {
+    'Spotify': 'Spotify',
+    "Spotify's song with a large cover, a slim position bar and one big play button. Works with the PC's media session; with Spotify connected in desktop settings it also shows a heart and what plays next.":
+      'Il brano di Spotify con una grande copertina, una barra sottile e un solo grande tasto play. Funziona con la sessione multimediale del PC; con Spotify collegato nelle impostazioni del PC mostra anche il cuore e il prossimo brano.',
+    'Show the buttons': 'Mostra i pulsanti',
+    'Show what plays next (needs Spotify connected)': 'Mostra il prossimo brano (serve Spotify collegato)',
+    'Show the heart to save the song (needs Spotify connected)': 'Mostra il cuore per salvare il brano (serve Spotify collegato)',
+    'Accent colour': 'Colore di accento',
+  });
 
   const WATER_CATALOG = {
     "tr": {

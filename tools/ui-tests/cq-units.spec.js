@@ -32,6 +32,9 @@ function served(css, units) {
       }
       const inner = block();
       if (/^@container/.test(prelude)) continue;
+      // a look only engines with container queries get (the Shortcuts page): such an engine never applies it, while
+      // this Chromium would, so it is left out of both pages
+      if (/^@supports\b[^{]*container-type/.test(prelude)) continue;
       // `@supports (… 1cqh)` never applies there. `@supports not (… 1cqh)` always does; this Chromium keeps it inert,
       // and cq-units.js removes it, which the fallback test checks.
       if (!units && /^@supports/.test(prelude) && UNIT.test(prelude) && !/^@supports\s+not\b/.test(prelude)) continue;
