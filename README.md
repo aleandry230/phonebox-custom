@@ -2,6 +2,8 @@
 
 Pannello da scrivania per il PC Windows, su un tablet Android: orologio, musica, statistiche del PC, quote Claude, giochi, Discord e controlli al tocco, a schermo intero e a 144 Hz.
 
+![Deskmate: la pagina Home](docs/screenshots/home.webp)
+
 > **Basato su [PhoneBox](https://github.com/ersinkoc/phonebox)** di Ersin KOÇ, rilasciato con licenza MIT.
 > Deskmate è un fork personale: la nota di copyright originale è mantenuta nel file [LICENSE](LICENSE).
 
@@ -11,6 +13,15 @@ Due parti:
 - **App Android** sul tablet: una WebView a schermo intero che mostra le pagine. Collegamento via Wi-Fi o USB.
 
 Pensato per un Xiaomi Pad 6 in orizzontale, ma funziona su qualsiasi tablet/telefono Android 5+.
+
+## Schermate
+
+Immagini di esempio con dati inventati.
+
+| | |
+|---|---|
+| ![Giochi, Discord e mixer](docs/screenshots/gaming.webp)<br>Giochi in vetrina, stage Discord e mixer per applicazione | ![Statistiche PC](docs/screenshots/pcstats.webp)<br>Statistiche del PC in layout "hero" |
+| ![Quote Claude e sessioni](docs/screenshots/ai.webp)<br>Quote Claude e sessioni al lavoro | ![Scorciatoie e appunti](docs/screenshots/deck.webp)<br>Scorciatoie e appunti |
 
 ## Cosa fa
 
