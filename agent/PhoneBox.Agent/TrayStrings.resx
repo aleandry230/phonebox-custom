@@ -16,7 +16,7 @@
         <value>Settings…</value>
     </data>
     <data xml:space="preserve" name="openPanel">
-        <value>Open panel on phone</value>
+        <value>Open panel on tablet</value>
     </data>
     <data xml:space="preserve" name="editConfig">
         <value>Edit config.json</value>
@@ -31,16 +31,16 @@
         <value>Quit</value>
     </data>
     <data xml:space="preserve" name="connected">
-        <value>Phone connected ({0})</value>
+        <value>Tablet connected ({0})</value>
     </data>
     <data xml:space="preserve" name="disconnected">
-        <value>No phone connected</value>
+        <value>No tablet connected</value>
     </data>
     <data xml:space="preserve" name="tooltipConnected">
-        <value>Deskmate — phone connected</value>
+        <value>Deskmate — tablet connected</value>
     </data>
     <data xml:space="preserve" name="tooltipWaiting">
-        <value>Deskmate — waiting for phone</value>
+        <value>Deskmate — waiting for tablet</value>
     </data>
     <data xml:space="preserve" name="autostartError">
         <value>Could not change the startup shortcut: {0}</value>
@@ -53,5 +53,20 @@
     </data>
     <data xml:space="preserve" name="portReserved">
         <value>Deskmate can't start: port {0} is reserved by Windows. Restarting the computer usually frees it. To list the reserved ports, run: netsh interface ipv4 show excludedportrange protocol=tcp</value>
+    </data>
+    <data xml:space="preserve" name="checkUpdates">
+        <value>Check for updates</value>
+    </data>
+    <data xml:space="preserve" name="restart">
+        <value>Restart Deskmate</value>
+    </data>
+    <data xml:space="preserve" name="updateAvailable">
+        <value>Version {0} is available. Click to open Settings and install it.</value>
+    </data>
+    <data xml:space="preserve" name="upToDate">
+        <value>Deskmate is up to date (version {0}).</value>
+    </data>
+    <data xml:space="preserve" name="updateFailed">
+        <value>Could not check for updates: {0}</value>
     </data>
 </root>

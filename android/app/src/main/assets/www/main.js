@@ -30,6 +30,8 @@ import './widgets/github-stars.js';
 import './widgets/bambu.js';
 import './widgets/phoneapps.js';
 import './widgets/spotify.js'; // custom: spotify widget
+import './widgets/claude-console.js'; // custom: claude console
+import { clearBackdrops, mountBackdrop, setBackdropGate } from './backdrops.js'; // custom: animated backdrops
 
 // Deskmate desk panel. Pages are grids of widgets, designed in the agent's settings page.
 // A phone is 12 × 6. A tablet keeps the 12 columns and adds rows, so the page holds more widgets.
@@ -545,38 +547,225 @@ function toastInert(t) {
   if (document.activeElement === t) t.blur();
 }
 
-// `seconds` is how long the toast stays up (at least 1). Infinity keeps it until it is tapped or another toast replaces
-// it (the finished toast's "Until tapped", #1164): such a toast takes taps even without an `onTap`, and a tap on it with
-// nothing to open dismisses it. Any finite value keeps the timer every other caller has always had.
-export function toast(msg, kind = '', title = '', seconds = 2.6, onTap = null) {
-  const t = $('toast');
-  const sticky = seconds === Infinity;
+// custom: notifications (style.css "custom: notifications"). #toast stays the one shared element every caller and test
+// reads, and always shows the newest notification. A toast that arrives while another is up no longer wipes it: the
+// older one waits behind as a plate (two at most, then "+N") with its own time still running, and comes back to the
+// front when the newer one goes. Swipe the front up to dismiss it, down (or tap "+N") for the recent list.
+let ntLive = [];    // shown and not yet timed out, newest first; ntLive[0] is the one #toast shows
+let ntHistory = []; // the last NT_HISTORY shown, newest first. shortcut: in memory only, lost on reload; persist via store if wanted
+const NT_HISTORY = 20;
+let ntSeq = 0, ntBackTimer = 0, ntStack = null;
+
+const ntKindIcon = (kind) => ({ ok: 'check', err: 'err', warn: 'warn' }[kind] || 'info');
+// The source's own picture when the notification brings one (a webhook's "icon": an http(s) or data:image URL), else a
+// line icon it names ("icon": "github" or an emoji), else the kind's own.
+function ntTile(e) {
+  const pic = typeof e.icon === 'string' && /^(https?:\/\/|data:image\/)/i.test(e.icon) ? e.icon : null;
+  if (pic) {
+    const img = h('img');
+    img.alt = ''; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+    img.onerror = () => { img.parentNode?.classList.remove('pic'); img.replaceWith(icon(ntKindIcon(e.kind))); };
+    img.src = pic;
+    return h('span', 'nt-ic pic', img);
+  }
+  const named = typeof e.icon === 'string' ? (ICONS[e.icon] ? e.icon : emojiIcon(e.icon)) : null;
+  return h('span', 'nt-ic', icon(named || ntKindIcon(e.kind)));
+}
+// the source and the age ride in an attribute drawn by CSS (::after), so #toast's own text stays the message alone
+const ntMeta = (e) => [e.app, ago(e.at)].filter(Boolean).join(' · ');
+
+// `seconds` is how long the toast stays up (at least 1). Infinity keeps it until it is tapped (the finished toast's
+// "Until tapped", #1164): such a toast takes taps even without an `onTap`, and a tap on it with nothing to open
+// dismisses it. Any finite value keeps the timer every other caller has always had. `opts` (optional) carries what a
+// notification knows about its source: { icon, app }.
+export function toast(msg, kind = '', title = '', seconds = 2.6, onTap = null, opts = null) {
   if (foldSummary) foldSummary();
-  const ic = { ok: 'check', err: 'err', warn: 'warn' }[kind] || 'info';
-  // A tappable toast draws its line as a row so the chevron sits beside the text instead of under it; a plain toast
-  // keeps the bare text node, which is what its ellipsis was written for.
-  const msgSpan = onTap
-    ? h('span', 'tmsg-row', icon(ic, 'm'), h('span', 'tmsg', msg), icon('chevron-down', 'tchev'))
-    : h('span', null, icon(ic, 'm'), msg);
-  t.replaceChildren(...(title ? [h('b', null, rich(title)), msgSpan] : [msgSpan]));
-  t.className = 'toast on ' + kind + (onTap || sticky ? ' tap' : '');
-  // assigned rather than added, so the callers that pass no handler cannot inherit one from the toast before them;
-  // a plain toast also stays pointer-events: none, so its taps fall through to the panel as they always did.
+  const sticky = seconds === Infinity;
+  const at = Date.now();
+  const e = { id: ++ntSeq, msg: String(msg ?? ''), kind, title, onTap, sticky, at,
+    until: sticky ? Infinity : at + Math.max(1, seconds) * 1000, icon: opts?.icon, app: opts?.app ? String(opts.app) : '' };
+  // the same line again (a retry failing twice) refreshes its card instead of stacking a copy of it
+  const same = (x) => x.msg === e.msg && x.title === e.title && x.kind === e.kind;
+  ntLive = [e, ...ntLive.filter((x) => !same(x))];
+  ntHistory = [e, ...ntHistory.filter((x) => !same(x))].slice(0, NT_HISTORY);
+  ntShow(e);
+  if (ntSheetOpen()) ntRenderSheet();
+}
+
+function ntShow(e) {
+  const t = $('toast');
+  clearTimeout(toastTimer);
+  t.style.transform = '';
+  // A tappable toast draws its line as a row so the chevron sits beside the text
+  const line = e.onTap ? h('span', 'tmsg-row', h('span', 'tmsg', e.msg), icon('chevron-down', 'tchev')) : h('span', 'nt-msg', e.msg);
+  t.replaceChildren(ntTile(e), h('span', 'nt-tx', e.title ? h('b', null, rich(e.title)) : null, line));
+  t.dataset.meta = ntMeta(e);
+  t.className = 'toast on ' + e.kind + (e.onTap || e.sticky ? ' tap' : '');
+  // assigned rather than added, so the callers that pass no handler cannot inherit one from the toast before them.
   // The same applies to everything that makes the element reachable: a toast with something to open becomes a
   // focusable button that answers Enter and Space, and a plain one gives those attributes back, because a div that
   // is focusable but does nothing is worse for a keyboard or switch user than one that is skipped.
-  const dismiss = () => { clearTimeout(toastTimer); t.className = 'toast ' + kind; toastInert(t); };
-  t.onclick = onTap || (sticky ? dismiss : null);
-  if (onTap || sticky) {
+  t.onclick = e.onTap || (e.sticky ? ntDismissFront : null);
+  if (e.onTap || e.sticky) {
     t.tabIndex = 0;
     t.setAttribute('role', 'button');
-    t.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t.click(); } };
+    t.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); t.click(); } };
   } else {
     toastInert(t);
   }
-  clearTimeout(toastTimer);
-  if (!sticky) toastTimer = setTimeout(dismiss, Math.max(1, seconds) * 1000);
+  if (!e.sticky) toastTimer = setTimeout(ntDismissFront, Math.max(0, e.until - Date.now()));
+  ntRenderStack();
 }
+
+// The front card goes (its time is up, a swipe, a tap): the next one still within its time comes forward once the
+// card has lifted away.
+function ntDismissFront() {
+  const t = $('toast');
+  clearTimeout(toastTimer);
+  const e = ntLive.shift();
+  t.className = 'toast ' + (e ? e.kind : '');
+  toastInert(t);
+  ntPromote();
+}
+function ntPromote() {
+  ntPrune();
+  ntRenderStack();
+  if (ntLive.length) toastTimer = setTimeout(() => { if (ntLive[0]) ntShow(ntLive[0]); }, 240);
+}
+// drops the cards behind the front whose own time ran out while they waited
+function ntPrune() {
+  const now = Date.now(), front = $('toast').classList.contains('on') ? ntLive[0] : null;
+  ntLive = ntLive.filter((x) => x === front || x.until > now);
+}
+
+function ntRenderStack() {
+  const el = $('toast');
+  if (!ntStack) {
+    const more = labelled(h('button', 'nt-more'), '');
+    more.type = 'button';
+    more.addEventListener('click', () => { haptic(); ntOpenSheet(); });
+    ntStack = { plates: [h('div', 'nt-plate d1'), h('div', 'nt-plate d2')], more };
+    document.body.append(...ntStack.plates, more);
+  }
+  const on = el.classList.contains('on');
+  if (on) {
+    // the plates take the front card's size, so the stack reads as cards of one size peeking out under it
+    const root = document.documentElement.style;
+    root.setProperty('--nt-w', el.offsetWidth + 'px');
+    root.setProperty('--nt-h', el.offsetHeight + 'px');
+  }
+  const behind = Math.max(0, ntLive.length - 1);
+  ntStack.plates.forEach((p, i) => p.classList.toggle('on', ntLive.length > 0 && behind > i));
+  ntStack.more.classList.toggle('on', on && behind > 0);
+  if (behind > 0) {
+    ntStack.more.textContent = '+' + behind;
+    labelled(ntStack.more, t('panel.notifMore', { n: behind }));
+  }
+  // one timer for the soonest card behind to time out, so the plates and the count follow
+  clearTimeout(ntBackTimer);
+  const next = Math.min(...ntLive.slice(1).map((x) => x.until));
+  if (Number.isFinite(next)) ntBackTimer = setTimeout(ntRenderStack, Math.max(0, next - Date.now()) + 20);
+  ntPrune();
+}
+
+// Swipe up dismisses the front card, swipe down opens the recent list; a tap still does what the toast offers (or puts
+// a plain one away). Only while the card is up: a card that has gone takes no touch (pointer-events: none in the CSS).
+function ntGestures(t) {
+  let y0 = null, dy = 0, pid = null, swiped = false;
+  t.addEventListener('pointerdown', (ev) => {
+    swiped = false;
+    if (!t.classList.contains('on') || t.classList.contains('open')) return;
+    y0 = ev.clientY; dy = 0; pid = ev.pointerId;
+  });
+  t.addEventListener('pointermove', (ev) => {
+    if (y0 === null || ev.pointerId !== pid) return;
+    dy = ev.clientY - y0;
+    if (Math.abs(dy) > 6 && !t.classList.contains('drag')) { t.classList.add('drag'); try { t.setPointerCapture(pid); } catch (_) {} }
+    // up follows the finger; down gives way less and less, a pull rather than a move
+    if (t.classList.contains('drag')) t.style.transform = `translate(-50%, ${dy < 0 ? dy : Math.sqrt(dy) * 4}px)`;
+  });
+  const end = (act) => () => {
+    if (y0 === null) return;
+    y0 = null;
+    const dragged = t.classList.contains('drag');
+    t.classList.remove('drag');
+    if (!dragged) return;
+    swiped = true;
+    if (act && dy < -28) {
+      haptic();
+      t.style.transform = 'translate(-50%, calc(-100% - 24px))';
+      ntDismissFront();
+      setTimeout(() => { if (!t.classList.contains('on')) t.style.transform = ''; }, 300);
+    } else {
+      t.style.transform = '';
+      if (act && dy > 36) { haptic(); ntOpenSheet(); }
+    }
+  };
+  t.addEventListener('pointerup', end(true));
+  t.addEventListener('pointercancel', end(false));
+  // a swipe ends on the card, and the click it leaves behind must not also open or dismiss it
+  t.addEventListener('click', (ev) => { if (swiped) { swiped = false; ev.stopImmediatePropagation(); } }, true);
+  t.addEventListener('click', () => { if (!t.onclick && t.classList.contains('on') && !t.classList.contains('open')) ntDismissFront(); });
+}
+ntGestures($('toast'));
+
+// The recent list: the last NT_HISTORY notifications, newest first, with Clear all. A light sheet under the stack's
+// place; a tap outside or the close button puts it away.
+let ntSheet = null;
+const ntSheetOpen = () => !!ntSheet && ntSheet.classList.contains('on');
+function ntOpenSheet() {
+  if (!ntSheet) {
+    const close = labelled(h('button', 'nt-x', icon('x')), t('panel.close'));
+    const clear = h('button', 'nt-clear', '');
+    close.type = clear.type = 'button';
+    close.addEventListener('click', () => { haptic(); ntCloseSheet(); });
+    clear.addEventListener('click', () => {
+      haptic();
+      ntHistory = [];
+      if ($('toast').classList.contains('on')) ntDismissFront();
+      ntLive = [];
+      clearTimeout(toastTimer);
+      ntRenderStack();
+      ntCloseSheet();
+    });
+    const scrim = h('div', 'nt-scrim');
+    scrim.addEventListener('click', ntCloseSheet);
+    ntSheet = h('section', 'nt-sheet', h('header', null, h('b', 'nt-sh-t', ''), clear, close), h('div', 'nt-list'));
+    ntSheet.setAttribute('role', 'dialog');
+    ntSheet.scrim = scrim;
+    document.body.append(scrim, ntSheet);
+  }
+  ntRenderSheet();
+  ntSheet.scrim.classList.add('on');
+  ntSheet.classList.add('on');
+  document.body.classList.add('nt-listing');
+}
+function ntCloseSheet() {
+  if (!ntSheet) return;
+  ntSheet.classList.remove('on');
+  ntSheet.scrim.classList.remove('on');
+  document.body.classList.remove('nt-listing');
+}
+function ntRenderSheet() {
+  const title = t('panel.notifRecent');
+  ntSheet.setAttribute('aria-label', title);
+  ntSheet.querySelector('.nt-sh-t').textContent = title;
+  const clear = ntSheet.querySelector('.nt-clear');
+  clear.textContent = t('panel.notifClear');
+  clear.hidden = !ntHistory.length;
+  ntSheet.querySelector('.nt-list').replaceChildren(...(ntHistory.length ? ntHistory.map((e) => {
+    const row = h('div', 'nt-row ' + e.kind, ntTile(e), h('span', 'nt-tx', e.title ? h('b', null, rich(e.title)) : null, h('span', 'nt-msg', e.msg)));
+    row.dataset.meta = ntMeta(e);
+    return row;
+  }) : [h('div', 'nt-empty', icon('bell-off'), t('panel.notifEmpty'))]));
+}
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && ntSheetOpen()) ntCloseSheet(); });
+// the ages move on: the front card's and the open list's
+setInterval(() => {
+  const el = $('toast');
+  if (el.classList.contains('on') && ntLive[0]) el.dataset.meta = ntMeta(ntLive[0]);
+  if (ntSheetOpen()) ntRenderSheet();
+}, 30_000);
 
 // How long a finished-session toast stays (#1164): Settings › Display, 3 to 30 seconds, or 0 for "until tapped".
 // Only the finished toasts follow it: a session that needs input, a failure or a notification keeps its own timing.
@@ -603,6 +792,7 @@ function toastChanges(line, files, total) {
   // collapsing it back to one line: the summary has already been read (it is what the tap was on), the plain toast
   // would clear itself within seconds anyway, and leaving the rows in the element would let a later reader of #toast
   // find a list nobody has open.
+  const entry = ntLive[0];
   function fold() {
     foldSummary = null;
     clearTimeout(toastTimer);
@@ -610,6 +800,9 @@ function toastChanges(line, files, total) {
     document.removeEventListener('pointerdown', away, true);
     t.replaceChildren();
     t.className = 'toast ok';
+    // the summary was read: its card leaves the stack, and the next one waiting comes forward
+    ntLive = ntLive.filter((x) => x !== entry);
+    ntPromote();
   }
   // the marker is a glyph, not a word: it says what happened to the file without carrying a translation of its own
   // the name is cut back to its last segment here as well, because a folder would name this computer's user and the
@@ -620,11 +813,12 @@ function toastChanges(line, files, total) {
     h('span', 'tchg-c', h('b', 'add', '+' + f.additions), h('b', 'del', '−' + f.deletions)));
   const shown = files.slice(0, CHANGE_LIST_MAX);
   const rest = Math.max(files.length, Number(total) || 0) - shown.length;
-  t.replaceChildren(
-    h('span', 'tmsg-row', icon('check', 'm'), h('span', 'tmsg', line), icon('chevron-down', 'tchev')),
+  t.replaceChildren(ntTile({ kind: 'ok' }), h('span', 'nt-tx',
+    h('span', 'tmsg-row', h('span', 'tmsg', line), icon('chevron-down', 'tchev')),
     h('div', 'tchg', shown.map(row),
-      rest > 0 ? h('div', 'tchg-row more', tpv('{n} more files', { n: rest })) : null));
+      rest > 0 ? h('div', 'tchg-row more', tpv('{n} more files', { n: rest })) : null)));
   t.className = 'toast on ok open tap';
+  ntRenderStack();
   foldSummary = fold;
   t.onclick = () => { haptic(); fold(); };
   // capture, because the panel's own widgets stop their taps from reaching anything else
@@ -1588,7 +1782,8 @@ export function handleNotify(d) {
   }
   if (d.wake && nightOn) { wakeUntil = Date.now() + 30_000; setNight(false); }
   undim();
-  toast(d.text || '', level, d.title || '', d.seconds || 5);
+  // "icon" (an image URL, a line icon's name or an emoji) and "app" name the source on the card; both optional
+  toast(d.text || '', level, d.title || '', d.seconds || 5, null, { icon: d.icon, app: typeof d.app === 'string' ? d.app.slice(0, 40) : '' });
   if (d.vibrate !== false) buzz(level === 'err' ? '0,90,90,90,90,160' : '0,70,110,70');
   D.notes.unshift({ title: d.title || '', text: d.text || '', level: d.level || 'info', at: Date.now() });
   D.notes = D.notes.slice(0, 30);
@@ -2074,6 +2269,7 @@ export function buildLayout() {
     bg.inflight?.abort();
   }
   photoBg.clear();
+  clearBackdrops();
   pages.forEach((p, pi) => {
     const grid = h('div', 'grid');
     const pageAppearance = PhoneBoxAppearance.resolve(cfg.display?.appearance, p.appearance);
@@ -2117,10 +2313,11 @@ export function buildLayout() {
       photoBg.set(p.id, { id: p.id, layer: imgs, front: 0, inflight: null, order: [], pos: 0, listAt: 0, nextAt: 0, every: 60_000, urls: new Set(), alive: true });
     }
     // the page's own backdrop (Settings › Pages › Backdrop): three colours drifting slowly (style.css .page-aurora; the
-    // colours and the speed are custom properties), or a picture uploaded for this page
-    else if (p.backdrop?.mode === 'gradient') {
+    // colours and the speed are custom properties), or a picture uploaded for this page. An animated scene
+    // (backdrops.js) keeps the same colours on its layer: without WebGL it is the drifting gradient instead
+    else if (p.backdrop?.mode === 'gradient' || p.backdrop?.mode === 'animated') {
       const bd = p.backdrop;
-      const bg = h('div', 'page-bg page-aurora');
+      const bg = (bd.mode === 'animated' && mountBackdrop(p.id, bd)) || h('div', 'page-bg page-aurora');
       ['#5a46e6', '#14a0b4', '#be3ca0'].forEach((def, i) => {
         const c = bd.colors?.[i];
         bg.style.setProperty(`--bd-${i + 1}`, typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : def);
@@ -2158,6 +2355,8 @@ export function buildLayout() {
   goPage(idx, true);
   requestAnimationFrame(() => setActive(true));
 }
+// custom: animated backdrops — only the page on show moves, and not under the night screen or the idle dim
+setBackdropGate(() => (nightOn || dimmed ? null : pages[curPage]?.id));
 
 export function activeSet() { return new Set([curPage - 1, curPage, curPage + 1]); }
 export const pageOf = (kind) => mounted.filter((m) => m.pi === curPage && m.def.needs.includes(kind)).length > 0;
@@ -3308,6 +3507,7 @@ window.onAndroidBack = () => {
   if (!$('approval').hidden) return; // answer it (or let it time out); Back must not dismiss a permission prompt
   const noteEdit = document.querySelector('.note-edit');
   if (noteEdit) { (noteEdit.close || noteEdit.remove).call(noteEdit); return; }
+  if (ntSheetOpen()) { ntCloseSheet(); return; }
   if (closeSessionDetails()) return;
   if (!$('overview').hidden) closeOverview();
   else if (sheet) closeSheet();

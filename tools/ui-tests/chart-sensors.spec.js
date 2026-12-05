@@ -21,15 +21,18 @@ test('every chart area is painted before the first metric line', async ({ page }
   expect(painted).toEqual(['area', 'area', '#ffcc00', '#00cc00']);
 });
 
-test('Pages shows Windows sensor setup and the state reported by the agent', async ({ page }) => {
-  await page.goto('/settings/');
+test('Integrations › PC sensors shows Windows sensor setup and the state reported by the agent', async ({ page }) => {
+  await page.goto('/settings/#s/data/lhmHelp');
+  // the page's own first read of /api/info must be in first, or its answer lands after the reported one below
+  await page.waitForFunction(() => typeof lastInfo !== 'undefined' && !!lastInfo);
+  // the reported state stays the answer, so the page's own refresh every 5 s cannot put the demo's back in between
   const report = (os, lhm) => page.evaluate(async ({ os, lhm }) => {
-    const read = window.fetch;
-    window.fetch = (input, ...rest) => input === '/api/info'
-      ? Promise.resolve(Response.json({ os, sensors: { lhm }, devices: [], version: 'test' }))
-      : read(input, ...rest);
-    try { await loadInfo(); }
-    finally { window.fetch = read; }
+    window.reported = { os, sensors: { lhm }, devices: [], version: 'test' };
+    if (!window.readInfo) {
+      window.readInfo = window.fetch;
+      window.fetch = (input, ...rest) => input === '/api/info' ? Promise.resolve(Response.json(window.reported)) : window.readInfo(input, ...rest);
+    }
+    await loadInfo();
   }, { os, lhm });
   await report('windows', 'unavailable');
   const help = page.locator('#lhmHelp');
@@ -46,7 +49,7 @@ test('Pages shows Windows sensor setup and the state reported by the agent', asy
 });
 
 test('the Windows sensor port rejects invalid values and stays set after Save', async ({ page }) => {
-  await page.goto('/settings/');
+  await page.goto('/settings/#s/data/lhmHelp');
   const port = page.locator('#lhmPort');
   const hint = page.locator('#lhmSetup');
   const save = page.locator('#save');

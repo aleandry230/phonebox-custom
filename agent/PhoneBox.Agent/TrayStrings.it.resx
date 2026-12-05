@@ -16,7 +16,7 @@
         <value>Impostazioni…</value>
     </data>
     <data xml:space="preserve" name="openPanel">
-        <value>Aprire il pannello sul telefono</value>
+        <value>Apri il pannello sul tablet</value>
     </data>
     <data xml:space="preserve" name="editConfig">
         <value>Modifica config.json</value>
@@ -25,22 +25,22 @@
         <value>Apri il log</value>
     </data>
     <data xml:space="preserve" name="autostart">
-        <value>Inizia con Windows</value>
+        <value>Avvia con Windows</value>
     </data>
     <data xml:space="preserve" name="quit">
         <value>Esci</value>
     </data>
     <data xml:space="preserve" name="connected">
-        <value>Telefono collegato ( {0} )</value>
+        <value>Tablet collegato ({0})</value>
     </data>
     <data xml:space="preserve" name="disconnected">
-        <value>Nessun telefono collegato</value>
+        <value>Nessun tablet collegato</value>
     </data>
     <data xml:space="preserve" name="tooltipConnected">
-        <value>Deskmate — telefono collegato</value>
+        <value>Deskmate — tablet collegato</value>
     </data>
     <data xml:space="preserve" name="tooltipWaiting">
-        <value>Deskmate — in attesa di telefono</value>
+        <value>Deskmate — in attesa del tablet</value>
     </data>
     <data xml:space="preserve" name="autostartError">
         <value>Impossibile modificare il collegamento di avvio: {0}</value>
@@ -53,5 +53,20 @@
     </data>
     <data xml:space="preserve" name="portReserved">
         <value>Deskmate non può avviarsi: la porta {0} è riservata da Windows. Di solito riavviare il computer la libera. Per vedere le porte riservate, esegui: netsh interface ipv4 show excludedportrange protocol=tcp</value>
+    </data>
+    <data xml:space="preserve" name="checkUpdates">
+        <value>Cerca aggiornamenti</value>
+    </data>
+    <data xml:space="preserve" name="restart">
+        <value>Riavvia Deskmate</value>
+    </data>
+    <data xml:space="preserve" name="updateAvailable">
+        <value>È disponibile la versione {0}. Clicca per aprire le impostazioni e installarla.</value>
+    </data>
+    <data xml:space="preserve" name="upToDate">
+        <value>Deskmate è aggiornato (versione {0}).</value>
+    </data>
+    <data xml:space="preserve" name="updateFailed">
+        <value>Impossibile cercare aggiornamenti: {0}</value>
     </data>
 </root>

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Installs PhoneBox-<version>-win-x64-setup.exe silently, checks the result, runs the installed agent, upgrades over it and
+  Installs Deskmate-<version>-win-x64-setup.exe silently, checks the result, runs the installed agent, upgrades over it and
   uninstalls. It changes the current user's real PhoneBox install (%LOCALAPPDATA%\PhoneBox\app), so it is for CI runners and
   throwaway machines. Settings (%APPDATA%\PhoneBox) are not touched.
 #>
@@ -13,7 +13,7 @@ $root = Split-Path $PSScriptRoot
 $setup = (Resolve-Path -LiteralPath $Setup).Path
 $app = Join-Path $env:LOCALAPPDATA 'PhoneBox\app'
 $exe = Join-Path $app 'PhoneBoxAgent.exe'
-$programs = Join-Path ([Environment]::GetFolderPath('Programs')) 'PhoneBox.lnk'
+$programs = Join-Path ([Environment]::GetFolderPath('Programs')) 'Deskmate.lnk'
 $startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'PhoneBox.lnk'
 $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{F4854D0A-0000-4AB6-A333-D4E0280DCB74}_is1'
 

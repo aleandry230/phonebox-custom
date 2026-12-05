@@ -4,7 +4,8 @@ const { test, expect } = require('@playwright/test');
 // and shrinking below two while on is refused.
 async function general(page) {
   await page.goto('/settings/');
-  await page.getByRole('link', { name: 'General' }).click();
+  await page.getByRole('link', { name: 'Display', exact: true }).click();
+  await page.locator('#subnav a[data-slug="pageSwitch"]').click();
   await expect(page.locator('#rotationPages')).toBeVisible();
 }
 

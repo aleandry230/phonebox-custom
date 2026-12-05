@@ -26,14 +26,6 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
 button, input, select, textarea { font: inherit; color: inherit; }
-header {
-  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 14px;
-  padding: 12px 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line);
-}
-header img { width: 28px; height: 28px; }
-header h1 { font-size: 17px; margin: 0; font-weight: 650; }
-header .ver { color: var(--muted); font-size: 12px; }
 .pill { font-size: 12px; padding: 4px 10px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); display: inline-flex; gap: 6px; align-items: center; }
 .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .pill.on i { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
@@ -50,10 +42,6 @@ header .ver { color: var(--muted); font-size: 12px; }
 .icon-btn:disabled { opacity: .3; cursor: default; }
 
 .layout { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 24px; max-width: 1400px; margin: 0 auto; padding: 24px; }
-nav { position: sticky; top: 76px; align-self: start; display: flex; flex-direction: column; gap: 2px; }
-nav a { padding: 8px 12px; border-radius: 8px; color: var(--text); text-decoration: none; }
-nav a:hover { background: var(--panel-2); }
-nav a.on { background: var(--panel); box-shadow: var(--shadow); font-weight: 600; border: 1px solid var(--line); }
 section { display: none; }
 section.on { display: block; }
 h2 { font-size: 20px; margin: 0 0 4px; }
@@ -147,7 +135,7 @@ input[type=search] { background: var(--panel-2); border: 1px solid var(--line); 
 .pal small { display: block; font-size: 12px; color: var(--muted); line-height: 1.3; }
 [dir="rtl"] :is(.pal, .pal-cat, #palSearch) { text-align: right; }
 [dir="rtl"] .pal-cat { margin-inline: 8px 0; }
-[dir="rtl"] .pal-ico { flex: 0 0 28px; }
+[dir="rtl"] .pal-ico { flex: 0 0 34px; }
 [dir="rtl"] .pal > span:last-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .opts { display: flex; flex-wrap: wrap; gap: 6px 4px; align-items: center; }
 textarea { width: 100%; resize: vertical; }
@@ -401,7 +389,6 @@ input, select, textarea {
 .icon-btn:hover:not(:disabled) { background: var(--panel-2); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
 .seg button { min-height: 34px; }
 .seg button:hover:not(.on) { background: var(--panel-2); }
-nav a { border: 1px solid transparent; padding: 10px 12px; }
 .ptab { min-height: 40px; }
 .ptab:active { background: var(--panel-2); }
 .wb:hover:not(.sel) { border-color: color-mix(in srgb, var(--accent) 55%, #2c3647); }
@@ -446,66 +433,15 @@ summary:focus-visible { outline-offset: 0; border-radius: 6px; }
 .toast.err::before { content: "!"; background: #fff; color: var(--danger); }
 
 /* nav icons: Lucide, as masks so they take the text colour */
-nav a[href="#pages"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20width='7'%20height='7'%20x='3'%20y='3'%20rx='1'/%3E%3Crect%20width='7'%20height='7'%20x='14'%20y='3'%20rx='1'/%3E%3Crect%20width='7'%20height='7'%20x='14'%20y='14'%20rx='1'/%3E%3Crect%20width='7'%20height='7'%20x='3'%20y='14'%20rx='1'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20width='7'%20height='7'%20x='3'%20y='3'%20rx='1'/%3E%3Crect%20width='7'%20height='7'%20x='14'%20y='3'%20rx='1'/%3E%3Crect%20width='7'%20height='7'%20x='14'%20y='14'%20rx='1'/%3E%3Crect%20width='7'%20height='7'%20x='3'%20y='14'%20rx='1'/%3E%3C/svg%3E"); }
-nav a[href="#shortcuts"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M10%208h.01M12%2012h.01M14%208h.01M16%2012h.01M18%208h.01M6%208h.01M7%2016h10M8%2012h.01'/%3E%3Crect%20width='20'%20height='16'%20x='2'%20y='4'%20rx='2'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M10%208h.01M12%2012h.01M14%208h.01M16%2012h.01M18%208h.01M6%208h.01M7%2016h10M8%2012h.01'/%3E%3Crect%20width='20'%20height='16'%20x='2'%20y='4'%20rx='2'/%3E%3C/svg%3E"); }
-nav a[href="#rules"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpolygon%20points='13%202%203%2014%2012%2014%2011%2022%2021%2010%2012%2010%2013%202'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpolygon%20points='13%202%203%2014%2012%2014%2011%2022%2021%2010%2012%2010%2013%202'/%3E%3C/svg%3E"); }
-nav a[href="#webhooks"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M9%2017H7A5%205%200%200%201%207%207h2'/%3E%3Cpath%20d='M15%207h2a5%205%200%201%201%200%2010h-2'/%3E%3Cline%20x1='8'%20x2='16'%20y1='12'%20y2='12'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M9%2017H7A5%205%200%200%201%207%207h2'/%3E%3Cpath%20d='M15%207h2a5%205%200%201%201%200%2010h-2'/%3E%3Cline%20x1='8'%20x2='16'%20y1='12'%20y2='12'/%3E%3C/svg%3E"); }
-nav a[href="#general"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cline%20x1='21'%20x2='14'%20y1='4'%20y2='4'/%3E%3Cline%20x1='10'%20x2='3'%20y1='4'%20y2='4'/%3E%3Cline%20x1='21'%20x2='12'%20y1='12'%20y2='12'/%3E%3Cline%20x1='8'%20x2='3'%20y1='12'%20y2='12'/%3E%3Cline%20x1='21'%20x2='16'%20y1='20'%20y2='20'/%3E%3Cline%20x1='12'%20x2='3'%20y1='20'%20y2='20'/%3E%3Cline%20x1='14'%20x2='14'%20y1='2'%20y2='6'/%3E%3Cline%20x1='8'%20x2='8'%20y1='10'%20y2='14'/%3E%3Cline%20x1='16'%20x2='16'%20y1='18'%20y2='22'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cline%20x1='21'%20x2='14'%20y1='4'%20y2='4'/%3E%3Cline%20x1='10'%20x2='3'%20y1='4'%20y2='4'/%3E%3Cline%20x1='21'%20x2='12'%20y1='12'%20y2='12'/%3E%3Cline%20x1='8'%20x2='3'%20y1='12'%20y2='12'/%3E%3Cline%20x1='21'%20x2='16'%20y1='20'%20y2='20'/%3E%3Cline%20x1='12'%20x2='3'%20y1='20'%20y2='20'/%3E%3Cline%20x1='14'%20x2='14'%20y1='2'%20y2='6'/%3E%3Cline%20x1='8'%20x2='8'%20y1='10'%20y2='14'/%3E%3Cline%20x1='16'%20x2='16'%20y1='18'%20y2='22'/%3E%3C/svg%3E"); }
-nav a[href="#advanced"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpolyline%20points='4%2017%2010%2011%204%205'/%3E%3Cline%20x1='12'%20x2='20'%20y1='19'%20y2='19'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpolyline%20points='4%2017%2010%2011%204%205'/%3E%3Cline%20x1='12'%20x2='20'%20y1='19'%20y2='19'/%3E%3C/svg%3E"); }
 
 /* ---------------------------------------------------------------- feel, round 2: clearer selection, calmer chrome */
 h2 { font-size: 24px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 6px; }
-nav { gap: 4px; }
-nav a { display: flex; align-items: center; gap: 10px; color: var(--muted); font-weight: 500; }
-nav a::before { content: ""; width: 18px; height: 18px; flex: none; background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
-/* a setting row is a name and a value: the icon box above belongs to the links back to the old sections only */
-nav a[href^="#s/"]::before { content: none; }
-nav a:hover { color: var(--text); }
-nav a.on { background: color-mix(in srgb, var(--accent) 13%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); color: var(--text); font-weight: 650; box-shadow: none; }
-nav a.on::before { color: var(--accent); }
 .ptab.on { background: color-mix(in srgb, var(--accent) 12%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); box-shadow: none; }
 .ptab.on .pt-num { color: var(--accent); font-weight: 700; }
-/* settings index: the whole list stays on screen while one setting is open */
-.layout { grid-template-columns: 288px minmax(0, 1fr); }
-/* the index is taller than the window: it scrolls inside its column, so opening a setting keeps the list where it was */
-/* the column starts under the sticky header and ends at the window's bottom edge; --hdr-h is the header's measured
-   height, so a taller header on a touch screen pushes the list down instead of covering it */
-#nav { position: sticky; top: var(--hdr-h, 61px); align-self: start; max-height: calc(100vh - var(--hdr-h, 61px) - 24px); overflow-y: auto; overscroll-behavior: contain; }
-.idx-filter { position: relative; margin-bottom: 12px; }
-.idx-filter input { width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; padding-inline-start: 30px; font-size: 13px; }
-.idx-filter input:focus { border-color: var(--accent); }
-.idx-filter .ico { position: absolute; inset-inline-start: 9px; top: 8px; width: 14px; height: 14px; color: var(--muted); }
-.idx-group { margin-bottom: 12px; }
-.idx-title, .idx-sub { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px;
-  border: 0; border-radius: 8px; background: transparent; text-align: start; font: inherit; font-size: 11px; letter-spacing: .07em;
-  text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 4px 10px; cursor: pointer; }
-.idx-title:hover:not(:disabled), .idx-sub:hover:not(:disabled) { background: var(--panel-2); color: var(--text); }
-.idx-title:disabled, .idx-sub:disabled { cursor: default; opacity: 1; }
-@media (pointer: coarse) { .idx-title, .idx-sub { min-height: 44px; } }
-.idx-title::after, .idx-sub::after { content: ''; width: 6px; height: 6px; margin-inline-end: 3px; flex: none;
-  border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); }
-.idx-title[aria-expanded="false"]::after, .idx-sub[aria-expanded="false"]::after { transform: rotate(-45deg); }
-[dir="rtl"] .idx-title[aria-expanded="false"]::after, [dir="rtl"] .idx-sub[aria-expanded="false"]::after { transform: rotate(135deg); }
-.idx-links[hidden] { display: none; }
-.idx-group a { display: flex; align-items: center; gap: 8px; padding: 5px 10px; font-size: 13px; }
-.idx-group a .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.idx-group a .st { flex: none; font-size: 11px; color: var(--muted); max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.idx-group a[hidden], .idx-group[hidden], .idx-rest[hidden], .idx-rest a[hidden] { display: none; }
 /* focus mode hides through a class, never the hidden attribute: loadInfo() already uses that attribute per system */
 .card.solo-off { display: none; }
-/* the breadcrumb names the area and the setting, so the section's own title and intro would only repeat it */
+/* the bar above the open setting names it, so the section's own title and intro would only repeat it */
 body.solo #general > h2, body.solo #general > .lead { display: none; }
-.idx-rest { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-.idx-rest a { display: flex; padding: 5px 10px; font-size: 13px; border-radius: 8px; color: var(--text); text-decoration: none; }
-.idx-rest a:hover { background: var(--panel-2); }
-.idx-rest a.on { background: color-mix(in srgb, var(--accent) 13%, var(--panel)); font-weight: 650; }
-#idxEmpty { color: var(--muted); font-size: 12.5px; padding: 2px 10px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-#idxEmpty[hidden] { display: none; }
-/* a card this system does not have takes its row with it, so the list offers only what opens here */
-#nav a.idx-off { display: none; }
-#crumb { color: var(--muted); font-size: 12.5px; margin: 0 0 6px; }
-#crumb[hidden] { display: none; }
-#crumb b { color: var(--text); font-weight: 600; }
 .card { padding: 18px 20px; border-radius: 16px; }
 .card h3 { font-size: 16px; margin-bottom: 14px; }
 
@@ -538,12 +474,6 @@ body { font-family: var(--font); line-height: 1.5; }
 input[type=range], input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
 ::placeholder { color: var(--placeholder); opacity: 1; }
 
-/* header: one calm bar, brand on the left, the one primary action (Save) on the right */
-header { padding: 12px var(--s-8); gap: var(--s-3); background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
-header img { width: 30px; height: 30px; border-radius: 8px; }
-header h1 { font-size: 17px; font-weight: 700; letter-spacing: -.015em; }
-header .ver { font-variant-numeric: tabular-nums; padding: 2px 8px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); }
 .pill { padding: 4px 12px 4px 10px; font-weight: 500; }
 #langSel { height: 36px; padding: 0 var(--s-3) !important; border-radius: var(--r-md) !important; font-size: 13px !important; }
 #revert, #openPhone { background: transparent; }
@@ -563,17 +493,6 @@ header .ver { font-variant-numeric: tabular-nums; padding: 2px 8px; border-radiu
 
 /* the left index: quiet until hovered, one clear selected row */
 .layout { gap: var(--s-8); padding: var(--s-6) var(--s-8) 64px; }
-.idx-filter input[type=search] { height: 38px; background: var(--panel); border-radius: var(--r-md); padding-inline-start: 34px; }
-.idx-filter .ico { top: 12px; inset-inline-start: 11px; }
-.idx-group { margin-bottom: var(--s-4); }
-.idx-title, .idx-sub { font-size: 11px; letter-spacing: .08em; padding: 4px 10px; }
-.idx-group a, nav a { border-radius: var(--r-md); }
-.idx-group a { padding: 6px 10px; min-height: 34px; }
-.idx-group a .st { font-variant-numeric: tabular-nums; }
-nav a.on, .idx-rest a.on { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); }
-nav a.on .st { color: color-mix(in srgb, var(--accent) 60%, var(--text)); }
-#crumb { margin-bottom: var(--s-3); font-size: 13px; }
-#idxEmpty { padding: var(--s-4) var(--s-3); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); justify-content: center; text-align: center; }
 
 /* page title and intro */
 section > h2 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 var(--s-2); }
@@ -640,7 +559,7 @@ code { background: color-mix(in srgb, var(--accent) 9%, var(--panel-2)); border:
 .canvas.drop { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 8px; }
 .canvas.dragging .wb.sel { cursor: grabbing; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent), 0 10px 24px rgba(0,0,0,.45); }
 .wb.swap { border-style: dashed; border-color: var(--accent); }
-#stage { scroll-margin-top: calc(var(--hdr-h, 61px) + 8px); }
+#stage { scroll-margin-top: 8px; }
 .wb:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .wb .rzh { position: absolute; z-index: 2; }
 .wb .rzh[data-dir="e"], .wb .rzh[data-dir="w"] { top: 10px; bottom: 10px; width: 9px; cursor: ew-resize; }
@@ -694,9 +613,7 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
 .toast.err { background: #b91c1c; }
 .toast.err::before { color: #b91c1c; }
 
-@media (max-width: 1100px) { .layout { grid-template-columns: 248px minmax(0, 1fr); gap: var(--s-6); } }
 @media (max-width: 800px) {
-  header { padding: 10px var(--s-4); }
   .layout { padding: var(--s-4) var(--s-4) var(--s-8); gap: var(--s-4); }
   .card { padding: var(--s-4); border-radius: var(--r-lg); }
   section > h2 { font-size: 22px; }
@@ -707,11 +624,8 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
   .emojis button { width: 40px; height: 40px; } .stack-btn-sm { min-width: 36px; min-height: 36px; }
 }
 @media (max-width: 800px) {
-  nav a { flex: none; min-height: 44px; display: flex; align-items: center; white-space: nowrap; }
-  header { flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
   input, select, textarea { font-size: 16px; } /* below 16px iOS zooms the page on focus */
 }
-@media (max-width: 600px) { header { position: static; } } /* a wrapped sticky header would eat a third of the screen */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .toast { transform: translate(-50%, 0); }
@@ -719,45 +633,414 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
 
 @media (max-width: 800px) {
   .layout { grid-template-columns: minmax(0, 1fr); padding: 16px; }
-  #nav { position: static; top: auto; max-height: 45vh; overflow-y: auto; }
-  nav { position: static; flex-direction: column; overflow-y: auto; max-height: 45vh; }
   .grid2 { grid-template-columns: 1fr; }
   .deck { --cols: 3 !important; }
 }
+
+/* ---------------------------------------------------------------- round 4: the Deskmate look
+   Matches the tablet: near-black page, soft glass cards, the violet / magenta / teal of the app icon. Layout rules
+   apply to both themes; every colour below is dark-only, the light theme keeps its palette. */
+section { scroll-margin-top: 16px; }
+main > section:not(#pages) { max-width: 940px; } /* forms stay readable on a wide window */
+#shortcuts .deck { max-width: 760px; } /* keys at a size close to the tablet's, not a third of a wide window each */
+.pill { white-space: nowrap; flex: none; }
+/* below 1100 px the page list wraps into tiles above the editor instead of a long column that pushes it off screen */
+@media (max-width: 1100px) {
+  #pageTabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+  #pageTabs > :not(.ptab) { grid-column: 1 / -1; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #07080d; --panel: #0f1119; --panel-2: #161925; --line: #1e2231; --line-strong: #2c3245; --text: #eef0f7; --muted: #959cb2;
+    --accent: #a78bfa; --accent-ink: #14092e; --accent-2: #e879f9; --teal: #2dd4bf; --ok: #2dd4bf; --switch-off: #3a4155; --placeholder: #6f7690;
+    --grad: linear-gradient(135deg, #8b5cf6 0%, #c026d3 100%);
+    --glass: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.022));
+    --glass-line: rgba(255,255,255,.075);
+    --shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 12px 32px rgba(0,0,0,.38); }
+  body { background:
+      radial-gradient(1000px 640px at -8% -12%, rgba(139,92,246,.16), transparent 62%),
+      radial-gradient(760px 520px at 108% -6%, rgba(217,70,239,.08), transparent 60%),
+      radial-gradient(900px 640px at 104% 112%, rgba(45,212,191,.07), transparent 60%),
+      var(--bg);
+    background-attachment: fixed; }
+
+  .pill { background: rgba(255,255,255,.04); border-color: var(--glass-line); }
+
+  /* glass surfaces */
+  .card, .modal-box { border-color: var(--glass-line); box-shadow: var(--shadow); }
+  .card { background: var(--glass); }
+  .modal-box { background: var(--glass), #0d0f16; }
+  .card h3 { color: #f5f3ff; }
+  .phone { background: #05060a; border-color: rgba(255,255,255,.07); box-shadow: 0 24px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(167,139,250,.06), inset 0 0 0 1px rgba(255,255,255,.03); }
+  .wb { background: linear-gradient(180deg, #171b29, #121522); border-color: #262b3d; }
+
+  /* controls: inputs are dark wells, buttons are quiet glass, Save carries the gradient */
+  input[type=text], input[type=number], input[type=time], input[type=password], input[type=url], input[type=email], input[type=search], input:not([type]), select, textarea, input[type=color] {
+    background-color: rgba(4,5,9,.55); border-color: rgba(255,255,255,.09); }
+  input:hover:not(:disabled):not(:focus), select:hover:not(:disabled):not(:focus), textarea:hover:not(:disabled):not(:focus) { border-color: rgba(255,255,255,.16); }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { box-shadow: 0 0 0 3px rgba(167,139,250,.22); }
+  .btn, .icon-btn { background: rgba(255,255,255,.045); border-color: rgba(255,255,255,.09); }
+  .btn:hover:not(:disabled), .icon-btn:hover:not(:disabled) { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); }
+  .btn.primary { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 6px 20px rgba(168,85,247,.32); }
+  .btn.primary:hover:not(:disabled) { background: var(--grad); filter: brightness(1.12); border-color: transparent; }
+  .btn.primary:disabled { background: rgba(255,255,255,.06); color: var(--muted); box-shadow: none; opacity: 1; }
+  .btn.primary.busy::after { border-color: #fff; border-right-color: transparent; }
+  #langSel { background-color: rgba(255,255,255,.045) !important; border-color: rgba(255,255,255,.09) !important; }
+  .switch span { background: var(--switch-off); }
+  .switch input:checked + span { background: var(--grad); }
+  .seg { background: rgba(4,5,9,.55); border-color: rgba(255,255,255,.08); }
+  .seg button.on { background: rgba(167,139,250,.2); color: #fff; box-shadow: inset 0 0 0 1px rgba(167,139,250,.45); }
+  .rule .day.on { background: rgba(167,139,250,.2); border-color: rgba(167,139,250,.5); }
+  .presets .btn { background: rgba(255,255,255,.035); }
+  .presets .btn:hover:not(:disabled) { background: rgba(167,139,250,.12); border-color: rgba(167,139,250,.45); }
+  code { background: rgba(167,139,250,.1); border-color: rgba(167,139,250,.18); }
+
+  /* sidebar: a tinted row with an accent edge says where you are */
+  .ptab:hover { background: rgba(255,255,255,.04); }
+  .ptab.on { background: linear-gradient(90deg, rgba(139,92,246,.22), rgba(217,70,239,.06)); border-color: rgba(167,139,250,.32); }
+  .pt-n { background: rgba(255,255,255,.04); border-color: var(--glass-line); }
+
+  /* empty states and the toast */
+  #phoneList > p.hint:only-child, #ruleList > p.hint:only-child, .stack-dropzone { background: rgba(255,255,255,.02); border-color: rgba(255,255,255,.12); }
+  .toast { background: #f5f3ff; color: #14092e; }
+  .toast::before { background: var(--grad); color: #fff; }
+  .modal { background: rgba(3,4,8,.62); }
+}
+
+/* ---------------------------------------------------------------- round 5: the app shell
+   A short rail on the left (seven places), Home as the landing page, integrations as a gallery, the pages editor with
+   its tools beside the layout, and one bar that appears only while there is something to save. */
+:root { --rail: 228px; --main-pad: 36px; }
+.layout { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); gap: 0; max-width: none; margin: 0; padding: 0; min-height: 100vh; }
+#side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: var(--s-5); padding: var(--s-5) var(--s-3);
+  border-inline-end: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 55%, transparent); overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 16px; letter-spacing: -.015em; }
+.brand img { width: 32px; height: 32px; border-radius: 9px; flex: none; }
+#nav { display: flex; flex-direction: column; gap: 2px; }
+#nav a { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px; border-radius: var(--r-md); border: 1px solid transparent;
+  color: var(--muted); text-decoration: none; font-weight: 550; }
+#nav a:hover { color: var(--text); background: var(--panel-2); }
+#nav a.on { color: var(--text); font-weight: 650; background: color-mix(in srgb, var(--accent) 13%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.nav-ico { display: grid; place-items: center; flex: none; }
+.nav-ico .ico { width: 19px; height: 19px; }
+#nav a.on .nav-ico { color: var(--accent); }
+.nav-lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--s-2); }
+.lang-pick { position: relative; display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; border-radius: var(--r-md);
+  color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+.lang-pick:hover, .lang-pick:focus-within { color: var(--text); background: var(--panel-2); }
+.lang-pick .ico { width: 17px; height: 17px; }
+.lang-pick select#langSel { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+#phone { display: flex; gap: 8px; min-height: 38px; padding: 0 12px; border-radius: var(--r-md); color: var(--muted); text-decoration: none; font-size: 12.5px; background: none; border-color: transparent; }
+#phone:hover { color: var(--text); background: var(--panel-2); }
+#phone .ico { width: 17px; height: 17px; }
+#phone span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#phone i { order: 3; margin-inline-start: auto; }
+
+main { min-width: 0; padding: 28px var(--main-pad) 120px; }
+main > section:not(#pages) { max-width: 1000px; }
+#notices { display: flex; flex-wrap: wrap; gap: var(--s-2); justify-content: flex-end; }
+#notices:has(> :not([hidden])) { margin-bottom: var(--s-4); }
+.sec-head { margin-bottom: var(--s-6); }
+.sec-head h2, #subnav h2 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 6px; }
+.sec-head .lead { margin: 0; }
+.eyebrow { display: block; font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.ghost:hover:not(:disabled) { background: var(--panel-2); border-color: var(--line); color: var(--text); }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; color: inherit; }
+a.btn.ghost { color: var(--muted); }
+p.empty { margin: 0; padding: var(--s-6) var(--s-4); text-align: center; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); }
+
+/* the bar above an open setting: back to the gallery, or the tabs of Display and System */
+#subnav { margin-bottom: var(--s-5); max-width: 1000px; }
+#subnav .back { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px 0 6px; margin: 0 0 var(--s-3) -6px; border-radius: var(--r-sm);
+  color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; }
+#subnav .back:hover { color: var(--text); background: var(--panel-2); }
+[dir="rtl"] #subnav .back .ico { transform: scaleX(-1); }
+.detail-head { display: flex; align-items: center; gap: var(--s-4); }
+.detail-head > div { flex: 1; min-width: 0; }
+.detail-head h2 { margin: 0 !important; font-size: 26px !important; }
+.detail-head .hint { margin: 2px 0 0; }
+.detail-head .gal-ico { width: 52px; height: 52px; border-radius: 15px; }
+.detail-head .gal-ico .ico { width: 26px; height: 26px; }
+#subnav .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s-4); }
+#subnav .tabs a { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line);
+  color: var(--muted); text-decoration: none; font-weight: 600; font-size: 13px; background: var(--panel-2); }
+#subnav .tabs a:hover { color: var(--text); border-color: var(--line-strong); }
+#subnav .tabs a.on { color: var(--text); background: color-mix(in srgb, var(--accent) 16%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+#subnav .tabs a[hidden] { display: none; }
+#subnav .tabs .st { font-size: 11px; color: var(--muted); font-weight: 600; }
+#subnav .tabs .st.is-on { color: var(--ok); }
+body.solo #general .card:not(.solo-off) > h3:first-child { display: none; }
+#webhooks > h2, #advanced > h2 { display: none; } /* the bar above names them: the way back to the gallery, the System tab */
+
+/* status pill: on, off or error, the same everywhere */
+.st-pill { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 22px; padding: 0 9px; border-radius: 99px; font-size: 11.5px; font-weight: 650;
+  color: var(--muted); background: var(--panel-2); border: 1px solid var(--line); white-space: nowrap; }
+.st-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.st-pill.on { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.st-pill.err { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+
+/* Home */
+.home-top { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: var(--s-4); }
+.home-top .card { margin: 0; }
+.hero { display: flex; align-items: center; gap: var(--s-6); padding: 28px; }
+.hero-art { position: relative; flex: none; width: 112px; height: 112px; border-radius: 28px; display: grid; place-items: center; color: var(--muted);
+  background: var(--panel-2); border: 1px solid var(--line); }
+.hero-art svg { width: 58px; height: 58px; }
+.hero-art i { position: absolute; top: 14px; inset-inline-end: 14px; width: 12px; height: 12px; border-radius: 50%; background: var(--switch-off); box-shadow: 0 0 0 3px var(--panel); }
+.hero.on .hero-art { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.hero.on .hero-art i { background: var(--ok); }
+.hero-body { min-width: 0; flex: 1; }
+.hero h2 { font-size: 26px; margin: 0 0 4px; letter-spacing: -.02em; }
+.hero .hint { margin: 0 0 var(--s-5); }
+.hero-actions { gap: var(--s-2); }
+.agent-card { display: flex; flex-direction: column; padding: 28px; }
+.agent-card h3 { font-size: 20px; margin: 0 0 var(--s-2); font-variant-numeric: tabular-nums; }
+.upd-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 var(--s-5); color: var(--muted); min-height: 22px; }
+.upd-line .ico { color: var(--ok); width: 17px; height: 17px; }
+.upd-line small { flex-basis: 100%; font-size: 12px; }
+.upd-line.has-update { color: var(--text); font-weight: 600; }
+.upd-line.has-update .ico { color: var(--accent); }
+.agent-card .row { margin-top: auto; gap: var(--s-2); }
+.home-sub { margin: 36px 0 var(--s-3); }
+.home-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-3); }
+.tile { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 14px 18px; border-radius: var(--r-xl); text-decoration: none; color: var(--text);
+  background: var(--glass, var(--panel)); border: 1px solid var(--glass-line, var(--line)); box-shadow: var(--shadow);
+  transition: border-color .15s ease, transform .15s var(--ease), background-color .15s ease; }
+.tile:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); transform: translateY(-1px); }
+.tile-ico { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent); }
+.tile-ico .ico { width: 21px; height: 21px; }
+.tile-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tile-txt b { font-size: 15px; font-weight: 650; }
+.tile-txt small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.tile-n { flex: none; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); }
+.home-tools { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-5); }
+
+/* the integrations gallery */
+.gal-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-bottom: var(--s-6); }
+.lib-search { position: relative; flex: 1 1 260px; }
+.lib-search::before { content: ""; position: absolute; inset-inline-start: 12px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: var(--muted); pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") center / contain no-repeat; }
+.lib-search input[type=search] { width: 100%; min-height: 40px; padding-inline-start: 38px; }
+.gal-tools .lib-search { max-width: 420px; }
+.gal-group { margin-bottom: var(--s-8); }
+.gal-group > .eyebrow { margin-bottom: var(--s-3); }
+.gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: var(--s-3); }
+.gal-card { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "ico title pill" "ico desc desc"; column-gap: 14px; row-gap: 2px;
+  align-items: center; align-content: start; padding: 16px; border-radius: var(--r-xl); text-decoration: none; color: var(--text);
+  background: var(--glass, var(--panel)); border: 1px solid var(--glass-line, var(--line)); box-shadow: var(--shadow);
+  transition: border-color .15s ease, transform .15s var(--ease); }
+.gal-card:hover { border-color: color-mix(in srgb, var(--tint, var(--accent)) 55%, var(--line)); transform: translateY(-1px); }
+.gal-card .gal-ico { grid-area: ico; align-self: start; }
+.gal-card b { grid-area: title; font-size: 14.5px; font-weight: 650; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gal-card small { grid-area: desc; color: var(--muted); font-size: 12.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gal-card .st-pill { grid-area: pill; }
+.gal-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none;
+  color: var(--tint, var(--accent)); background: color-mix(in srgb, var(--tint, var(--accent)) 14%, transparent); }
+.gal-ico .ico { width: 22px; height: 22px; }
+
+/* pages: the list, the layout, and the tools beside it */
+.pages-layout { display: grid; grid-template-columns: 196px minmax(0, 1fr) 360px; gap: var(--s-5); align-items: start; }
+#pageTabs { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 2px; padding-inline-end: 4px; }
+.ptab { min-height: 40px; padding: 6px 10px; }
+#pageEditor { min-width: 0; }
+#peHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-bottom: var(--s-3); }
+#peHead .icon-input { width: 52px; min-height: 42px; padding: 4px; }
+#peHead .icon-btn { width: 34px; height: 34px; }
+#peHead .pe-title { flex: 1 1 120px; min-width: 0; min-height: 42px; font-size: 19px; font-weight: 650; letter-spacing: -.01em; background: transparent; border-color: transparent; }
+#peHead .pe-title:hover:not(:focus) { border-color: var(--line); }
+#peHead .check { margin-inline-end: var(--s-2); color: var(--muted); font-size: 13px; }
+.home-btn.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+#stage { background: var(--glass, var(--panel)); border: 1px solid var(--glass-line, var(--line)); border-radius: var(--r-xl); box-shadow: var(--shadow); padding: var(--s-4); }
+.stage-bar { gap: var(--s-2); margin-bottom: var(--s-3); }
+#screenHint, #stageHint { font-size: 12px; }
+.layout-hint { margin: var(--s-3) 0 0; text-align: center; font-size: 12.5px; }
+#pePanel { position: sticky; top: 16px; max-height: calc(100vh - 32px); display: flex; flex-direction: column; min-height: 0;
+  background: var(--glass, var(--panel)); border: 1px solid var(--glass-line, var(--line)); border-radius: var(--r-xl); box-shadow: var(--shadow); overflow: hidden; }
+.pe-tabs { display: flex; margin: var(--s-3); flex: none; }
+.pe-tabs button { flex: 1 1 auto; min-width: 0; padding: 0 8px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pe-pane { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--s-4) var(--s-4); }
+#peLib { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+#peLib[hidden] { display: none; }
+#peLib .lib-search { flex: none; }
+.lib-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--s-3) 0; flex: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel-2);
+  color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.chip small { font-size: 11px; opacity: .75; font-variant-numeric: tabular-nums; }
+.chip:hover { color: var(--text); border-color: var(--line-strong); }
+.chip.on { color: var(--text); background: color-mix(in srgb, var(--accent) 16%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+#peLib .palette { flex: 1; min-height: 0; max-height: none; overflow-y: auto; margin: 0 calc(-1 * var(--s-2)); padding: 0 var(--s-2) var(--s-4); }
+.pal { width: 100%; padding: 8px; }
+.pal-ico { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--panel-2); font-size: 18px; }
+.pal > span.pal-used { flex: none; overflow: visible; font-size: 10.5px; font-weight: 650; color: var(--accent); padding: 1px 7px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.pal > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; }
+.pal-cat { margin: var(--s-4) 0 var(--s-1) 8px; }
+#inspector > p.empty { margin-top: var(--s-2); }
+#pageProps .pe-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+
+/* shortcuts: the keys on the left, the selected key's editor beside them */
+.sc-layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: var(--s-5); align-items: start; }
+#shortcuts .deck { max-width: none; margin: 0; }
+.sc-layout > .editor { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; margin: 0; }
+.sc-layout > .editor .grid2 { grid-template-columns: minmax(0, 1fr); }
+main > section#shortcuts { max-width: 1240px; }
+
+/* the save bar: only while something is unsaved */
+#saveBar { position: fixed; z-index: 30; bottom: 20px; inset-inline: var(--rail) 0; width: fit-content; max-width: calc(100vw - var(--rail) - 32px); margin-inline: auto;
+  display: flex; align-items: center; gap: var(--s-3); padding: 10px 10px 10px 18px; padding-inline: 18px 10px; border-radius: var(--r-xl);
+  background: var(--panel); border: 1px solid var(--line-strong); box-shadow: var(--shadow-pop);
+  transform: translateY(calc(100% + 32px)); opacity: 0; visibility: hidden; transition: transform .22s var(--ease), opacity .18s ease, visibility 0s linear .22s; }
+.is-dirty #saveBar { transform: none; opacity: 1; visibility: visible; transition: transform .22s var(--ease), opacity .18s ease; }
+#saveBar .dirty { display: inline-flex; font-size: 13.5px; font-weight: 600; color: var(--text); }
+#saveBar .dirty span { display: inline; }
+#saveBar kbd { font: 600 11.5px/1 var(--font); color: var(--muted); padding: 4px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel-2); }
+#saveBar .btn { min-height: 36px; }
+.is-dirty .toast { bottom: 96px; }
+html:has(body.is-dirty) { scroll-padding-bottom: 96px; } /* a field scrolled into view stops above the bar, not under it */
+
+@media (max-width: 1360px) {
+  .pages-layout { grid-template-columns: minmax(0, 1fr) 340px; }
+  #pageTabs { grid-column: 1 / -1; position: static; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  #pageTabs .ptab { flex: none; max-width: 220px; border-color: var(--line); }
+  #pageTabs > .btn, #pageTabs > .row { flex: none; width: auto !important; margin: 0 !important; }
+  #pageTabs > .row .btn { flex: none !important; }
+}
+/* the rail folds to its icons below 1100 px, and on Pages at any width: the layout editor needs the room */
+body[data-section="pages"] { --rail: 72px; --main-pad: 24px; }
+body[data-section="pages"] #side { padding-inline: 10px; }
+body[data-section="pages"] .brand { justify-content: center; padding-inline: 0; }
+body[data-section="pages"] :is(.brand span, .nav-lbl, #phone span, #langCode) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body[data-section="pages"] :is(#nav a, .lang-pick, #phone) { justify-content: center; padding: 0; }
+body[data-section="pages"] #phone { position: relative; }
+body[data-section="pages"] #phone i { position: absolute; margin: 0; transform: translate(9px, -8px); }
+@media (max-width: 1100px) {
+  :root { --rail: 72px; --main-pad: 24px; }
+  #side { padding-inline: 10px; }
+  .brand { justify-content: center; padding-inline: 0; }
+  .brand span, .nav-lbl, #phone span, #langCode { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #nav a, .lang-pick, #phone { justify-content: center; padding: 0; }
+  #phone { position: relative; }
+  #phone i { position: absolute; margin: 0; transform: translate(9px, -8px); }
+  .sc-layout { grid-template-columns: minmax(0, 1fr) 340px; }
+}
+@media (max-width: 1100px) { .pages-layout { grid-template-columns: minmax(0, 1fr) 320px; gap: var(--s-4); } }
+@media (max-width: 960px) {
+  .pages-layout { grid-template-columns: minmax(0, 1fr); }
+  #pePanel { position: static; max-height: none; }
+  #peLib .palette { max-height: 460px; }
+}
+@media (max-width: 1000px) {
+  .hero { gap: var(--s-5); padding: var(--s-6); }
+  .hero-art { width: 84px; height: 84px; border-radius: 22px; }
+  .hero-art svg { width: 44px; height: 44px; }
+  .agent-card { padding: var(--s-6); }
+}
+@media (max-width: 900px) {
+  .sc-layout { grid-template-columns: minmax(0, 1fr); }
+  .sc-layout > .editor { position: static; max-height: none; }
+}
+@media (max-width: 860px) { .home-top { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  :root { --rail: 0px; --main-pad: 16px; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  #side { position: sticky; z-index: 20; top: 0; height: auto; flex-direction: row; align-items: center; gap: var(--s-2); padding: 8px; border-inline-end: 0; border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); overflow-x: auto; }
+  #nav { flex-direction: row; }
+  #nav a { width: 42px; }
+  .side-foot { margin: 0; margin-inline-start: auto; flex-direction: row; }
+  #saveBar { inset-inline: 8px; max-width: calc(100vw - 16px); }
+  #saveBar kbd { display: none; }
+}
+@media (prefers-color-scheme: dark) {
+  #side { background: rgba(255,255,255,.018); border-inline-end-color: rgba(255,255,255,.06); }
+  .brand span { background: linear-gradient(90deg, #ddd6fe, #f0abfc 55%, #5eead4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .brand img { box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 4px 16px rgba(139,92,246,.35); }
+  #nav a:hover, .lang-pick:hover, .lang-pick:focus-within, #phone:hover, #subnav .back:hover { background: rgba(255,255,255,.045); }
+  #nav a.on { background: linear-gradient(90deg, rgba(139,92,246,.24), rgba(217,70,239,.07)); border-color: rgba(167,139,250,.32); }
+  [dir="rtl"] #nav a.on { background: linear-gradient(270deg, rgba(139,92,246,.24), rgba(217,70,239,.07)); }
+  .hero.on .hero-art { background: radial-gradient(circle at 30% 20%, rgba(167,139,250,.28), rgba(139,92,246,.08)); border-color: rgba(167,139,250,.35); }
+  .hero-art { background: rgba(255,255,255,.03); border-color: var(--glass-line); }
+  .hero-art i { box-shadow: 0 0 0 3px #10121a; }
+  .hero.on .hero-art i { box-shadow: 0 0 0 3px #10121a, 0 0 12px var(--ok); }
+  .tile-ico { background: rgba(167,139,250,.14); }
+  .chip, #subnav .tabs a { background: rgba(255,255,255,.035); border-color: rgba(255,255,255,.09); }
+  .chip.on, #subnav .tabs a.on { background: rgba(167,139,250,.18); border-color: rgba(167,139,250,.5); }
+  .pal-ico { background: rgba(255,255,255,.045); }
+  .st-pill { background: rgba(255,255,255,.04); border-color: var(--glass-line); }
+  .st-pill.on { background: rgba(45,212,191,.1); border-color: rgba(45,212,191,.32); }
+  #saveBar { background: #141724; border-color: rgba(255,255,255,.12); }
+  #saveBar kbd { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.1); }
+  #pePanel { background: var(--glass), #0c0e15; }
+  p.empty { border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.02); }
+}
+/* custom: animated backdrops — the scene picker (backdropRow): one live thumbnail per scene, the chosen one outlined */
+.bd-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; flex-basis: 100%; }
+.bd-styles button { display: grid; gap: 6px; padding: 5px 5px 7px; border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--panel-2); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; text-align: center; }
+.bd-styles button:hover { border-color: var(--line-strong); }
+.bd-styles button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+.bd-styles canvas { width: 100%; aspect-ratio: 16 / 10; border-radius: 6px; display: block;
+  background: radial-gradient(70% 80% at 30% 35%, var(--c1), transparent), radial-gradient(60% 70% at 75% 70%, var(--c2), transparent), #07090d; }
 </style>
 </head>
 <body>
-<header id="hdr">
-  <img src="/favicon.ico" alt="" width="28" height="28">
-  <h1>Deskmate</h1><span class="ver" id="ver"></span>
-  <span class="pill" id="phone"><i></i><span data-i18n="s.phoneStatus">Phone…</span></span>
-  <button class="btn sm upd-top" id="updTop" hidden></button>
-  <div class="spacer"></div>
-  <select id="langSel" data-i18n-title="lang.label" title="Language" aria-label="Language" style="padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:12.5px;max-width:160px"></select>
-  <span class="dirty" role="status" data-i18n-title="s.unsavedChanges" title="Unsaved changes"><i class="dirty-dot"></i><span data-i18n="s.unsavedChanges">Unsaved changes</span></span>
-  <button class="btn primary" id="restartBtn" hidden title="Wi-Fi settings change after a restart" data-i18n="s.restartApply" data-i18n-title="s.restartApplyTitle">Restart to apply</button>
-  <button class="btn" id="openPhone" data-i18n="s.openOnPhone">Open on phone</button>
-  <button class="btn" id="revert" disabled data-i18n="s.revert">Revert</button>
-  <button class="btn primary" id="save" disabled data-i18n="s.save">Save</button>
-</header>
-
 <div class="layout">
-  <nav id="nav" aria-label="Settings" data-i18n-aria="s.idx.nav">
-    <div class="idx-filter">
-      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="idxFilter" data-i18n-placeholder="s.idx.filter" data-i18n-title="s.idx.filter" placeholder="Filter settings" title="Filter settings">
+  <aside id="side">
+    <a class="brand" href="#home"><img src="/favicon.ico" alt="" width="32" height="32"><span>Deskmate</span></a>
+    <nav id="nav" aria-label="Settings" data-i18n-aria="s.idx.nav"></nav>
+    <div class="side-foot">
+      <label class="lang-pick" data-i18n-title="lang.label" title="Language">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
+        <span id="langCode"></span>
+        <select id="langSel" data-i18n-title="lang.label" title="Language" aria-label="Language"></select>
+      </label>
+      <a class="pill" id="phone" href="#home"><i></i><span data-i18n="s.phoneStatus">Phone…</span></a>
     </div>
-    <div id="idxList"></div>
-    <p id="idxEmpty" hidden><span data-i18n="s.idx.empty">No setting matches</span><button class="btn sm" id="idxClear" data-i18n="s.idx.clear">Clear</button></p>
-  </nav>
+  </aside>
 
   <main>
-    <p id="crumb" hidden></p>
-    <section id="pages" class="on">
-      <h2 data-i18n="s.nav.pages">Pages</h2>
-      <p class="lead" data-i18n="s.pages.lead">Each page is a 12 × 6 grid of widgets. Pick a page on the left, arrange its widgets on the phone below and set their options.
-        Drag pages to reorder them; the first one is the home page the panel returns to when idle. On the phone, swipe, use the volume keys,
-        or tap a dot to go to its page (or slide along the dots to pick one); tap the current dot or the grid button next to the dots, or long-press an empty part of a page, for an overview of all pages.</p>
+    <div id="notices"><button class="btn sm upd-top" id="updTop" hidden></button><button class="btn sm primary" id="restartBtn" hidden title="Wi-Fi settings change after a restart" data-i18n="s.restartApply" data-i18n-title="s.restartApplyTitle">Restart to apply</button></div>
+    <div id="subnav" hidden></div>
+
+    <section id="home">
+      <div class="home-top">
+        <div class="card hero" id="homeConn">
+          <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2.5"/><path d="M18 12h.01"/></svg><i></i></div>
+          <div class="hero-body">
+            <span class="eyebrow" data-i18n="s.home.tablet">Tablet</span>
+            <h2 id="homeConnTitle"></h2>
+            <p class="hint" id="homeConnSub"></p>
+            <div class="row hero-actions">
+              <button class="btn primary" id="homeOpen" data-i18n="s.home.open">Show on tablet</button>
+              <button class="btn" id="homePair" data-i18n="s.home.pair">Pair a device</button>
+              <a class="btn ghost" href="#s/system/conn" data-i18n="s.conn.title">Phone connection</a>
+            </div>
+          </div>
+        </div>
+        <div class="card agent-card" id="homeAgent">
+          <span class="eyebrow">Deskmate</span>
+          <h3 id="homeVer"></h3>
+          <p class="upd-line" id="homeUpd"></p>
+          <div class="row">
+            <button class="btn" id="homeCheck" data-i18n="s.home.check">Check for updates</button>
+            <button class="btn primary" id="homeUpdate" hidden data-i18n="s.updates.apply">Update now</button>
+            <button class="btn ghost" id="homeChangelog" data-i18n="s.updates.changelog">See changelog</button>
+          </div>
+        </div>
+      </div>
+      <h3 class="home-sub eyebrow" data-i18n="s.home.goto">Jump to</h3>
+      <div class="home-tiles" id="homeTiles"></div>
+      <div class="home-tools">
+        <button class="btn ghost" id="homeLog"><span data-i18n="s.home.logs">Open the log</span></button>
+        <a class="btn ghost" href="#webhooks" data-i18n="s.nav.webhooks">Webhooks</a>
+        <a class="btn ghost" href="#advanced" data-i18n="s.nav.advanced">Advanced</a>
+      </div>
+    </section>
+
+    <section id="pages">
       <div class="pages-layout">
         <div id="pageTabs"></div>
         <div id="pageEditor">
@@ -773,44 +1056,60 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
               </div>
               <button type="button" class="btn sm" id="uprightReset" hidden data-i18n="s.pages.uprightReset">Back to automatic</button>
               <button type="button" class="btn sm" id="layoutUndo" disabled></button>
+              <span class="spacer"></span>
+              <button type="button" class="btn sm" id="openPhone" data-i18n="s.home.open">Show on tablet</button>
               <span class="hint" id="screenHint" data-i18n="s.pages.screenHint">A phone page is 12 × 6. A tablet keeps the 12 columns and adds rows, so the page holds more widgets. Widgets below the top 6 rows stay on the tablet; a phone shows the top 6.</span>
               <select class="preview-device" hidden></select>
               <span class="hint" id="stageHint"></span>
             </div>
             <div class="canvas-wrap"><div class="phone"><div class="canvas" id="canvas"></div><div class="preview" id="previewBox" hidden></div></div></div>
             <div class="upright-off" id="uprightOff" hidden></div>
+            <p class="hint layout-hint" data-i18n="s.js.layoutHint">Drag a widget to move it, drag its corner to resize. Widgets cannot overlap. Click one to edit its options.</p>
           </div>
-          <div id="peRest"></div>
-          <div id="lhmHelp" hidden>
-            <p class="hint">
-              <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases" target="_blank" rel="noopener">LibreHardwareMonitor</a>
-              <strong id="lhmStatus" role="status"></strong>
-              <span id="lhmSetup"></span>
-            </p>
-            <div class="field" style="max-width:160px">
-              <label for="lhmPort" data-i18n="s.lhm.port">Port</label>
-              <input id="lhmPort" type="number" min="1" max="65535" required data-bind="libreHardwareMonitorPort">
-            </div>
-            <div class="row" style="margin:12px 0 4px"><label class="switch"><input type="checkbox" data-bind="nvidiaSmi" aria-labelledby="nvidiaSmiLabel"><span></span></label> <span id="nvidiaSmiLabel" data-i18n="s.gpu.nvidiaSmi">Read NVIDIA cards with nvidia-smi</span></div>
-            <p class="hint" data-i18n="s.gpu.nvidiaSmiHint">Turn this off if your screens go black for a moment while Deskmate runs. nvidia-smi is then never started, and LibreHardwareMonitor (or Windows) supplies the GPU readings.</p>
+        </div>
+        <div id="pePanel">
+          <div class="seg pe-tabs" id="peTabs" role="tablist">
+            <button type="button" data-tab="add" id="peAdd" data-i18n="s.js.addWidget">Add widget</button>
+            <button type="button" data-tab="widget" data-i18n="s.js.widget">Widget</button>
+            <button type="button" data-tab="page" data-i18n="s.pe.page">Page</button>
           </div>
+          <div class="pe-pane" id="peLib">
+            <div class="lib-search"><input type="search" id="palSearch" autocomplete="off" spellcheck="false"></div>
+            <div class="lib-cats" id="palCats"></div>
+            <div class="palette" id="palette"></div>
+          </div>
+          <div class="pe-pane" id="inspector"></div>
+          <div class="pe-pane" id="pageProps"></div>
         </div>
       </div>
     </section>
 
     <section id="shortcuts">
-      <h2 data-i18n="s.nav.shortcuts">Shortcuts</h2>
-      <p class="lead" data-i18n="s.shortcuts.lead">The keys shown by Shortcut grid and Big button widgets. Click a key to edit it, drag to reorder. The phone only sends the key's id; commands never leave this computer.</p>
-      <div class="deck" id="deck"></div>
-      <div class="card editor" id="editor"></div>
+      <div class="sec-head"><h2 data-i18n="s.nav.shortcuts">Shortcuts</h2>
+      <p class="lead" data-i18n="s.shortcuts.lead">The keys shown by Shortcut grid and Big button widgets. Click a key to edit it, drag to reorder. The phone only sends the key's id; commands never leave this computer.</p></div>
+      <div class="sc-layout">
+        <div class="deck" id="deck"></div>
+        <div class="card editor" id="editor"></div>
+      </div>
+    </section>
+
+    <section id="integrations">
+      <div class="sec-head"><h2 data-i18n="s.nav.integrations">Integrations</h2>
+      <p class="lead" data-i18n="s.int.lead">Connect Deskmate to the services and programs you use. Open one to set it up.</p></div>
+      <div class="gal-tools">
+        <div class="lib-search"><input type="search" id="galSearch" data-i18n-placeholder="s.int.search" placeholder="Search integrations" data-i18n-aria="s.int.search" aria-label="Search integrations" autocomplete="off" spellcheck="false"></div>
+        <div class="seg" id="galFilter"><button type="button" data-f="" class="on" data-i18n="s.int.all">All</button><button type="button" data-f="on" data-i18n="s.int.active">Active</button></div>
+      </div>
+      <div id="galGrid"></div>
+      <p class="empty" id="galEmpty" hidden data-i18n="s.int.empty">No integration matches</p>
     </section>
 
     <section id="rules">
-      <h2 data-i18n="s.nav.rules">Rules</h2>
+      <div class="sec-head"><h2 data-i18n="s.nav.rules">Rules</h2>
       <p class="lead" data-i18n="s.rules.lead">Let the panel react to what happens on this computer: show the AI page when Claude needs you, the music page when
         something plays, an "on air" sign during calls. A rule fires when its condition starts; with <b>only while it lasts</b> the phone
-        goes back to where it was (and a pushed value is removed) when the condition ends.</p>
-      <div class="card">
+        goes back to where it was (and a pushed value is removed) when the condition ends.</p></div>
+      <div class="card rules-add">
         <h3 data-i18n="s.rules.add">Add a rule</h3>
         <div class="presets" id="rulePresets"></div>
       </div>
@@ -823,10 +1122,7 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
 
     <section id="general">
       <h2 data-i18n="s.nav.general">General</h2>
-      <div class="card" data-area="system" id="appearanceSettings"></div>
-      <div class="card" data-area="system" id="controlSettings"></div>
       <p class="lead" data-i18n="s.general.lead">Weather, night mode, display behaviour and the phone connection.</p>
-
       <div class="card" data-status="weather.city" data-area="data">
         <h3 data-i18n="s.weather.title">Weather</h3>
         <div class="field">
@@ -925,11 +1221,19 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
         <button class="btn sm" id="cameraAdd" data-i18n="s.camera.add">＋ Add a camera</button>
       </div>
 
-      <div class="card" data-area="connections">
-        <h3 data-i18n="s.console.title">App console</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.console.hint">Keys and a dial for the App console widget, per app: the widget shows the keys of the app in front on this computer and sends them only to that app. Apps are process names, as in Task Manager's Details tab (photoshop, gimp-2.10). One key per line, a label then the keys: Undo = ctrl+z. Windows only; the keys stay on this computer.</p>
-        <div id="consoleList"></div>
-        <button class="btn sm" id="consoleAdd" data-i18n="s.console.add">＋ Add an app</button>
+      <div class="card" data-area="data" id="lhmHelp" hidden>
+        <h3 data-i18n="s.sensors.title">PC sensors</h3>
+        <p class="hint" style="margin:0 0 12px">
+          <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases" target="_blank" rel="noopener">LibreHardwareMonitor</a>
+          <strong id="lhmStatus" role="status"></strong>
+          <span id="lhmSetup"></span>
+        </p>
+        <div class="field" style="max-width:160px">
+          <label for="lhmPort" data-i18n="s.lhm.port">Port</label>
+          <input id="lhmPort" type="number" min="1" max="65535" required data-bind="libreHardwareMonitorPort">
+        </div>
+        <div class="row" style="margin:12px 0 4px"><label class="switch"><input type="checkbox" data-bind="nvidiaSmi" aria-labelledby="nvidiaSmiLabel"><span></span></label> <span id="nvidiaSmiLabel" data-i18n="s.gpu.nvidiaSmi">Read NVIDIA cards with nvidia-smi</span></div>
+        <p class="hint" data-i18n="s.gpu.nvidiaSmiHint">Turn this off if your screens go black for a moment while Deskmate runs. nvidia-smi is then never started, and LibreHardwareMonitor (or Windows) supplies the GPU readings.</p>
       </div>
 
       <div class="card" data-area="connections">
@@ -1020,6 +1324,17 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
         <p id="slackScopes" hidden role="status" style="margin:8px 0 0;font-size:13px;color:var(--warn)"></p>
       </div>
 
+      <div class="card" data-status="obs.enabled" data-area="connections">
+        <h3 data-i18n="s.obs.title">OBS Studio</h3>
+        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="obs.enabled"><span></span></label> <span data-i18n-html="s.obs.enable">Connect to OBS (for the <b>OBS</b> widget, the On air widget and rules)</span></div>
+        <p class="hint" style="margin:0 0 12px" data-i18n-html="s.obs.hint">In OBS: Tools › WebSocket Server Settings › <i>Enable WebSocket server</i>; copy the password from <i>Show Connect Info</i>.</p>
+        <div class="grid2">
+          <div class="field"><label data-i18n="s.ha.address">Address</label><input type="text" data-bind="obs.url" placeholder="ws://127.0.0.1:4455" spellcheck="false"></div>
+          <div class="field"><label data-i18n="s.obs.password">Password</label><input type="password" data-bind="obs.password" autocomplete="off"></div>
+        </div>
+        <div class="row"><button class="btn sm" id="obsTest" data-i18n="s.test">Test</button><span class="hint" id="obsState"></span></div>
+      </div>
+
       <div class="card" data-status="klipper.enabled" data-area="connections" id="klipperCard">
         <h3 data-i18n="s.klipper.title">Klipper printers</h3>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="klipper.enabled" aria-labelledby="klipperEnabledLabel"><span></span></label> <span id="klipperEnabledLabel" data-i18n="s.klipper.enable">Read Klipper printers (for the Klipper printer widget)</span></div>
@@ -1036,44 +1351,14 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
         <button class="btn sm" id="bambuAdd" data-i18n="s.bambu.add">＋ Add a printer</button>
       </div>
 
-      <div class="card" data-status="obs.enabled" data-area="connections">
-        <h3 data-i18n="s.obs.title">OBS Studio</h3>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="obs.enabled"><span></span></label> <span data-i18n-html="s.obs.enable">Connect to OBS (for the <b>OBS</b> widget, the On air widget and rules)</span></div>
-        <p class="hint" style="margin:0 0 12px" data-i18n-html="s.obs.hint">In OBS: Tools › WebSocket Server Settings › <i>Enable WebSocket server</i>; copy the password from <i>Show Connect Info</i>.</p>
-        <div class="grid2">
-          <div class="field"><label data-i18n="s.ha.address">Address</label><input type="text" data-bind="obs.url" placeholder="ws://127.0.0.1:4455" spellcheck="false"></div>
-          <div class="field"><label data-i18n="s.obs.password">Password</label><input type="password" data-bind="obs.password" autocomplete="off"></div>
-        </div>
-        <div class="row"><button class="btn sm" id="obsTest" data-i18n="s.test">Test</button><span class="hint" id="obsState"></span></div>
+      <div class="card" data-area="connections">
+        <h3 data-i18n="s.console.title">App console</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.console.hint">Keys and a dial for the App console widget, per app: the widget shows the keys of the app in front on this computer and sends them only to that app. Apps are process names, as in Task Manager's Details tab (photoshop, gimp-2.10). One key per line, a label then the keys: Undo = ctrl+z. Windows only; the keys stay on this computer.</p>
+        <div id="consoleList"></div>
+        <button class="btn sm" id="consoleAdd" data-i18n="s.console.add">＋ Add an app</button>
       </div>
 
-      <div class="card" data-status="phoneMic.enabled" data-area="device" id="phoneMicCard">
-        <h3 data-i18n="s.phoneMic.title">Phone mic</h3>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="phoneMic.enabled" aria-labelledby="phoneMicEnabledLabel"><span></span></label> <span id="phoneMicEnabledLabel" data-i18n="s.phoneMic.enable">Use the phone's microphone as a computer microphone</span></div>
-        <div class="row" style="margin-bottom:8px"><button class="btn sm" id="phoneMicSetup" data-setup="/api/phone-mic/setup" data-i18n="s.phoneMic.setup">Set up</button><span class="hint" id="phoneMicSetupState" aria-live="polite"></span></div>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.phoneMic.hint">The phone's mic plays into a virtual cable such as VB-CABLE; apps pick the cable's other end (CABLE Output) as their microphone. Set up checks for the cable, downloads scrcpy-server 5.0.1 from GitHub if it is missing, and turns the mic on. The phone must be on USB. More options: Advanced › JSON (phoneMic).</p>
-        <div class="row" style="margin:4px 0 8px"><label class="switch"><input type="checkbox" data-bind="phoneMic.startMuted" aria-labelledby="phoneMicMutedLabel"><span></span></label> <span id="phoneMicMutedLabel" data-i18n="s.phoneMic.startMuted">Start muted</span></div>
-        <div class="row"><button class="btn sm" id="phoneMicMute" data-i18n="s.phoneMic.toggle">Mute / unmute</button><span class="hint" id="phoneMicState"></span></div>
-        <p class="hint" style="margin:6px 0 0" data-i18n="s.phoneMic.muteNote">Mute only silences the mic on this computer; while the phone mic is on, the phone keeps recording. Turn it off to stop recording.</p>
-      </div>
-
-      <div class="card" data-status="night.enabled" data-area="device">
-        <h3 data-i18n="s.night.title">Night mode</h3>
-        <div class="row" style="margin-bottom:12px"><label class="switch"><input type="checkbox" data-bind="night.enabled"><span></span></label> <span data-i18n="s.night.enable">Dim the screen at night and show only the clock</span></div>
-        <div class="grid2">
-          <div class="row" style="gap:10px">
-            <div class="field" style="flex:1"><label data-i18n="s.night.from">From</label><input type="time" data-bind="night.start"></div>
-            <div class="field" style="flex:1"><label data-i18n="s.night.to">To</label><input type="time" data-bind="night.end"></div>
-          </div>
-          <div class="field"><label><span data-i18n="s.night.brightness">Night brightness: </span><span id="nbv"></span></label><input type="range" min="0.01" max="0.3" step="0.01" data-bind="night.brightness" data-type="num"></div>
-        </div>
-        <div class="grid2" style="margin-top:12px">
-          <div class="field"><label for="nightTorch" data-i18n="s.night.torch">Flashlight on the night screen</label>
-            <select id="nightTorch" data-bind="night.torch"><option value="off" data-i18n="s.night.torch.off">Off</option><option value="flash" data-i18n="s.night.torch.flash">Phone flash (white screen if it has none)</option><option value="screen" data-i18n="s.night.torch.screen">White screen</option></select></div>
-          <div class="field"><label for="nightTorchMin" data-i18n="s.night.torchMin">Turn it off after (minutes)</label>
-            <select id="nightTorchMin" data-bind="night.torchMin" data-type="int"><option value="1">1</option><option value="5">5</option><option value="15">15</option></select></div>
-        </div>
-      </div>
+      <div class="card" data-area="connections" id="controlSettings"></div>
 
       <div class="card" data-area="device">
         <h3 data-i18n="s.display.title">Display</h3>
@@ -1155,12 +1440,24 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
         <span class="hint" data-i18n="s.display.pageBarHint">The page bar shows each page's icon and name; tap one to go there. Always shown, it takes a strip of the screen and the pages get a little smaller.</span>
       </div>
 
-      <div class="card" data-status="display.pixelShift" data-area="device">
-        <h3 data-i18n="s.oled.title">OLED burn-in protection</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.oled.lead">For OLED screens that show the same page for hours. The AMOLED black theme and the night screen help too.</p>
-        <label class="check"><input type="checkbox" data-bind="display.pixelShift"> <span data-i18n="s.oled.pixelShift">Move the panel by a few pixels every 2 minutes, and the night clock around the screen</span></label>
-        <div class="field" style="max-width:420px;margin-top:8px"><label data-i18n="s.oled.idleDim">Dim the panel after (minutes without a touch, 0 = never)</label><input type="number" min="0" max="1440" data-bind="display.idleDimMin" data-type="int">
-          <span class="hint" data-i18n="s.oled.idleDimHint">A touch brightens it again without pressing anything; so do a page switch, a notification and a permission prompt.</span></div>
+      <div class="card" data-area="device" id="appearanceSettings"></div>
+
+      <div class="card" data-status="night.enabled" data-area="device">
+        <h3 data-i18n="s.night.title">Night mode</h3>
+        <div class="row" style="margin-bottom:12px"><label class="switch"><input type="checkbox" data-bind="night.enabled"><span></span></label> <span data-i18n="s.night.enable">Dim the screen at night and show only the clock</span></div>
+        <div class="grid2">
+          <div class="row" style="gap:10px">
+            <div class="field" style="flex:1"><label data-i18n="s.night.from">From</label><input type="time" data-bind="night.start"></div>
+            <div class="field" style="flex:1"><label data-i18n="s.night.to">To</label><input type="time" data-bind="night.end"></div>
+          </div>
+          <div class="field"><label><span data-i18n="s.night.brightness">Night brightness: </span><span id="nbv"></span></label><input type="range" min="0.01" max="0.3" step="0.01" data-bind="night.brightness" data-type="num"></div>
+        </div>
+        <div class="grid2" style="margin-top:12px">
+          <div class="field"><label for="nightTorch" data-i18n="s.night.torch">Flashlight on the night screen</label>
+            <select id="nightTorch" data-bind="night.torch"><option value="off" data-i18n="s.night.torch.off">Off</option><option value="flash" data-i18n="s.night.torch.flash">Phone flash (white screen if it has none)</option><option value="screen" data-i18n="s.night.torch.screen">White screen</option></select></div>
+          <div class="field"><label for="nightTorchMin" data-i18n="s.night.torchMin">Turn it off after (minutes)</label>
+            <select id="nightTorchMin" data-bind="night.torchMin" data-type="int"><option value="1">1</option><option value="5">5</option><option value="15">15</option></select></div>
+        </div>
       </div>
 
       <div class="card" data-area="device">
@@ -1198,6 +1495,14 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
         <label class="check"><input type="checkbox" data-bind="display.lockPhoneWithShortcut"> <span data-i18n="s.kiosk.lockPhoneWithShortcut">Sleep the phone with the Lock shortcut: also turn the phone screen off whenever the Lock shortcut is run (ADB required)</span></label>
       </div>
 
+      <div class="card" data-status="display.pixelShift" data-area="device">
+        <h3 data-i18n="s.oled.title">OLED burn-in protection</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.oled.lead">For OLED screens that show the same page for hours. The AMOLED black theme and the night screen help too.</p>
+        <label class="check"><input type="checkbox" data-bind="display.pixelShift"> <span data-i18n="s.oled.pixelShift">Move the panel by a few pixels every 2 minutes, and the night clock around the screen</span></label>
+        <div class="field" style="max-width:420px;margin-top:8px"><label data-i18n="s.oled.idleDim">Dim the panel after (minutes without a touch, 0 = never)</label><input type="number" min="0" max="1440" data-bind="display.idleDimMin" data-type="int">
+          <span class="hint" data-i18n="s.oled.idleDimHint">A touch brightens it again without pressing anything; so do a page switch, a notification and a permission prompt.</span></div>
+      </div>
+
       <div class="card" data-status="charge.enabled" data-area="device">
         <h3 data-i18n="s.battery.title">Battery care</h3>
         <p class="hint" style="margin:0 0 12px"><span data-i18n="s.battery.leadHead">A phone that is plugged in all the time wears its battery out. Deskmate can keep it between two</span>
@@ -1225,31 +1530,14 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
         <div class="row"><label class="switch"><input type="checkbox" data-bind="batteries.corsair" aria-labelledby="corsairBatteriesLabel"><span></span></label> <span id="corsairBatteriesLabel" data-i18n="s.devBatteries.corsair">Read Corsair device batteries</span></div>
       </div>
 
-      <div class="card" data-status="cursor.sessions" data-area="ai">
-        <h3 data-i18n="s.cursor.title">Cursor sessions</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.cursor.hint">Show recent Cursor agent chats on the AI sessions widget (off by default). Only the last message's role is kept; chat text is never shown, stored or sent. Project names use the folder basename from Cursor's workspaceStorage.</p>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="cursor.sessions"><span></span></label> <span data-i18n="s.cursor.sessions">Show Cursor sessions</span></div>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="cursor.watchWsl" aria-labelledby="cursorWatchWslLabel"><span></span></label> <span id="cursorWatchWslLabel" data-i18n="s.cursor.watchWsl">Also watch Cursor in WSL (projects opened with Remote - WSL; a stopped distro is never started for this)</span></div>
-      </div>
-
-      <div class="card" data-status="pi.sessions" data-area="ai">
-        <h3 data-i18n="s.pi.title">Pi sessions</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.pi.hint">Show recent Pi agent sessions on the AI sessions widget (off by default). Only session metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent.</p>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="pi.sessions" aria-labelledby="piSessionsLabel"><span></span></label> <span id="piSessionsLabel" data-i18n="s.pi.sessions">Show Pi sessions</span></div>
-        <label class="check"><input type="checkbox" data-bind="pi.shareSessionTitles"> <span data-i18n="s.pi.shareSessionTitles">Show Pi session titles on the phone (Pi writes a title for each session)</span></label>
-      </div>
-      <div class="card" data-status="gentleShell.sessions" data-area="ai">
-        <h3 data-i18n="s.gentleShell.title">Gentle Shell sessions</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.gentleShell.hint">Show recent Gentle Shell sessions on the AI sessions widget (off by default). Gentle Shell keeps its own agent folder (~/.gentle-shell/agent), so its sessions are listed as their own entry next to Pi's. Only session metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent. (One entry when Pi is pointed at that same folder.)</p>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="gentleShell.sessions" aria-labelledby="gentleShellSessionsLabel"><span></span></label> <span id="gentleShellSessionsLabel" data-i18n="s.gentleShell.sessions">Show Gentle Shell sessions</span></div>
-        <label class="check"><input type="checkbox" data-bind="gentleShell.shareSessionTitles"> <span data-i18n="s.gentleShell.shareSessionTitles">Show Gentle Shell session titles on the phone (Gentle Shell writes a title for each session)</span></label>
-      </div>
-
-      <div class="card" data-status="antigravity.sessions" data-area="ai">
-        <h3 data-i18n="s.antigravity.title">Antigravity sessions</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.antigravity.hint">Show recent Antigravity chats on the AI sessions widget (off by default). Only step metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent.</p>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="antigravity.sessions" aria-labelledby="antigravitySessionsLabel"><span></span></label> <span id="antigravitySessionsLabel" data-i18n="s.antigravity.sessions">Show Antigravity sessions</span></div>
-        <label class="check"><input type="checkbox" data-bind="antigravity.shareSessionTitles"> <span data-i18n="s.antigravity.shareSessionTitles">Show Antigravity chat titles on the phone (Antigravity draws them from the conversation)</span></label>
+      <div class="card" data-status="phoneMic.enabled" data-area="device" id="phoneMicCard">
+        <h3 data-i18n="s.phoneMic.title">Phone mic</h3>
+        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="phoneMic.enabled" aria-labelledby="phoneMicEnabledLabel"><span></span></label> <span id="phoneMicEnabledLabel" data-i18n="s.phoneMic.enable">Use the phone's microphone as a computer microphone</span></div>
+        <div class="row" style="margin-bottom:8px"><button class="btn sm" id="phoneMicSetup" data-setup="/api/phone-mic/setup" data-i18n="s.phoneMic.setup">Set up</button><span class="hint" id="phoneMicSetupState" aria-live="polite"></span></div>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.phoneMic.hint">The phone's mic plays into a virtual cable such as VB-CABLE; apps pick the cable's other end (CABLE Output) as their microphone. Set up checks for the cable, downloads scrcpy-server 5.0.1 from GitHub if it is missing, and turns the mic on. The phone must be on USB. More options: Advanced › JSON (phoneMic).</p>
+        <div class="row" style="margin:4px 0 8px"><label class="switch"><input type="checkbox" data-bind="phoneMic.startMuted" aria-labelledby="phoneMicMutedLabel"><span></span></label> <span id="phoneMicMutedLabel" data-i18n="s.phoneMic.startMuted">Start muted</span></div>
+        <div class="row"><button class="btn sm" id="phoneMicMute" data-i18n="s.phoneMic.toggle">Mute / unmute</button><span class="hint" id="phoneMicState"></span></div>
+        <p class="hint" style="margin:6px 0 0" data-i18n="s.phoneMic.muteNote">Mute only silences the mic on this computer; while the phone mic is on, the phone keeps recording. Turn it off to stop recording.</p>
       </div>
 
       <div class="card" data-area="device" id="bridgeCard" style="display:none">
@@ -1260,13 +1548,6 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" id="bridgeNotifications" data-bind="bridge.notifications" aria-labelledby="bridgeNotificationsLabel"><span></span></label> <span id="bridgeNotificationsLabel" data-i18n="s.bridge.notifications">Show phone notifications on this Mac (calls, messages and the apps you choose on the phone)</span></div>
         <label class="check"><input type="checkbox" id="bridgeCopyCodes" data-bind="bridge.copyCodes"> <span data-i18n="s.bridge.copyCodes">Copy one-time codes from messages to this Mac's clipboard</span></label>
         <div class="row" style="margin-top:8px"><button class="btn sm" id="bridgeTest" onclick="bridgeTest()" data-i18n="s.bridge.test">Send a test notification</button></div>
-      </div>
-
-      <div class="card" data-area="ai">
-        <h3 data-i18n="s.llamaswap.title">llama-swap stats</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.llamaswap.hint">Show the llama-swap router on a llama-swap widget: which models are loaded, the requests in flight with their elapsed time, requests and tokens for today, and the generation speed (off by default). Only counters, model names, the router version, the time of the last request, and the id and elapsed time of each in-flight request are sent to the phone — no prompts, requests or responses.</p>
-        <div class="field" style="max-width:420px;margin-bottom:8px"><label data-i18n="s.llamaswap.url" for="llamaSwapUrl">Server address (empty = off)</label><input id="llamaSwapUrl" type="text" data-bind="llamaSwap.url" placeholder="http://127.0.0.1:8080" autocomplete="off" spellcheck="false"></div>
-        <div class="field" style="max-width:420px"><label data-i18n="s.llamaswap.refresh" for="llamaSwapRefresh">Refresh every (seconds)</label><input id="llamaSwapRefresh" type="number" min="10" max="3600" data-bind="llamaSwap.refreshSeconds" data-type="int"></div>
       </div>
 
       <div class="card" data-area="ai">
@@ -1362,6 +1643,41 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
         </div>
       </div>
 
+      <div class="card" data-status="cursor.sessions" data-area="ai">
+        <h3 data-i18n="s.cursor.title">Cursor sessions</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.cursor.hint">Show recent Cursor agent chats on the AI sessions widget (off by default). Only the last message's role is kept; chat text is never shown, stored or sent. Project names use the folder basename from Cursor's workspaceStorage.</p>
+        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="cursor.sessions"><span></span></label> <span data-i18n="s.cursor.sessions">Show Cursor sessions</span></div>
+        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="cursor.watchWsl" aria-labelledby="cursorWatchWslLabel"><span></span></label> <span id="cursorWatchWslLabel" data-i18n="s.cursor.watchWsl">Also watch Cursor in WSL (projects opened with Remote - WSL; a stopped distro is never started for this)</span></div>
+      </div>
+
+      <div class="card" data-status="pi.sessions" data-area="ai">
+        <h3 data-i18n="s.pi.title">Pi sessions</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.pi.hint">Show recent Pi agent sessions on the AI sessions widget (off by default). Only session metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent.</p>
+        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="pi.sessions" aria-labelledby="piSessionsLabel"><span></span></label> <span id="piSessionsLabel" data-i18n="s.pi.sessions">Show Pi sessions</span></div>
+        <label class="check"><input type="checkbox" data-bind="pi.shareSessionTitles"> <span data-i18n="s.pi.shareSessionTitles">Show Pi session titles on the phone (Pi writes a title for each session)</span></label>
+      </div>
+
+      <div class="card" data-status="gentleShell.sessions" data-area="ai">
+        <h3 data-i18n="s.gentleShell.title">Gentle Shell sessions</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.gentleShell.hint">Show recent Gentle Shell sessions on the AI sessions widget (off by default). Gentle Shell keeps its own agent folder (~/.gentle-shell/agent), so its sessions are listed as their own entry next to Pi's. Only session metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent. (One entry when Pi is pointed at that same folder.)</p>
+        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="gentleShell.sessions" aria-labelledby="gentleShellSessionsLabel"><span></span></label> <span id="gentleShellSessionsLabel" data-i18n="s.gentleShell.sessions">Show Gentle Shell sessions</span></div>
+        <label class="check"><input type="checkbox" data-bind="gentleShell.shareSessionTitles"> <span data-i18n="s.gentleShell.shareSessionTitles">Show Gentle Shell session titles on the phone (Gentle Shell writes a title for each session)</span></label>
+      </div>
+
+      <div class="card" data-status="antigravity.sessions" data-area="ai">
+        <h3 data-i18n="s.antigravity.title">Antigravity sessions</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.antigravity.hint">Show recent Antigravity chats on the AI sessions widget (off by default). Only step metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent.</p>
+        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="antigravity.sessions" aria-labelledby="antigravitySessionsLabel"><span></span></label> <span id="antigravitySessionsLabel" data-i18n="s.antigravity.sessions">Show Antigravity sessions</span></div>
+        <label class="check"><input type="checkbox" data-bind="antigravity.shareSessionTitles"> <span data-i18n="s.antigravity.shareSessionTitles">Show Antigravity chat titles on the phone (Antigravity draws them from the conversation)</span></label>
+      </div>
+
+      <div class="card" data-area="ai">
+        <h3 data-i18n="s.llamaswap.title">llama-swap stats</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.llamaswap.hint">Show the llama-swap router on a llama-swap widget: which models are loaded, the requests in flight with their elapsed time, requests and tokens for today, and the generation speed (off by default). Only counters, model names, the router version, the time of the last request, and the id and elapsed time of each in-flight request are sent to the phone — no prompts, requests or responses.</p>
+        <div class="field" style="max-width:420px;margin-bottom:8px"><label data-i18n="s.llamaswap.url" for="llamaSwapUrl">Server address (empty = off)</label><input id="llamaSwapUrl" type="text" data-bind="llamaSwap.url" placeholder="http://127.0.0.1:8080" autocomplete="off" spellcheck="false"></div>
+        <div class="field" style="max-width:420px"><label data-i18n="s.llamaswap.refresh" for="llamaSwapRefresh">Refresh every (seconds)</label><input id="llamaSwapRefresh" type="number" min="10" max="3600" data-bind="llamaSwap.refreshSeconds" data-type="int"></div>
+      </div>
+
       <div class="card" data-area="system">
         <h3 data-i18n="s.conn.title">Phone connection</h3>
         <div class="grid2">
@@ -1399,11 +1715,13 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
         <p id="usbProblem" hidden style="margin:10px 0 0;font-size:13px;color:var(--warn)"></p>
         <p id="webviewProblem" hidden style="margin:10px 0 0;font-size:13px;color:var(--warn)"></p>
       </div>
+
       <div class="card" data-area="system">
         <h3 data-i18n="s.phones.title">Phones</h3>
         <p class="hint" style="margin:0 0 12px" data-i18n="s.phones.lead">Several phones (or a phone and a tablet) can use this computer at once, over USB or Wi-Fi. Give each one a name and choose the pages it shows; a phone shows all pages until you choose.</p>
         <div id="phoneList"><p class="hint" data-i18n="s.phones.empty">No phone has connected yet.</p></div>
       </div>
+
       <div class="card" data-status="lan.enabled" data-area="system">
         <h3 data-i18n="s.wifi.title">Wi-Fi &amp; Tailscale</h3>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="lan.enabled"><span></span></label> <span data-i18n="s.wifi.enable">Let the phone connect without the USB cable</span></div>
@@ -1418,6 +1736,7 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
         </div>
         <div class="row"><button class="btn primary" id="lanPair" data-i18n="s.wifi.pair">Pair a phone over Wi-Fi</button><button class="btn" id="lanRegen" data-i18n="s.wifi.newKey">New key (unpair phones)</button><span class="hint" id="lanStatus"></span></div>
       </div>
+
       <div class="card" data-status="updates.auto" data-area="system">
         <h3 data-i18n="s.updates.title">Updates</h3>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="updates.auto"><span></span></label> <span data-i18n="s.updates.auto">Install new releases automatically</span></div>
@@ -1425,6 +1744,7 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
         <dl id="updInfo"></dl>
         <div class="row" style="margin-top:12px"><button class="btn" id="updCheck" data-i18n="s.updates.check">Check now</button><button class="btn" id="updChangelog" data-i18n="s.updates.changelog">See changelog</button><button class="btn primary" id="updApply" hidden data-i18n="s.updates.apply">Update now</button><span class="hint" id="updState"></span></div>
       </div>
+
     </section>
 
     <section id="webhooks">
@@ -1472,6 +1792,12 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
   </main>
 </div>
 
+<div id="saveBar" role="region" data-i18n-aria="s.unsavedChanges" aria-label="Unsaved changes">
+  <span class="dirty" role="status"><i class="dirty-dot"></i><span data-i18n="s.unsavedChanges">Unsaved changes</span></span>
+  <kbd id="saveKey">Ctrl+S</kbd>
+  <button class="btn" id="revert" disabled data-i18n="s.revert">Revert</button>
+  <button class="btn primary" id="save" disabled data-i18n="s.save">Save</button>
+</div>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal" hidden><div class="modal-box"><div id="modalBody"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="modalClose" data-i18n="s.cancel">Cancel</button></div></div></div>
 
@@ -1510,6 +1836,90 @@ details[open] > summary::before, [dir="rtl"] details[open] > summary::before { t
 // down the file would be in its temporal dead zone and the whole settings script would stop.
 const t = (k, v) => (window.PhoneBoxI18n ? window.PhoneBoxI18n.t(k, v) : k);
 const tc = (s) => (window.PhoneBoxI18n?.tc ? window.PhoneBoxI18n.tc(s) : s);
+// The rail, Home, the integrations gallery and the pages editor's side panel (round 5). Italian and Vietnamese are complete;
+// every other language falls back to English for these keys until it is translated.
+(() => {
+  const S = window.PhoneBoxI18n?.STRINGS;
+  if (!S) return;
+  const add = (lang, keys) => Object.assign(S[lang] ??= {}, keys);
+  add('en', {
+    's.nav.home': 'Home', 's.nav.integrations': 'Integrations', 's.nav.display': 'Display', 's.pe.page': 'Page', 's.sensors.title': 'PC sensors',
+    's.home.tablet': 'Tablet', 's.home.connected': 'Tablet connected', 's.home.disconnected': 'No tablet connected',
+    's.home.disconnectedHint': 'Plug it in over USB or pair it over Wi-Fi.', 's.home.open': 'Show on tablet', 's.home.pair': 'Pair a device',
+    's.home.logs': 'Open the log', 's.home.logFailed': 'Could not open the log', 's.home.upToDate': 'Up to date',
+    's.home.updateAvail': 'Version {v} is available', 's.home.check': 'Check for updates', 's.home.goto': 'Jump to',
+    's.home.pagesSub': 'Arrange the pages of the tablet', 's.home.keysSub': 'Keys for apps, commands and macros',
+    's.home.rulesSub': 'What the panel does on its own', 's.home.intSub': 'Active services and programs',
+    's.home.displaySub': 'Theme, language and orientation', 's.home.nightSub': 'A dim clock at night',
+    's.int.lead': 'Connect Deskmate to the services and programs you use. Open one to set it up.', 's.int.search': 'Search integrations',
+    's.int.all': 'All', 's.int.active': 'Active', 's.int.on': 'Active', 's.int.off': 'Off', 's.int.err': 'Error', 's.int.empty': 'No integration matches',
+    's.int.desc.weather': 'Location and units for weather, forecast and sun widgets', 's.int.desc.ping': 'Latency to a host and the network adapters counted',
+    's.int.desc.stocks': 'Symbols for the stock widgets', 's.int.desc.calendars': 'ICS calendars for the agenda and calendar rules',
+    's.int.desc.photos': 'A folder or an Immich album for the photo frame', 's.int.desc.feeds': 'RSS and Atom feeds for the news widget',
+    's.int.desc.camera': 'IP cameras (RTSP) for the camera widget', 's.int.desc.lhmHelp': 'Temperatures and GPU readings from LibreHardwareMonitor',
+    's.int.desc.ha': 'Lights, switches and sensors from Home Assistant', 's.int.desc.mqtt': 'A broker for MQTT values and actions',
+    's.int.desc.discord': 'Voice, mentions and chat from Discord', 's.int.desc.steam': 'Your Steam games, friends and library',
+    's.int.desc.slack': 'Unread mentions and direct messages', 's.int.desc.obs': 'Scenes, recording and streaming in OBS',
+    's.int.desc.klipper': 'Klipper 3D printers on your network', 's.int.desc.bambu': 'Bambu Lab printers on your network',
+    's.int.desc.console': 'Keys per app for the App console widget', 's.int.desc.control': 'Mixer, media, Spotify, Plex and deck actions',
+    's.int.desc.approvals': 'Answer the prompts of Claude, Codex and other agents from the tablet', 's.int.desc.quotas': 'Usage limits of your AI subscriptions',
+    's.int.desc.cursor': 'Cursor agent sessions on the tablet', 's.int.desc.pi': 'Pi sessions on the tablet',
+    's.int.desc.gentleShell': 'Gentle Shell sessions on the tablet', 's.int.desc.antigravity': 'Antigravity sessions on the tablet',
+    's.int.desc.llamaswap': 'Model stats from a llama-swap server', 's.int.desc.webhooks': 'Push values and notifications from scripts',
+  });
+  add('it', {
+    // the shipped Italian placeholder reads "Cerca {n} Caricamento in corso...": the editor's search box says what it searches
+    's.js.searchWidgets': 'Cerca tra {n} widget…',
+    's.nav.home': 'Home', 's.nav.integrations': 'Integrazioni', 's.nav.display': 'Schermo', 's.pe.page': 'Pagina', 's.sensors.title': 'Sensori del PC',
+    's.home.tablet': 'Tablet', 's.home.connected': 'Tablet connesso', 's.home.disconnected': 'Nessun tablet connesso',
+    's.home.disconnectedHint': 'Collegalo via USB o abbinalo via Wi-Fi.', 's.home.open': 'Mostra sul tablet', 's.home.pair': 'Abbina un dispositivo',
+    's.home.logs': 'Apri il log', 's.home.logFailed': 'Impossibile aprire il log', 's.home.upToDate': 'Aggiornato',
+    's.home.updateAvail': 'È disponibile la versione {v}', 's.home.check': 'Cerca aggiornamenti', 's.home.goto': 'Vai a',
+    's.home.pagesSub': 'Disponi le pagine del tablet', 's.home.keysSub': 'Tasti per app, comandi e macro',
+    's.home.rulesSub': 'Cosa fa il pannello da solo', 's.home.intSub': 'Servizi e programmi attivi',
+    's.home.displaySub': 'Tema, lingua e orientamento', 's.home.nightSub': 'Un orologio tenue di notte',
+    's.int.lead': 'Collega Deskmate ai servizi e ai programmi che usi. Aprine una per configurarla.', 's.int.search': 'Cerca integrazioni',
+    's.int.all': 'Tutte', 's.int.active': 'Attive', 's.int.on': 'Attivo', 's.int.off': 'Disattivo', 's.int.err': 'Errore', 's.int.empty': 'Nessuna integrazione corrisponde',
+    's.int.desc.weather': 'Località e unità per meteo, previsioni e sole', 's.int.desc.ping': 'Latenza verso un host e schede di rete conteggiate',
+    's.int.desc.stocks': 'Simboli per i widget di borsa', 's.int.desc.calendars': "Calendari ICS per l'agenda e le regole",
+    's.int.desc.photos': 'Una cartella o un album Immich per la cornice foto', 's.int.desc.feeds': 'Feed RSS e Atom per il widget notizie',
+    's.int.desc.camera': 'Telecamere IP (RTSP) per il widget telecamera', 's.int.desc.lhmHelp': 'Temperature e dati GPU da LibreHardwareMonitor',
+    's.int.desc.ha': 'Luci, interruttori e sensori da Home Assistant', 's.int.desc.mqtt': 'Un broker per valori e azioni MQTT',
+    's.int.desc.discord': 'Voce, menzioni e chat da Discord', 's.int.desc.steam': 'Giochi, amici e libreria di Steam',
+    's.int.desc.slack': 'Menzioni e messaggi diretti non letti', 's.int.desc.obs': 'Scene, registrazione e streaming in OBS',
+    's.int.desc.klipper': 'Stampanti 3D Klipper nella tua rete', 's.int.desc.bambu': 'Stampanti Bambu Lab nella tua rete',
+    's.int.desc.console': 'Tasti per app per il widget console app', 's.int.desc.control': 'Mixer, media, Spotify, Plex e azioni del deck',
+    's.int.desc.approvals': 'Rispondi dal tablet alle richieste di Claude, Codex e altri agenti', 's.int.desc.quotas': 'Limiti di utilizzo dei tuoi abbonamenti AI',
+    's.int.desc.cursor': 'Sessioni degli agenti Cursor sul tablet', 's.int.desc.pi': 'Sessioni di Pi sul tablet',
+    's.int.desc.gentleShell': 'Sessioni di Gentle Shell sul tablet', 's.int.desc.antigravity': 'Sessioni di Antigravity sul tablet',
+    's.int.desc.llamaswap': 'Statistiche dei modelli da un server llama-swap', 's.int.desc.webhooks': 'Invia valori e notifiche da script',
+  });
+  add('vi', {
+    's.nav.home': 'Trang chủ', 's.nav.integrations': 'Tích hợp', 's.nav.display': 'Màn hình', 's.pe.page': 'Trang', 's.sensors.title': 'Cảm biến máy tính',
+    's.home.tablet': 'Máy tính bảng', 's.home.connected': 'Máy tính bảng đã kết nối', 's.home.disconnected': 'Chưa kết nối máy tính bảng',
+    's.home.disconnectedHint': 'Cắm qua USB hoặc ghép nối qua Wi-Fi.', 's.home.open': 'Hiển thị trên máy tính bảng', 's.home.pair': 'Ghép nối thiết bị',
+    's.home.logs': 'Mở nhật ký', 's.home.logFailed': 'Không mở được nhật ký', 's.home.upToDate': 'Đã cập nhật',
+    's.home.updateAvail': 'Đã có phiên bản {v}', 's.home.check': 'Kiểm tra cập nhật', 's.home.goto': 'Đi tới',
+    's.home.pagesSub': 'Sắp xếp các trang của máy tính bảng', 's.home.keysSub': 'Phím cho ứng dụng, lệnh và macro',
+    's.home.rulesSub': 'Những gì bảng điều khiển tự làm', 's.home.intSub': 'Dịch vụ và chương trình đang bật',
+    's.home.displaySub': 'Giao diện, ngôn ngữ và hướng màn hình', 's.home.nightSub': 'Đồng hồ mờ vào ban đêm',
+    's.int.lead': 'Kết nối Deskmate với các dịch vụ và chương trình bạn dùng. Mở một mục để thiết lập.', 's.int.search': 'Tìm tích hợp',
+    's.int.all': 'Tất cả', 's.int.active': 'Đang bật', 's.int.on': 'Đang bật', 's.int.off': 'Tắt', 's.int.err': 'Lỗi', 's.int.empty': 'Không có tích hợp phù hợp',
+    's.int.desc.weather': 'Vị trí và đơn vị cho thời tiết, dự báo và mặt trời', 's.int.desc.ping': 'Độ trễ tới máy chủ và bộ điều hợp mạng được tính',
+    's.int.desc.stocks': 'Mã cổ phiếu cho widget chứng khoán', 's.int.desc.calendars': 'Lịch ICS cho lịch trình và quy tắc lịch',
+    's.int.desc.photos': 'Thư mục hoặc album Immich cho khung ảnh', 's.int.desc.feeds': 'Nguồn RSS và Atom cho widget tin tức',
+    's.int.desc.camera': 'Camera IP (RTSP) cho widget camera', 's.int.desc.lhmHelp': 'Nhiệt độ và số đo GPU từ LibreHardwareMonitor',
+    's.int.desc.ha': 'Đèn, công tắc và cảm biến từ Home Assistant', 's.int.desc.mqtt': 'Máy chủ trung gian cho giá trị và hành động MQTT',
+    's.int.desc.discord': 'Thoại, lượt nhắc và trò chuyện từ Discord', 's.int.desc.steam': 'Trò chơi, bạn bè và thư viện Steam',
+    's.int.desc.slack': 'Lượt nhắc và tin nhắn trực tiếp chưa đọc', 's.int.desc.obs': 'Cảnh, ghi hình và phát trực tiếp trong OBS',
+    's.int.desc.klipper': 'Máy in 3D Klipper trong mạng của bạn', 's.int.desc.bambu': 'Máy in Bambu Lab trong mạng của bạn',
+    's.int.desc.console': 'Phím theo ứng dụng cho widget bảng điều khiển ứng dụng', 's.int.desc.control': 'Bộ trộn âm, đa phương tiện, Spotify, Plex và hành động deck',
+    's.int.desc.approvals': 'Trả lời yêu cầu của Claude, Codex và các agent khác từ máy tính bảng', 's.int.desc.quotas': 'Hạn mức sử dụng các gói AI của bạn',
+    's.int.desc.cursor': 'Phiên agent Cursor trên máy tính bảng', 's.int.desc.pi': 'Phiên Pi trên máy tính bảng',
+    's.int.desc.gentleShell': 'Phiên Gentle Shell trên máy tính bảng', 's.int.desc.antigravity': 'Phiên Antigravity trên máy tính bảng',
+    's.int.desc.llamaswap': 'Thống kê mô hình từ máy chủ llama-swap', 's.int.desc.webhooks': 'Đẩy giá trị và thông báo từ script',
+  });
+})();
 let appearancePreviewFrame = null, appearancePreviewReady = false, appearancePreviewObserver = null;
 const $ = (id) => document.getElementById(id);
 const h = (tag, attrs = {}, ...kids) => {
@@ -1666,6 +2076,12 @@ const ICONS = {
   'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11L10 17"/><path d="M14 11L14 17"/>',
   'umbrella': '<path d="M22 12a10.06 10.06 1 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/>',
   'volume-1': '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/>',
+  'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+  tablet: '<rect width="20" height="14" x="2" y="5" rx="2.5"/><path d="M18 12h.01"/>',
+  activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  cpu: '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>',
+  webhook: '<path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/>',
+  'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
 };
 // icon('download') → an inline <svg> in currentColor, sized in em so it follows text and theme.
 const icon = (name, cls = '') => {
@@ -1770,7 +2186,7 @@ function changed() {
   const dirty = JSON.stringify(cfg) !== saved;
   $('save').disabled = !dirty;
   $('revert').disabled = !dirty;
-  $('hdr').classList.toggle('is-dirty', dirty);
+  document.body.classList.toggle('is-dirty', dirty);
   $('json').value = JSON.stringify(cfg, null, 2);
   refreshIndexStatus();
   queuePreview();
@@ -2181,24 +2597,68 @@ async function sendBackdrop(p, method, body, type) {
   backdropStamp = Date.now();
   renderPageEditor();
 }
+// custom: animated backdrops — the scenes the tablet draws (www/backdrops.js STYLES, Config.cs BackdropConfig.Styles).
+// The thumbnails are drawn by the panel's own renderer, loaded from /panel/; the chosen one moves.
+const BACKDROP_STYLES = ['silk', 'liquid', 'waves', 'aurora', 'mesh', 'dust'];
+let backdropLib = null;
+function backdropStylePicker(bd) {
+  const box = h('div', { class: 'bd-styles', role: 'group', 'aria-label': t('s.js.backdropStyle') });
+  const thumbs = BACKDROP_STYLES.map((style) => {
+    const cv = h('canvas', { width: 160, height: 100 });
+    const btn = h('button', { type: 'button', 'data-style': style, 'aria-pressed': String((bd.style || 'silk') === style),
+      onclick: () => { bd.style = style; changed(); for (const th of thumbs) th.btn.setAttribute('aria-pressed', String(th.style === style)); paint(); } },
+      cv, t('s.js.backdropStyle_' + style));
+    box.append(btn);
+    return { style, cv, btn, v: null };
+  });
+  let anim = 0;
+  async function paint() {
+    for (const th of thumbs) { th.cv.style.setProperty('--c1', bd.colors?.[0] ?? BACKDROP_COLORS[0]); th.cv.style.setProperty('--c2', bd.colors?.[1] ?? BACKDROP_COLORS[1]); }
+    const B = await (backdropLib ??= import('../panel/backdrops.js').catch(() => null));
+    if (!B) return; // an older panel without the renderer: the thumbnails keep their CSS glow
+    cancelAnimationFrame(anim);
+    for (const th of thumbs) { th.v = B.view(th.cv, { ...bd, style: th.style }); if (th.v) B.draw(th.v); }
+    const live = thumbs.find((th) => th.style === (bd.style || 'silk'))?.v;
+    if (!live) return;
+    let last = performance.now();
+    const step = (now) => {
+      if (!box.isConnected) return; // the editor was drawn again: this picker is gone
+      if (now - last >= 33) { B.draw(live, Math.min(now - last, 100) / 1000); last = now; }
+      anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+  paint();
+  return { box, paint };
+}
+
 function backdropRow(p) {
   const bd = p.backdrop;
   const mode = bd?.mode || '';
   const setMode = (m) => {
-    p.backdrop = m ? { mode: m, colors: bd?.colors ?? [...BACKDROP_COLORS], speed: bd?.speed ?? 40, dim: bd?.dim ?? 35 } : null;
+    p.backdrop = m ? { mode: m, ...(m === 'animated' ? { style: bd?.style || 'silk' } : {}), colors: bd?.colors ?? [...BACKDROP_COLORS], speed: bd?.speed ?? 40, dim: bd?.dim ?? 35 } : null;
     changed(); renderPageEditor();
   };
   const row = h('div', { class: 'row', style: { gap: '10px', alignItems: 'center', marginTop: '10px', flexWrap: 'wrap' } },
     h('label', {}, t('s.js.backdrop')),
     h('select', { 'aria-label': t('s.js.backdrop'), onchange: (e) => setMode(e.target.value) },
-      ...[['', t('s.js.backdropNone')], ['gradient', t('s.js.backdropGradient')], ['image', t('s.js.backdropImage')]]
+      ...[['', t('s.js.backdropNone')], ['gradient', t('s.js.backdropGradient')], ['animated', t('s.js.backdropAnimated')], ['image', t('s.js.backdropImage')]]
         .map(([v, l]) => h('option', { value: v, selected: mode === v }, l))));
-  if (mode === 'gradient') {
+  const dimRow = () => {
+    const dimOut = h('output', { style: { fontVariantNumeric: 'tabular-nums' } }, (bd.dim ?? 35) + '%');
+    return [h('label', {}, t('s.js.backdropDim')),
+      h('input', { type: 'range', min: 0, max: 90, step: 5, value: bd.dim ?? 35, 'aria-label': t('s.js.backdropDim'), style: { flex: '1', minWidth: '120px' },
+        oninput: (e) => { bd.dim = Number(e.target.value); dimOut.textContent = e.target.value + '%'; changed(); picker?.paint(); } }), dimOut];
+  };
+  const picker = mode === 'animated' ? backdropStylePicker(bd) : null;
+  if (mode === 'gradient' || mode === 'animated') {
+    if (picker) row.append(picker.box);
     BACKDROP_COLORS.forEach((def, i) => row.append(h('input', { type: 'color', value: bd.colors?.[i] ?? def, title: t('s.js.backdropColor', { n: i + 1 }), 'aria-label': t('s.js.backdropColor', { n: i + 1 }),
-      style: { width: '38px', height: '30px', padding: '0' }, oninput: (e) => { bd.colors = BACKDROP_COLORS.map((d, j) => (j === i ? e.target.value : bd.colors?.[j] ?? d)); changed(); } })));
+      style: { width: '38px', height: '30px', padding: '0' }, oninput: (e) => { bd.colors = BACKDROP_COLORS.map((d, j) => (j === i ? e.target.value : bd.colors?.[j] ?? d)); changed(); picker?.paint(); } })));
     row.append(h('label', {}, t('s.js.backdropSpeed')),
       h('input', { type: 'number', min: 10, max: 300, step: 5, value: bd.speed ?? 40, 'aria-label': t('s.js.backdropSpeed'), style: { width: '80px' },
-        oninput: (e) => { bd.speed = Math.max(10, Math.min(300, Number(e.target.value) || 40)); changed(); } }));
+        oninput: (e) => { bd.speed = Math.max(10, Math.min(300, Number(e.target.value) || 40)); changed(); picker?.paint(); } }));
+    if (picker) row.append(...dimRow(), h('span', { class: 'hint', style: { flexBasis: '100%' } }, t('s.js.backdropAnimatedHint')));
   } else if (mode === 'image') {
     const file = h('input', { type: 'file', accept: '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp', style: { display: 'none' },
       onchange: (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) sendBackdrop(p, 'POST', f, f.type); } });
@@ -2206,12 +2666,9 @@ function backdropRow(p) {
     const thumb = h('img', { alt: '', style: { width: '96px', height: '54px', objectFit: 'cover', borderRadius: '6px', border: '1px solid var(--line)', display: 'none' },
       onload: (e) => { e.target.style.display = ''; remove.style.display = ''; }, onerror: (e) => { e.target.style.display = 'none'; remove.style.display = 'none'; } });
     if (p.id) thumb.src = '/api/pagebg?id=' + encodeURIComponent(p.id) + '&v=' + backdropStamp;
-    const dimOut = h('output', { style: { fontVariantNumeric: 'tabular-nums' } }, (bd.dim ?? 35) + '%');
     row.append(thumb, file,
       h('button', { class: 'btn sm', type: 'button', onclick: () => { if (!p.id) { toast(t('s.js.saveFirstForId'), true); return; } file.click(); } }, t('s.js.backdropUpload')),
-      remove, h('label', {}, t('s.js.backdropDim')),
-      h('input', { type: 'range', min: 0, max: 90, step: 5, value: bd.dim ?? 35, 'aria-label': t('s.js.backdropDim'), style: { flex: '1', minWidth: '120px' },
-        oninput: (e) => { bd.dim = Number(e.target.value); dimOut.textContent = e.target.value + '%'; changed(); } }), dimOut,
+      remove, ...dimRow(),
       h('span', { class: 'hint', style: { flexBasis: '100%' } }, t('s.js.backdropHint')));
   }
   if (mode && p.photoBg?.enabled) row.append(h('span', { class: 'hint', style: { flexBasis: '100%' } }, t('s.js.backdropShadowed')));
@@ -2224,7 +2681,8 @@ function renderPageEditor() {
   renderRotationEnabled();
   const p = curPage();
   $('stage').hidden = !p;
-  if (!p) { $('peHead').replaceChildren(h('p', { class: 'lead' }, t('s.js.noPages'))); $('peRest').replaceChildren(); return; }
+  $('pePanel').hidden = !p;
+  if (!p) { $('peHead').replaceChildren(h('p', { class: 'lead' }, t('s.js.noPages'))); $('pageProps').replaceChildren(); return; }
   p.widgets ??= [];
   const move = (d) => { const j = selPage + d; [cfg.pages[selPage], cfg.pages[j]] = [cfg.pages[j], cfg.pages[selPage]]; selPage = j; renderPages(); changed(); };
   const pb = p.photoBg;
@@ -2232,56 +2690,61 @@ function renderPageEditor() {
   const pbDim = pb?.dim ?? 45;
   const pbOutput = h('output', { style: { fontVariantNumeric: 'tabular-nums' } }, pbDim + '%');
   const pbRange = h('input', { type: 'range', min: 0, max: 90, step: 5, value: pbDim, 'aria-label': t('s.js.photoBgDim'), style: { flex: '1', minWidth: '120px' }, oninput: (e) => { p.photoBg.dim = Number(e.target.value); pbOutput.textContent = e.target.value + '%'; changed(); } });
+  // the page itself, above its layout: icon, name, shown on the phone, home page, place in the list
   $('peHead').replaceChildren(
-    h('div', { class: 'card' },
-      h('div', { class: 'row', style: { gap: '10px' } },
-        h('input', { type: 'text', class: 'icon-input', value: p.icon || '', maxlength: 8, title: 'Icon', 'aria-label': 'Icon', oninput: (e) => { p.icon = e.target.value; changed(); renderTabsOnly(); } }),
-        h('input', { type: 'text', value: p.title || '', placeholder: t('s.js.pageName'), 'aria-label': t('s.js.pageName'), style: { flex: '1', fontSize: '16px', fontWeight: '600' }, oninput: (e) => { p.title = e.target.value; changed(); renderTabsOnly(); } }),
-        h('label', { class: 'check', title: t('s.js.showOnPhone') }, h('label', { class: 'switch' },
-          h('input', { type: 'checkbox', checked: p.enabled !== false, onchange: (e) => {
-            if (!e.target.checked && cfg.pages.filter((x) => x.enabled !== false).length === 1) { e.target.checked = true; toast(t('s.js.keepOnePage'), true); return; }
-            p.enabled = e.target.checked; changed(); renderTabsOnly();
-          } }), h('span')), t('s.js.shown')),
-        h('button', { class: 'icon-btn', title: t('s.js.moveEarlier'), disabled: selPage === 0, onclick: () => move(-1) }, icon('chevron-up')),
-        h('button', { class: 'icon-btn', title: t('s.js.moveLater'), disabled: selPage === cfg.pages.length - 1, onclick: () => move(1) }, icon('chevron-down'))),
-      h('div', { class: 'row', style: { gap: '6px', marginTop: '10px' } },
-        h('button', { class: 'btn sm', onclick: () => openTemplates(selPage) }, t('s.js.replaceTpl')),
-        h('button', { class: 'btn sm', onclick: () => { const c = JSON.parse(JSON.stringify(p)); c.id = ''; c.title += t('s.js.dupPageSuffix'); cfg.pages.splice(selPage + 1, 0, c); selPage++; renderPages(); changed(); } }, t('s.js.dupPage')),
-        h('button', { class: 'btn sm', title: t('s.js.exportPageHint'), onclick: () => exportPages([p], 'phonebox-page-' + (p.id || 'page')) }, t('s.js.exportPage')),
-        h('button', { class: 'btn sm', onclick: () => { pushUndo(layoutSnap(p)); p.widgets = []; dropUpright(p); selWidget = -1; renderPageEditor(); changed(); } }, t('s.js.clear')),
-        h('span', { class: 'spacer' }),
-        h('button', { class: 'btn sm' + (isHome(p) ? ' on' : ''), title: t('s.js.homePageHint'),
-          onclick: () => { if (!p.id) { toast(t('s.js.saveFirstForId'), true); return; } cfg.display.homePage = p.id; renderPageEditor(); changed(); } },
-          icon('home', 'm'), isHome(p) ? t('s.js.homePage') : t('s.js.makeHome')),
-        h('label', { class: 'hint', title: t('s.js.backHomeAfterHint') }, t('s.js.backHomeAfter'),
-          h('select', { onchange: (e) => { p.idleSec = e.target.value === '' ? null : +e.target.value; changed(); } },
-            ...[['', `${tc('default')} (${fmtIdle(cfg.display.idleReturnSec ?? 90)})`], ['0', tc('never')], ['30', tcv('{n} s', { n: 30 })], ['60', tcv('{n} min', { n: 1 })], ['120', tcv('{n} min', { n: 2 })], ['300', tcv('{n} min', { n: 5 })], ['900', tcv('{n} min', { n: 15 })], ['3600', tc('1 hour')]]
-              .map(([v, l]) => h('option', { value: v, selected: String(p.idleSec ?? '') === v }, l)))),
-        h('button', { class: 'btn sm danger', disabled: cfg.pages.length === 1, onclick: () => {
-          if (!confirm(t('s.js.deletePageConfirm', { title: p.title }))) return;
-          cfg.pages.splice(selPage, 1); selWidget = -1; renderPages(); changed();
-        } }, t('s.js.deletePage'))),
-      h('div', { class: 'row', style: { gap: '10px', alignItems: 'center', marginTop: '10px' } },
-        h('label', { class: 'check', title: t('s.js.photoBgHint') }, h('label', { class: 'switch' },
-          h('input', { type: 'checkbox', checked: pbEnabled, 'aria-label': t('s.js.photoBg'), onchange: (e) => {
-            p.photoBg = { enabled: e.target.checked, dim: pb?.dim ?? 45 };
-            changed(); renderPageEditor();
-          } }), h('span')), t('s.js.photoBg')),
-        ...(pbEnabled ? [h('span', { class: 'spacer' }), h('label', {}, t('s.js.photoBgDim')), pbRange, pbOutput] : [])),
-      backdropRow(p)));
-  $('peHead').append(appearanceEditor(p, () => [cfg.display?.appearance], t('s.js.pageAppearance')));
-  $('peRest').replaceChildren(
-    h('p', { class: 'hint layout-hint', style: { margin: '6px 0 14px' } }, t('s.js.layoutHint')),
-    h('div', { class: 'ed-cols' },
-      h('div', { class: 'card', id: 'inspector' }),
-      h('div', { class: 'card' }, h('div', { class: 'row', style: { justifyContent: 'space-between', marginBottom: '8px' } }, h('h3', { style: { margin: 0 } }, t('s.js.addWidget')),
-        h('input', { type: 'search', id: 'palSearch', placeholder: t('s.js.searchWidgets', { n: catalog.widgets.length }), value: palQuery, style: { width: '210px' },
-          oninput: (e) => { palQuery = e.target.value; renderPalette(); } })), h('div', { class: 'palette', id: 'palette' }))))
+    h('input', { type: 'text', class: 'icon-input', value: p.icon || '', maxlength: 8, title: 'Icon', 'aria-label': 'Icon', oninput: (e) => { p.icon = e.target.value; changed(); renderTabsOnly(); } }),
+    h('input', { type: 'text', class: 'pe-title', value: p.title || '', placeholder: t('s.js.pageName'), 'aria-label': t('s.js.pageName'), oninput: (e) => { p.title = e.target.value; changed(); renderTabsOnly(); } }),
+    h('label', { class: 'check', title: t('s.js.showOnPhone') }, h('label', { class: 'switch' },
+      h('input', { type: 'checkbox', checked: p.enabled !== false, onchange: (e) => {
+        if (!e.target.checked && cfg.pages.filter((x) => x.enabled !== false).length === 1) { e.target.checked = true; toast(t('s.js.keepOnePage'), true); return; }
+        p.enabled = e.target.checked; changed(); renderTabsOnly();
+      } }), h('span')), t('s.js.shown')),
+    h('button', { class: 'btn sm home-btn' + (isHome(p) ? ' on' : ''), title: t('s.js.homePageHint'),
+      onclick: () => { if (!p.id) { toast(t('s.js.saveFirstForId'), true); return; } cfg.display.homePage = p.id; renderPageEditor(); changed(); } },
+      icon('home', 'm'), isHome(p) ? t('s.js.homePage') : t('s.js.makeHome')),
+    h('button', { class: 'icon-btn', title: t('s.js.moveEarlier'), 'aria-label': t('s.js.moveEarlier'), disabled: selPage === 0, onclick: () => move(-1) }, icon('chevron-up')),
+    h('button', { class: 'icon-btn', title: t('s.js.moveLater'), 'aria-label': t('s.js.moveLater'), disabled: selPage === cfg.pages.length - 1, onclick: () => move(1) }, icon('chevron-down')));
+  // the Page tab beside the layout: how the page behaves and looks, and what can be done with it
+  $('pageProps').replaceChildren(
+    h('div', { class: 'field' }, h('label', { title: t('s.js.backHomeAfterHint') }, t('s.js.backHomeAfter')),
+      h('select', { 'aria-label': t('s.js.backHomeAfter'), onchange: (e) => { p.idleSec = e.target.value === '' ? null : +e.target.value; changed(); } },
+        ...[['', `${tc('default')} (${fmtIdle(cfg.display.idleReturnSec ?? 90)})`], ['0', tc('never')], ['30', tcv('{n} s', { n: 30 })], ['60', tcv('{n} min', { n: 1 })], ['120', tcv('{n} min', { n: 2 })], ['300', tcv('{n} min', { n: 5 })], ['900', tcv('{n} min', { n: 15 })], ['3600', tc('1 hour')]]
+          .map(([v, l]) => h('option', { value: v, selected: String(p.idleSec ?? '') === v }, l)))),
+    h('div', { class: 'row', style: { gap: '10px', alignItems: 'center' } },
+      h('label', { class: 'check', title: t('s.js.photoBgHint') }, h('label', { class: 'switch' },
+        h('input', { type: 'checkbox', checked: pbEnabled, 'aria-label': t('s.js.photoBg'), onchange: (e) => {
+          p.photoBg = { enabled: e.target.checked, dim: pb?.dim ?? 45 };
+          changed(); renderPageEditor();
+        } }), h('span')), t('s.js.photoBg')),
+      ...(pbEnabled ? [h('span', { class: 'spacer' }), h('label', {}, t('s.js.photoBgDim')), pbRange, pbOutput] : [])),
+    backdropRow(p),
+    appearanceEditor(p, () => [cfg.display?.appearance], t('s.js.pageAppearance')),
+    h('div', { class: 'pe-actions' },
+      h('button', { class: 'btn sm', onclick: () => openTemplates(selPage) }, t('s.js.replaceTpl')),
+      h('button', { class: 'btn sm', onclick: () => { const c = JSON.parse(JSON.stringify(p)); c.id = ''; c.title += t('s.js.dupPageSuffix'); cfg.pages.splice(selPage + 1, 0, c); selPage++; renderPages(); changed(); } }, t('s.js.dupPage')),
+      h('button', { class: 'btn sm', title: t('s.js.exportPageHint'), onclick: () => exportPages([p], 'phonebox-page-' + (p.id || 'page')) }, t('s.js.exportPage')),
+      h('button', { class: 'btn sm', onclick: () => { pushUndo(layoutSnap(p)); p.widgets = []; dropUpright(p); selWidget = -1; renderPageEditor(); changed(); } }, t('s.js.clear')),
+      h('button', { class: 'btn sm danger', disabled: cfg.pages.length === 1, onclick: () => {
+        if (!confirm(t('s.js.deletePageConfirm', { title: p.title }))) return;
+        cfg.pages.splice(selPage, 1); selWidget = -1; renderPages(); changed();
+      } }, t('s.js.deletePage'))));
   renderCanvas();
   renderPalette();
   renderInspector();
   queuePreview();
 }
+
+// Beside the layout, one tab at a time: the widget catalog, the selected widget's options, or the page's own settings.
+// Selecting a widget opens its options; a page with nothing selected shows the catalog.
+let peTab = 'add', peSelKey = '';
+function setPeTab(tab) {
+  peTab = tab;
+  for (const b of $('peTabs').children) { b.classList.toggle('on', b.dataset.tab === tab); b.setAttribute('aria-selected', String(b.dataset.tab === tab)); }
+  $('peLib').hidden = tab !== 'add';
+  $('inspector').hidden = tab !== 'widget';
+  $('pageProps').hidden = tab !== 'page';
+}
+for (const b of $('peTabs').children) b.onclick = () => setPeTab(b.dataset.tab);
 
 // ---------------------------------------------------------------- live preview
 // The real panel (served by the agent at /panel/) in an iframe, fed the unsaved settings, so you see live data in the
@@ -2648,6 +3111,10 @@ function removeWidget(i) {
   $('pageTabs').querySelectorAll('.pt-n')[selPage].textContent = p.widgets.length;
 }
 
+$('canvas').addEventListener('pointerdown', (e) => {
+  if (!cfg || !e.target.classList.contains('cell') || selWidget < 0) return;
+  selWidget = -1; renderCanvas(); renderInspector();
+});
 $('canvas').addEventListener('keydown', (e) => {
   const el = e.target.closest?.('.wb');
   if (!el || !cfg) return;
@@ -2687,13 +3154,26 @@ document.addEventListener('keydown', (e) => {
   if (undoLayout()) e.preventDefault();
 });
 
-let palQuery = '', moreOptsOpen = false;
+let palQuery = '', palCat = '', moreOptsOpen = false;
+// the catalog's category order, as in the tablet's own widget picker (edit.js); a category not listed follows
+const CAT_ORDER = ['Computer', 'Time', 'Personal', 'Weather & sky', 'AI & code', 'Web & data', 'Control Deck', 'Layout'];
 function renderPalette() {
-  const q = palQuery.trim().toLowerCase();
-  const list = catalog.widgets.filter((d) => !q || `${d.name} ${d.desc} ${d.type} ${d.category}`.toLowerCase().includes(q));
-  const groups = [...new Set(list.map((d) => d.category || 'Other'))];
-  $('palette').replaceChildren(...(list.length ? groups.flatMap((g) => [h('div', { class: 'pal-cat' }, g),
-    ...list.filter((d) => (d.category || 'Other') === g).map((d) => h('button', {
+  const words = fold(palQuery).split(/\s+/).filter(Boolean);
+  const order = CAT_ORDER.map(tc), rank = (c) => { const i = order.indexOf(c); return i < 0 ? order.length : i; };
+  const english = new Map((catalogRaw?.widgets || []).map((r) => [r.type, `${r.name} ${r.desc} ${r.category}`]));
+  const catOf = (d) => d.category || 'Other';
+  const cats = [...new Set(catalog.widgets.map(catOf))].sort((a, b) => rank(a) - rank(b));
+  if (palCat && !cats.includes(palCat)) palCat = '';
+  const used = new Set((curPage()?.widgets || []).map((w) => w.type));
+  const list = catalog.widgets.filter((d) => (!palCat || catOf(d) === palCat)
+    && words.every((w) => fold(`${d.name} ${d.desc} ${d.type} ${d.category} ${english.get(d.type) || ''}`).includes(w)));
+  $('palSearch').placeholder = t('s.js.searchWidgets', { n: catalog.widgets.length });
+  $('palSearch').setAttribute('aria-label', t('s.js.searchWidgets', { n: catalog.widgets.length }));
+  $('palCats').replaceChildren(...['', ...cats].map((c) => h('button', { type: 'button', class: 'chip' + (c === palCat ? ' on' : ''), 'aria-pressed': String(c === palCat),
+    onclick: () => { palCat = c; renderPalette(); $('palette').scrollTop = 0; } },
+    c || t('edit.all'), h('small', {}, String(c ? catalog.widgets.filter((d) => catOf(d) === c).length : catalog.widgets.length)))));
+  $('palette').replaceChildren(...(list.length ? cats.filter((g) => list.some((d) => catOf(d) === g)).flatMap((g) => [palCat ? null : h('div', { class: 'pal-cat' }, g),
+    ...list.filter((d) => catOf(d) === g).map((d) => h('button', {
       class: 'pal',
       title: d.desc,
       draggable: 'true',
@@ -2704,8 +3184,10 @@ function renderPalette() {
       },
       onclick: () => addWidget(d)
     },
-      h('span', { class: 'pal-ico' }, rich(d.icon)), h('span', {}, h('b', {}, d.name), h('small', {}, d.desc))))]) : [h('p', { class: 'hint' }, t('s.js.noWidgetMatch'))]));
+      h('span', { class: 'pal-ico' }, rich(d.icon)), h('span', {}, h('b', {}, d.name), h('small', {}, d.desc)),
+      used.has(d.type) ? h('span', { class: 'pal-used' }, t('edit.onPage')) : null))]).filter(Boolean) : [h('p', { class: 'empty' }, t('s.js.noWidgetMatch'))]));
 }
+$('palSearch').addEventListener('input', (e) => { palQuery = e.target.value; renderPalette(); });
 
 /** A d.w × d.h place (or smaller, down to the minimum) with its top-left corner at the cell a widget was dropped on. */
 function dropSpot(p, d, cx, cy) {
@@ -2737,7 +3219,9 @@ function renderInspector() {
   const box = $('inspector'), p = curPage();
   if (!box) return;
   const w = p?.widgets[selWidget];
-  if (!w) { box.replaceChildren(h('h3', {}, t('s.js.widget')), h('p', { class: 'hint', style: { margin: 0 } }, t('s.js.clickWidget'))); return; }
+  const sel = `${selPage}:${selWidget}:${w ? 1 : 0}`;
+  if (sel !== peSelKey) { peSelKey = sel; if (w) setPeTab('widget'); else if (peTab === 'widget') setPeTab('add'); }
+  if (!w) { box.replaceChildren(h('p', { class: 'empty' }, t('s.js.clickWidget'))); return; }
   const d = widgetDef(w.type);
   // Upright on the automatic layout, the fields show (and edit) the places the page's own layout would start from;
   // the page gets its own layout only when an edit is accepted.
@@ -3977,6 +4461,7 @@ async function renderKlipperState() {
   if (document.hidden || !cfg?.klipper?.enabled) return;
   try {
     const r = await (await fetch('/api/klipper', { cache: 'no-store' })).json();
+    liveErrors.klipper = (r.printers || []).some((x) => x.state === 'error');
     for (const row of $('klipperPrinters').children) {
       const p = row.klipperPrinter, s = (r.printers || []).find((x) => x.name === String(p?.name || '').trim());
       if (!p || !s || row.klipperEdited || Date.now() - (klipperTested.get(p) || 0) < 15000) continue;
@@ -4053,6 +4538,7 @@ async function renderBambuState() {
   if (document.hidden || !cfg?.bambu?.enabled) return;
   try {
     const r = await (await fetch('/api/bambu', { cache: 'no-store' })).json();
+    liveErrors.bambu = (r.printers || []).some((x) => x.state === 'error');
     for (const row of $('bambuPrinters').children) {
       const p = row.bambuPrinter, s = (r.printers || []).find((x) => x.name === String(p?.name || '').trim());
       if (!p || !s || Date.now() - (bambuTested.get(p) || 0) < 15000) continue;
@@ -4080,6 +4566,7 @@ async function renderMqttState() {
     const asked = mqttTestedAt;
     const s = await (await fetch('/api/mqtt/status', { cache: 'no-store' })).json();
     if (asked !== mqttTestedAt) return; // a test ran while this was on its way: its answer stays
+    liveErrors.mqtt = s.state === 'error';
     $('mqttState').textContent = s.state === 'connected' ? t('s.cd.connected') : s.state === 'connecting' ? t('panel.connecting') : s.state === 'error' ? mqttError(s.errorKind) : '';
   } catch (_) { $('mqttState').textContent = ''; }
 }
@@ -5562,7 +6049,6 @@ function applyLanguageUi(langPref) {
   if ($('advancedVersionLabel')) $('advancedVersionLabel').textContent = tc('Version');
   document.querySelector('[data-bind="adbPath"]').placeholder = tc('auto-detected');
   fitLeads(); // translated intros can be shorter or longer than the old text
-  measureHeader(); // and the header's buttons are words too
 }
 
 function bindLanguage() {
@@ -5587,7 +6073,7 @@ function bindLanguage() {
     renderCharge();
     if (typeof queuePreview === 'function') queuePreview();
     changed();
-    buildIndex({ keepView: true }); route({ keepView: true }); // a language is a new coat of paint on the same setting, not a move
+    buildNav(); route({ keepView: true }); // a language is a new coat of paint on the same setting, not a move
   };
   if ($('langSel')) $('langSel').onchange = (e) => onPick(e.target.value);
   if ($('displayLangSel')) $('displayLangSel').onchange = (e) => onPick(e.target.value);
@@ -5698,11 +6184,11 @@ function renderLanStatus() {
 async function loadInfo() {
   loadWorkBuddyAlways();
   try {
-    const i = await (await fetch('/api/info')).json();
-    $('ver').textContent = 'v' + i.version;
+    const i = lastInfo = await (await fetch('/api/info')).json();
     const pill = $('phone');
     pill.className = 'pill' + (i.connected ? ' on' : '');
-    pill.querySelector('span').textContent = i.connected ? t('s.conn.connected') + (i.via ? ' · ' + i.via : '') : t('s.conn.notConnected');
+    pill.title = pill.querySelector('span').textContent = i.connected ? t('s.conn.connected') + (i.via ? ' · ' + i.via : '') : t('s.conn.notConnected');
+    if ($('home').classList.contains('on')) { await loadPhones(false); renderHome(); }
     const osBefore = osName;
     osName = i.os || 'windows';
     if (osName !== osBefore && $('controlSettings')?.childElementCount) renderControlSettings(); // the listening switch is per system
@@ -5719,9 +6205,10 @@ async function loadInfo() {
     $('bridgeCard').style.display = osName === 'macos' ? '' : 'none';
     refreshIndexStatus(); // the index offers only the settings this system has, so it follows those three lines
     // a setting that turned out not to exist here (the page opened it a moment ago, before detection) leaves an empty
-    // pane: open the first one its area does have, once, instead of on every refresh of this loop
+    // pane, and one that only now turned out to exist (PC sensors on Windows) was stood in for by its area's first:
+    // open the one the address names, once, instead of on every refresh of this loop
     const shown = document.body.classList.contains('solo') ? document.querySelector('#general .card:not(.solo-off)') : null;
-    if (shown && (shown.hidden || shown.style.display === 'none')) route();
+    if (shown && (shown.hidden || shown.style.display === 'none' || currentRoute().slug !== shown.dataset.slug)) route();
     $('bridgeRefused').hidden = !(osName === 'macos' && i.bridgeRefused);
     $('adbFound').textContent = i.adb ? t('s.conn.adbFound', { path: i.adb }) : t('s.conn.adbNotFound') + ' — ' + ({ linux: 'sudo apt install adb', macos: 'brew install android-platform-tools' }[osName] || 'winget install Google.PlatformTools');
     $('appMissing').hidden = !(i.appMissing && i.appMissing.length);
@@ -5829,7 +6316,7 @@ async function load({ keepView = false } = {}) {
   saved = JSON.stringify(cfg);
   changed(); loadInfo(); loadPhones();
   // the Appearance and Control Deck cards are drawn by their editors, so the index is rebuilt once they exist
-  buildIndex({ keepView }); route({ keepView });
+  buildNav(); route({ keepView });
 }
 
 // one save at a time: pressing Save or Ctrl/Cmd+S again while it runs joins the save in flight, and the busy
@@ -5893,6 +6380,8 @@ $('openPhone').onclick = async () => {
 $('cityBtn').onclick = searchCity;
 function renderUpdate(u) {
   const s = u.status;
+  lastUpdate = u;
+  if ($('home').classList.contains('on')) renderHome();
   $('updRepo').textContent = cfg.updates?.repo || 'ersinkoc/phonebox';
   const line = (k, v) => [h('dt', {}, k), h('dd', {}, v)];
   $('updInfo').replaceChildren(
@@ -6154,14 +6643,14 @@ $('applyJson').onclick = () => {
   }
   catch (e) { $('jsonErr').textContent = e instanceof SyntaxError ? tc('Invalid settings JSON.') : e.message; }
 };
-$('save').title = (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+') + 'S';
+$('save').title = $('saveKey').textContent = (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+') + 'S';
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
 document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (!$('save').disabled) save(); } });
 window.addEventListener('beforeunload', (e) => { if (!$('save').disabled) { e.preventDefault(); e.returnValue = ''; } });
 
 // long intro paragraphs show two lines; a click (or Enter) opens the rest
 function fitLeads() {
-  document.querySelectorAll('section > .lead').forEach((p) => {
+  document.querySelectorAll('section > .lead, .sec-head > .lead').forEach((p) => {
     p.classList.add('clamp');
     const long = p.classList.contains('open') || p.scrollHeight > p.clientHeight + 1;
     p.classList.toggle('long', long);
@@ -6177,9 +6666,9 @@ function fitLeads() {
 }
 window.addEventListener('resize', fitLeads);
 
-/* ---------- the settings index ---------- */
-// The index groups the General cards by the `data-area` each one declares. `layout` is not a card area: its rows are
-// the Pages, Shortcuts and Rules editors, which stay their own sections.
+/* ---------- navigation: a short rail, an integrations gallery, one setting at a time ---------- */
+// The General cards keep the `data-area` each one declares, and #s/<area>/<setting> opens one of them. The rail groups the
+// areas: Widgets & data, Connections and AI agents make the Integrations gallery, Device is Display, System is System.
 const AREAS = [
   { id: 'layout', key: 's.area.layout' },
   { id: 'data', key: 's.area.data' },
@@ -6188,23 +6677,22 @@ const AREAS = [
   { id: 'ai', key: 's.area.ai' },
   { id: 'system', key: 's.area.system' },
 ];
-const LAYOUT_ROWS = ['pages', 'shortcuts', 'rules'];
-// Kept reachable from the index: these are not areas, and their links are what old bookmarks and the tests use.
-const LEGACY_ROWS = ['webhooks', 'general', 'advanced'];
-const INDEX_COLLAPSED_KEY = 'pb-settings-index-collapsed';
-const collapsedIndexGroups = new Set();
-// The closed area that holds the open setting, shown open for this visit only: opening a setting never rewrites what
-// the reader chose to close.
-let revealedIndexGroup = '';
-try {
-  const stored = JSON.parse(localStorage.getItem(INDEX_COLLAPSED_KEY) || '[]');
-  if (Array.isArray(stored)) for (const id of stored) if (typeof id === 'string') collapsedIndexGroups.add(id);
-} catch (_) {}
-
-function setIndexCollapsed(id, collapsed) {
-  if (collapsed) collapsedIndexGroups.add(id); else collapsedIndexGroups.delete(id);
-  try { localStorage.setItem(INDEX_COLLAPSED_KEY, JSON.stringify([...collapsedIndexGroups])); } catch (_) {}
-}
+const INTEGRATION_AREAS = ['data', 'connections', 'ai'];
+const AREA_TINT = { data: '#2dd4bf', connections: '#a78bfa', ai: '#f472b6' };
+const NAV = [
+  { id: 'home', href: '#home', icon: 'house', key: 's.nav.home' },
+  { id: 'pages', href: '#pages', icon: 'layout-grid', key: 's.nav.pages' },
+  { id: 'shortcuts', href: '#shortcuts', icon: 'keyboard', key: 's.nav.shortcuts' },
+  { id: 'rules', href: '#rules', icon: 'zap', key: 's.nav.rules' },
+  { id: 'integrations', href: '#integrations', icon: 'puzzle', key: 's.nav.integrations' },
+  { id: 'device', href: '#s/device', icon: 'tablet', key: 's.nav.display' },
+  { id: 'system', href: '#s/system', icon: 'settings', key: 's.area.system' },
+];
+const SECTIONS = ['home', 'pages', 'shortcuts', 'rules', 'integrations', 'general', 'webhooks', 'advanced'];
+const INT_ICON = { weather: 'cloud-sun', ping: 'activity', stocks: 'trending-up', calendars: 'calendar', photos: 'image', feeds: 'newspaper',
+  camera: 'camera', lhmHelp: 'cpu', ha: 'house', mqtt: 'radio-tower', discord: 'message-square', steam: 'gamepad-2', slack: 'hash', obs: 'video',
+  klipper: 'printer', bambu: 'printer', console: 'app-window', control: 'sliders-horizontal', approvals: 'hand', quotas: 'chart-column',
+  cursor: 'mouse', pi: 'bot', gentleShell: 'leaf', antigravity: 'rocket', llamaswap: 'flask-conical', webhooks: 'webhook' };
 
 function generalCards() { return [...document.querySelectorAll('#general .card')]; }
 
@@ -6217,12 +6705,12 @@ function slugOf(card) {
   return (fromId || fromKey || fromText || 'card').replace(/[^A-Za-z0-9]+/g, '-');
 }
 function cardTitle(card) { return (card.querySelector('h3')?.textContent || '').trim(); }
+// loadInfo hides the cards one system does not have: `hidden` for some, an inline display for the bridge
+const cardHere = (c) => !!c && !c.hidden && c.style.display !== 'none';
+function cardBySlug(slug) { return generalCards().find((c) => c.dataset.slug === slug) || null; }
 
-// the one value a card can report while closed: a boolean reads as On/Off, a missing one as Not set, and a card with
-// no `data-status` says nothing rather than a guess
-// The only paths whose value an index row may print. A card states what it does, not every field it holds, so a path
-// such as mqtt.host stays quiet here however it was added: a boolean reads On or Off, and everything else needs a line
-// in this list. The test reads this list, so a new one is a deliberate change and not a row that leaked its value.
+// The only paths whose value a tab may print. A card states what it does, not every field it holds, so a path such as
+// mqtt.host stays quiet however it was added: a boolean reads On or Off, and everything else needs a line in this list.
 const STATUS_VALUES = ['weather.city'];
 function statusText(card) {
   const path = card?.dataset.status;
@@ -6234,200 +6722,206 @@ function statusText(card) {
   if (typeof value === 'object') return '';
   return String(value);
 }
-function refreshIndexStatus() {
-  for (const a of document.querySelectorAll('#nav a[data-slug]')) {
-    const card = cardBySlug(a.dataset.slug);
-    // the same cards loadInfo hides per system keep their row out: `hidden` for two, an inline display for the third
-    a.classList.toggle('idx-off', !card || card.hidden || card.style.display === 'none');
-    const st = a.querySelector('.st');
-    if (st) st.textContent = statusText(card);
-  }
-  filterIndex($('idxFilter')?.value || ''); // a value that just changed can decide whether its row still matches
-}
-function cardBySlug(slug) { return generalCards().find((c) => c.dataset.slug === slug) || null; }
-function areaTitle(id) { const area = AREAS.find((a) => a.id === id); return area ? t(area.key) : ''; }
 
-// #s/<area>/<setting> is one setting, #s/<area> its first one, and every other hash a whole section (as before)
+// An integration's state on its tile: on, off or err. A card with a `data-status` switch follows it; the others count as on
+// once they hold what they need. Only a yes or no is derived here: no field's value reaches the gallery.
+const INT_ON = {
+  weather: (c) => !!c.weather?.city,
+  ping: (c) => !!c.ping?.host,
+  stocks: (c) => (c.stocks || []).length > 0,
+  calendars: (c) => (c.calendars || []).length > 0,
+  photos: (c) => !!(c.photos?.source === 'immich' ? c.photos.immichUrl : c.photos?.folder),
+  feeds: (c) => (c.feeds || []).length > 0,
+  camera: (c) => (c.cameras?.sources || []).length > 0,
+  console: (c) => (c.console?.profiles || []).length > 0,
+  ha: (c) => !!c.homeAssistant?.url,
+  llamaswap: (c) => !!c.llamaSwap?.url,
+  approvals: (c) => !!c.claude?.phoneApprovals,
+  quotas: (c) => (c.codexBar?.providers || []).length > 0,
+};
+const liveErrors = {}; // slug → true while the agent reports a connection error (MQTT, Klipper, Bambu)
+function intState(card) {
+  if (!cfg || !card) return '';
+  const slug = card.dataset.slug, value = card.dataset.status ? getPath(cfg, card.dataset.status) : undefined;
+  const on = typeof value === 'boolean' ? value : INT_ON[slug] ? !!INT_ON[slug](cfg) : null;
+  if (on === null) return '';
+  return on ? (liveErrors[slug] ? 'err' : 'on') : 'off';
+}
+const statePill = (state) => (state ? h('span', { class: 'st-pill ' + state }, t('s.int.' + state)) : null);
+
+// #s/<area>/<setting> is one setting and #s/<area> its area's first one; every other hash is a whole section
 function currentRoute() {
-  const parts = (location.hash || '#pages').slice(1).split('/').filter(Boolean);
-  if (parts[0] !== 's') return { legacy: parts[0] || 'pages', area: '', slug: '' };
-  const here = (c) => !c.hidden && c.style.display !== 'none';
+  const parts = (location.hash || '#home').slice(1).split('/').filter(Boolean);
+  if (parts[0] !== 's') return { section: SECTIONS.includes(parts[0]) ? parts[0] : 'home', area: '', slug: '' };
   // an area or a setting this build does not have, or one only another system has, opens what is here instead of an
   // empty pane: a stale bookmark and a typed address behave the same as one the page still knows
-  const area = AREAS.some((a) => a.id === (parts[1] || 'layout')) ? (parts[1] || 'layout') : 'layout';
-  const first = generalCards().find((c) => c.dataset.area === area && here(c));
-  const asked = parts[2] ? generalCards().find((c) => c.dataset.area === area && c.dataset.slug === parts[2] && here(c)) : null;
-  return { legacy: '', area, slug: asked ? parts[2] : (area === 'layout' ? '' : (first?.dataset.slug || '')) };
+  const area = AREAS.some((a) => a.id === parts[1]) ? parts[1] : 'layout';
+  if (area === 'layout') return { section: 'pages', area: '', slug: '' };
+  const mine = generalCards().filter((c) => c.dataset.area === area && cardHere(c));
+  const card = mine.find((c) => c.dataset.slug === parts[2]) || mine[0];
+  return { section: 'general', area, slug: card?.dataset.slug || '' };
 }
+const navGroup = (r) => (r.section === 'general' ? (INTEGRATION_AREAS.includes(r.area) ? 'integrations' : r.area)
+  : r.section === 'webhooks' ? 'integrations' : r.section === 'advanced' ? 'system' : r.section);
 
-function indexRow(href, slug, title) {
-  const a = h('a', { href }, h('span', { class: 'nm' }, title), h('span', { class: 'st' }));
-  if (slug) a.dataset.slug = slug; else a.dataset.section = href.slice(1);
-  return a;
-}
-
-function indexGroup(id, title, more = false) {
-  const items = h('div', { class: 'idx-links', id: 'idx-links-' + id });
-  const toggle = h('button', { type: 'button', class: more ? 'idx-sub' : 'idx-title',
-    id: 'idx-toggle-' + id, 'aria-controls': items.id }, title);
-  toggle.addEventListener('click', () => {
-    const query = $('idxFilter')?.value || '';
-    const open = toggle.getAttribute('aria-expanded') !== 'false';
-    if (revealedIndexGroup === id) revealedIndexGroup = '';
-    setIndexCollapsed(id, open);
-    filterIndex(query);
-  });
-  const group = h('div', { class: more ? 'idx-rest' : 'idx-group' }, toggle, items);
-  group.dataset.area = id;
-  return { group, items };
-}
-
-// keepView: a save or a language change draws the list again, and a reader in the list keeps their focus and scroll
-function buildIndex({ keepView = false } = {}) {
-  const host = $('idxList');
-  if (!host) return;
-  const query = $('idxFilter')?.value || '';
-  const nav = $('nav');
-  const focusedIndex = host.contains(document.activeElement) ? document.activeElement : null;
-  const focusedHref = focusedIndex?.getAttribute('href');
-  const focusedId = focusedIndex?.id;
-  const navTop = nav ? nav.scrollTop : 0;
+// a link that has the focus keeps it when its list is drawn again (a save, a language change, a refresh)
+const keepFocus = (box, draw) => {
+  const href = box.contains(document.activeElement) ? document.activeElement.getAttribute('href') : null;
+  draw();
+  if (href) box.querySelector(`a[href="${href}"]`)?.focus({ preventScroll: true });
+};
+function buildNav() {
   for (const card of generalCards()) card.dataset.slug = slugOf(card);
-  host.textContent = '';
-  for (const area of AREAS) {
-    const { group, items } = indexGroup(area.id, t(area.key));
-    if (area.id === 'layout') {
-      for (const id of LAYOUT_ROWS) items.append(indexRow('#' + id, '', t('s.nav.' + id)));
-    } else {
-      for (const card of generalCards().filter((c) => c.dataset.area === area.id)) {
-        items.append(indexRow('#s/' + area.id + '/' + card.dataset.slug, card.dataset.slug, cardTitle(card)));
-      }
-    }
-    host.append(group);
-  }
-  const { group: rest, items } = indexGroup('more', t('s.idx.more'), true);
-  for (const id of LEGACY_ROWS) items.append(indexRow('#' + id, '', t('s.nav.' + id)));
-  host.append(rest);
-  refreshIndexStatus();
-  filterIndex(query);
-  markIndex({ reveal: !keepView });
-  if (keepView) {
-    if (nav) nav.scrollTop = navTop;
-    const focus = focusedId ? $(focusedId) : [...host.querySelectorAll('a')].find((a) => a.getAttribute('href') === focusedHref);
-    focus?.focus({ preventScroll: true });
+  keepFocus($('nav'), () => $('nav').replaceChildren(...NAV.map((n) => h('a', { href: n.href, 'data-nav': n.id, title: t(n.key) },
+    h('span', { class: 'nav-ico' }, icon(n.icon)), h('span', { class: 'nav-lbl' }, t(n.key))))));
+  if (!$('phone').querySelector('svg')) $('phone').prepend(icon('tablet'));
+  $('langCode').textContent = (window.PhoneBoxI18n?.getLang() || 'en').split('-')[0].toUpperCase();
+  markNav();
+}
+function markNav() {
+  const group = navGroup(currentRoute());
+  for (const a of $('nav').querySelectorAll('a')) {
+    a.classList.toggle('on', a.dataset.nav === group);
+    if (a.dataset.nav === group) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
 }
 
-// one open setting at a time, so the whole list stays visible while you work on it
-function applyFocus(route, keepFocus) {
-  document.body.classList.toggle('solo', !!route);
-  for (const card of generalCards()) card.classList.toggle('solo-off', !!route && card.dataset.slug !== route.slug);
-  const crumb = $('crumb');
-  if (!crumb) return;
-  const card = route ? cardBySlug(route.slug) : null;
-  crumb.hidden = !route;
-  crumb.replaceChildren(...(route
-    ? [h('span', {}, areaTitle(route.area)), h('span', { style: { opacity: '.5' } }, ' › '), h('b', {}, card ? cardTitle(card) : '')]
-    : []));
-  // keyboard and screen readers land on the setting the address names, not back at the top of the page
-  if (card && !keepFocus) { card.tabIndex = -1; card.focus({ preventScroll: true }); }
+// Above the open setting: a way back to the gallery for an integration, the tabs of its group for Display and System.
+function renderSubnav(r = currentRoute()) {
+  const box = $('subnav');
+  let kids = [];
+  if ((r.section === 'general' && INTEGRATION_AREAS.includes(r.area)) || r.section === 'webhooks') {
+    const card = r.section === 'webhooks' ? null : cardBySlug(r.slug), slug = card ? r.slug : 'webhooks';
+    kids = [h('a', { class: 'back', href: '#integrations' }, icon('arrow-left'), t('s.nav.integrations')),
+      h('div', { class: 'detail-head', style: { '--tint': AREA_TINT[card ? r.area : 'connections'] } },
+        h('span', { class: 'gal-ico' }, icon(INT_ICON[slug] || 'puzzle')),
+        h('div', {}, h('h2', {}, card ? cardTitle(card) : t('s.nav.webhooks')), h('p', { class: 'hint' }, t('s.int.desc.' + slug))),
+        statePill(intState(card)))];
+  } else if ((r.section === 'general' && r.area) || r.section === 'advanced') {
+    const area = r.area || 'system';
+    const tab = (href, label, on, extra = {}) => h('a', { href, class: on ? 'on' : '', ...(on ? { 'aria-current': 'page' } : {}), ...extra }, ...label);
+    kids = [h('h2', {}, t(area === 'device' ? 's.nav.display' : 's.area.' + area)),
+      h('nav', { class: 'tabs', 'aria-label': t(area === 'device' ? 's.nav.display' : 's.area.' + area) },
+        ...generalCards().filter((c) => c.dataset.area === area).map((c) => {
+          const st = statusText(c);
+          return tab(`#s/${area}/${c.dataset.slug}`, [cardTitle(c), st ? h('span', { class: 'st ' + (st === t('s.idx.on') ? 'is-on' : '') }, st) : null],
+            r.section === 'general' && c.dataset.slug === r.slug, { 'data-slug': c.dataset.slug, hidden: !cardHere(c) });
+        }),
+        ...(area === 'system' ? [tab('#advanced', [t('s.nav.advanced')], r.section === 'advanced')] : []))];
+  }
+  box.hidden = !kids.length;
+  keepFocus(box, () => box.replaceChildren(...kids));
 }
 
-function markIndex({ reveal = true } = {}) {
+// the tabs, the gallery and Home follow a value as it changes (a switch, a city), and the system the agent reports
+function refreshIndexStatus() {
+  if (!cfg) return;
   const r = currentRoute();
-  const open = !r.legacy && r.area !== 'layout' ? r.slug : (r.legacy || 'pages');
-  let row = null;
-  document.querySelectorAll('#nav a').forEach((a) => {
-    const current = r.legacy || r.area === 'layout' ? a.dataset.section === open : a.dataset.slug === open;
-    a.classList.toggle('on', current);
-    if (current) { a.setAttribute('aria-current', 'page'); row = a; } else a.removeAttribute('aria-current');
-  });
-  if (row && reveal) {
-    const group = row.closest('[data-area]');
-    const query = $('idxFilter')?.value || '';
-    // also while filtering: the filter keeps its matches visible, and the right area is open once it clears
-    const area = group && collapsedIndexGroups.has(group.dataset.area) ? group.dataset.area : '';
-    if (area !== revealedIndexGroup) { revealedIndexGroup = area; filterIndex(query); }
-    if (!row.hidden && !row.closest('[hidden]')) revealIndexRow(row);
-  }
-}
-// The list is taller than the window and scrolls in its own column: the row that just opened is brought back into it,
-// so opening a setting near the bottom does not leave the reader looking at the top of a list that no longer says where
-// they are. The window itself does not move: that is the setting's own scroll.
-function revealIndexRow(row) {
-  const nav = $('nav');
-  if (!nav || nav.scrollHeight <= nav.clientHeight) return;
-  // the row's place inside the column, from the boxes: offsetTop measures against whichever ancestor is positioned, and
-  // the column is not positioned when it is stacked
-  const navBox = nav.getBoundingClientRect();
-  const pad = 8, top = row.getBoundingClientRect().top - navBox.top + nav.scrollTop, bottom = top + row.offsetHeight;
-  if (top - pad < nav.scrollTop) nav.scrollTop = Math.max(0, top - pad);
-  else if (bottom + pad > nav.scrollTop + nav.clientHeight) nav.scrollTop = bottom + pad - nav.clientHeight;
+  if (!$('subnav').hidden) renderSubnav(r);
+  if (r.section === 'integrations') renderGallery();
 }
 
-function filterIndex(query) {
-  const needle = (query || '').trim().toLowerCase();
-  let shown = 0;
-  document.querySelectorAll('#idxList .idx-group, #idxList .idx-rest').forEach((group) => {
-    let visible = 0;
-    const toggle = group.firstElementChild;
-    // an area's name matches only from the start of one of its words, so "on" doesn't list every Connections row
-    const matchesGroup = !needle || (toggle.textContent || '').toLowerCase().split(/\s+/).some((w) => w.startsWith(needle));
-    group.querySelectorAll('a').forEach((a) => {
-      // a row the page keeps off this system matches nothing, whatever it says
-      const hit = !a.classList.contains('idx-off') && (matchesGroup || (a.textContent || '').toLowerCase().includes(needle));
-      a.hidden = !hit;
-      if (hit) visible++;
-    });
-    group.hidden = visible === 0;
-    const expanded = !!needle || group.dataset.area === revealedIndexGroup || !collapsedIndexGroups.has(group.dataset.area);
-    // Keep matches open during search and preserve the manual state for when the filter clears.
-    toggle.setAttribute('aria-expanded', String(expanded));
-    toggle.disabled = !!needle;
-    group.querySelector('.idx-links').hidden = !expanded;
-    shown += visible;
-  });
-  const empty = $('idxEmpty');
-  if (empty) empty.hidden = shown > 0 || !needle;
+/* ---------- the integrations gallery ---------- */
+let galQuery = '', galFilter = '';
+const fold = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function galleryItems() {
+  const items = generalCards().filter((c) => INTEGRATION_AREAS.includes(c.dataset.area) && cardHere(c))
+    .map((c) => ({ area: c.dataset.area, slug: c.dataset.slug, href: `#s/${c.dataset.area}/${c.dataset.slug}`, title: cardTitle(c), state: intState(c) }));
+  items.push({ area: 'connections', slug: 'webhooks', href: '#webhooks', title: t('s.nav.webhooks'), state: '' });
+  return items;
 }
+function renderGallery() {
+  if (!cfg) return;
+  const words = fold(galQuery).split(/\s+/).filter(Boolean);
+  const items = galleryItems().filter((it) => (!galFilter || it.state === 'on' || it.state === 'err')
+    && words.every((w) => fold(`${it.title} ${t('s.int.desc.' + it.slug)} ${it.slug}`).includes(w)));
+  $('galGrid').replaceChildren(...INTEGRATION_AREAS.map((area) => {
+    const list = items.filter((it) => it.area === area);
+    return list.length ? h('div', { class: 'gal-group' }, h('h3', { class: 'eyebrow' }, t('s.area.' + area)),
+      h('div', { class: 'gal-grid' }, ...list.map((it) => h('a', { class: 'gal-card', href: it.href, 'data-slug': it.slug, style: { '--tint': AREA_TINT[it.area] } },
+        h('span', { class: 'gal-ico' }, icon(INT_ICON[it.slug] || 'puzzle')), h('b', {}, it.title), h('small', {}, t('s.int.desc.' + it.slug)), statePill(it.state))))) : null;
+  }).filter(Boolean));
+  $('galEmpty').hidden = items.length > 0;
+}
+$('galSearch').addEventListener('input', (e) => { galQuery = e.target.value; renderGallery(); });
+$('galSearch').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.target.value = galQuery = ''; renderGallery(); } });
+for (const b of $('galFilter').children) b.onclick = () => {
+  galFilter = b.dataset.f;
+  for (const x of $('galFilter').children) x.classList.toggle('on', x === b);
+  renderGallery();
+};
 
-function bindIndex() {
-  const input = $('idxFilter');
-  if (input) {
-    input.addEventListener('input', () => filterIndex(input.value));
-    input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { input.value = ''; filterIndex(''); } });
-  }
-  const clear = $('idxClear');
-  if (clear) clear.addEventListener('click', () => { if (input) { input.value = ''; input.focus(); } filterIndex(''); });
+/* ---------- Home ---------- */
+let lastInfo = null, lastUpdate = null;
+function renderHome() {
+  if (!cfg) return;
+  const i = lastInfo, connected = !!i?.connected;
+  const recent = phonesSeen.filter((p) => p.lastSeen && Date.now() - p.lastSeen < 45_000).sort((a, b) => b.lastSeen - a.lastSeen)[0];
+  const name = recent ? (cfg.phones?.find((x) => x.id === recent.id)?.name || recent.model || '') : '';
+  $('homeConn').classList.toggle('on', connected);
+  $('homeConnTitle').textContent = t(connected ? 's.home.connected' : 's.home.disconnected');
+  $('homeConnSub').textContent = connected ? [name, i.via].filter(Boolean).join(' · ') : t('s.home.disconnectedHint');
+  $('homeOpen').disabled = !connected;
+  $('homeVer').textContent = i?.version ? 'Deskmate ' + i.version : 'Deskmate';
+  const s = lastUpdate?.status, update = !!s && ((s.agentUpdate && lastUpdate.installed) || s.appUpdate), busy = !!s?.state && s.state !== 'idle';
+  $('homeUpd').classList.toggle('has-update', update);
+  $('homeUpd').replaceChildren(...(!s ? [] : [icon(update ? 'download' : 'circle-check'),
+    h('span', {}, s.error ? s.error : busy ? s.state + '…' : update ? t('s.home.updateAvail', { v: s.latest }) : t('s.home.upToDate')),
+    s.lastCheck && !update && !busy ? h('small', {}, `${t('s.adv.lastCheck')}: ${new Date(s.lastCheck).toLocaleString()}`) : null]));
+  $('homeUpdate').hidden = !update;
+  $('homeUpdate').disabled = busy;
+  const active = galleryItems().filter((it) => it.state === 'on' || it.state === 'err').length;
+  const tile = (href, ico, title, sub, stat) => h('a', { class: 'tile', href }, h('span', { class: 'tile-ico' }, icon(ico)),
+    h('span', { class: 'tile-txt' }, h('b', {}, title), h('small', {}, sub)), stat == null ? null : typeof stat === 'object' ? stat : h('span', { class: 'tile-n' }, String(stat)));
+  $('homeTiles').replaceChildren(
+    tile('#pages', 'layout-grid', t('s.nav.pages'), t('s.home.pagesSub'), cfg.pages.length),
+    tile('#shortcuts', 'keyboard', t('s.nav.shortcuts'), t('s.home.keysSub'), cfg.shortcuts.length),
+    tile('#rules', 'zap', t('s.nav.rules'), t('s.home.rulesSub'), cfg.rules.filter((r) => r.enabled !== false).length),
+    tile('#integrations', 'puzzle', t('s.nav.integrations'), t('s.home.intSub'), active),
+    tile('#s/device/display', 'tablet', t('s.display.title'), t('s.home.displaySub')),
+    tile('#s/device/night', 'moon', t('s.night.title'), t('s.home.nightSub'), statePill(cfg.night?.enabled ? 'on' : 'off')));
 }
+$('homeOpen').onclick = () => $('openPhone').click();
+$('homePair').onclick = () => {
+  // pairing over Wi-Fi needs the Wi-Fi connection on: the switch is in System › Wi-Fi
+  if (!cfg?.lan?.enabled) { location.hash = '#s/system/wifi'; toast(t('s.wifi.turnOnFirst'), true); return; }
+  pairOverWifi();
+};
+$('homeCheck').onclick = async () => { $('homeCheck').classList.add('busy'); try { await $('updCheck').onclick(); } finally { $('homeCheck').classList.remove('busy'); } };
+$('homeUpdate').onclick = () => $('updTop').onclick();
+$('homeChangelog').onclick = openChangelog;
+$('homeLog').onclick = async () => {
+  try { const r = await fetch('/api/log/open', { method: 'POST' }); if (!r.ok) throw new Error(); }
+  catch (_) { toast(t('s.home.logFailed'), true); }
+};
 
 // A save or a language change draws the same setting again, and the reader keeps the place and the field they were in:
 // only a real navigation scrolls to the top and moves the focus onto the setting its address names.
 function route({ keepView = false } = {}) {
   const r = currentRoute();
-  const focused = !r.legacy && r.area !== 'layout';
-  const id = r.legacy || (focused ? 'general' : 'pages');
-  document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === id));
-  applyFocus(focused ? r : null, keepView);
-  markIndex({ reveal: !keepView });
-  if (id === 'webhooks') loadPushed();
-  if (focused && !keepView) window.scrollTo(0, 0);
+  document.querySelectorAll('main > section').forEach((s) => s.classList.toggle('on', s.id === r.section));
+  document.body.dataset.section = r.section;
+  // one open setting at a time; focus mode hides through a class, never the hidden attribute: loadInfo() already uses
+  // that attribute per system
+  const solo = r.section === 'general' && !!r.area;
+  document.body.classList.toggle('solo', solo);
+  for (const card of generalCards()) card.classList.toggle('solo-off', solo && card.dataset.slug !== r.slug);
+  renderSubnav(r);
+  markNav();
+  // keyboard and screen readers land on the setting the address names, not back at the top of the page
+  const card = solo ? cardBySlug(r.slug) : null;
+  if (card && !keepView) { card.tabIndex = -1; card.focus({ preventScroll: true }); }
+  if (r.section === 'webhooks') loadPushed();
+  if (r.section === 'integrations') renderGallery();
+  if (r.section === 'home') renderHome();
+  if (!keepView) window.scrollTo(0, 0);
   fitLeads();
 }
 window.addEventListener('hashchange', () => route());
-// the sticky header's height is measured, not assumed: the index starts under it and ends at the window's bottom edge
-function measureHeader() {
-  const hdr = $('hdr');
-  if (hdr) document.documentElement.style.setProperty('--hdr-h', hdr.offsetHeight + 'px');
-}
-window.addEventListener('resize', measureHeader);
-// the header grows on its own too: its buttons appear and its words change with the language
-if (window.ResizeObserver && $('hdr')) new ResizeObserver(measureHeader).observe($('hdr'));
-bindIndex();
 applyLanguageUi(window.PhoneBoxI18n?.getPref() || 'auto');
-buildIndex();
+buildNav();
+setPeTab('add');
 route();
-measureHeader();
 fitLeads();
 load();
 setInterval(loadInfo, 5000);

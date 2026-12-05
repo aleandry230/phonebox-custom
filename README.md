@@ -25,7 +25,7 @@ Immagini di esempio con dati inventati.
 
 ## Cosa fa
 
-- **Pagine a griglia** composte da widget (il catalogo ne ha 150), con layout, sfondi e opzioni per pagina.
+- **Pagine a griglia** composte da widget (il catalogo ha **151 widgets** e **31 templates** di pagina), con layout, sfondi e opzioni per pagina.
 - **Orologio** in sei stili: classico, editoriale, quadrante, poster diagonale, flip, anello.
 - **Musica**: scheda lettore con colore della copertina e barra di avanzamento sottile; testi sincronizzati, volume, mixer per applicazione.
 - **Statistiche PC**: CPU, GPU, RAM, dischi, rete, processi; layout "hero" con FPS tramite RTSS.

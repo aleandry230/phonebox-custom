@@ -56,3 +56,6 @@ tools/ui-tests/test-results/
 
 *.log
 *.txt
+# local tool caches / test output
+.impeccable/
+tools/test-results/

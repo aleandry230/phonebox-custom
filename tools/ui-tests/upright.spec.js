@@ -293,7 +293,9 @@ test('a widget that runs past row 12 when the page\'s own layout starts is short
 test('Replace widgets from a template and Clear drop the page\'s own upright layout', async ({ page }) => {
   await openUpright(page, [OWN]);
   await expect(page.locator('#uprightReset')).toBeVisible();
-  await page.locator('#peHead button', { hasText: 'Replace' }).click();
+  // the page's own actions are on the Page tab beside the layout
+  await page.locator('#peTabs [data-tab="page"]').click();
+  await page.locator('#pageProps button', { hasText: 'Replace' }).click();
   await page.locator('#modalBody .tpl').nth(1).click();
   const replaced = await saved(page);
   expect(replaced.upright).toBeNull();
@@ -306,7 +308,8 @@ test('Replace widgets from a template and Clear drop the page\'s own upright lay
 
   // give it a layout of its own again, then clear the page
   await page.evaluate(() => { const p = cfg.pages[0]; p.upright = true; p.widgets[0].upright = { x: 0, y: 0, w: 2, h: 2 }; });
-  await page.locator('#peHead button', { hasText: 'Clear' }).click();
+  await page.locator('#peTabs [data-tab="page"]').click();
+  await page.locator('#pageProps button', { hasText: 'Clear' }).click();
   expect(await saved(page)).toEqual({ upright: null, places: [] });
 });
 

@@ -11,7 +11,10 @@ const PHONE_TYPES = new Set(['bool', 'number', 'select', 'multi', 'color', 'text
 const LOCKED_KEYS = new Set(['control', 'allowKill', 'allowLaunch', 'allowLaunchOthers', 'record', 'paste', 'open', 'enter', 'lookup', 'storeCovers', 'workBuddyApprovals']);
 const LOCKED_TYPE_KEYS = new Set(['command/command', 'command/commandUnix', 'command/interval', 'html/html', 'html/url', 'image/url', 'hadash/address', 'mqtt/actions', 'github/notifications', 'discord-pings/text', 'slack/text']);
 const NOT_ADDABLE = new Set(['command', 'html', 'stack']);
-const SWATCHES = ['#2dd4bf', '#60a5fa', '#a78bfa', '#f472b6', '#f59e0b', '#ef4444', '#22c55e', '#eef2f6'];
+// the picker's category order (widgets.json names); a category not listed follows, in catalog order
+const CAT_ORDER = ['Computer', 'Time', 'Personal', 'Weather & sky', 'AI & code', 'Web & data', 'Control Deck', 'Layout'];
+const fold = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const SWATCHES =['#2dd4bf', '#60a5fa', '#a78bfa', '#f472b6', '#f59e0b', '#ef4444', '#22c55e', '#eef2f6'];
 
 let catalog = null; // { widgets: [...] } from /api/catalog, names translated
 let ed = null;      // the session: { pages, dirty, order, rows, cols }
@@ -29,7 +32,10 @@ async function loadCatalog() {
   const c = await r.json();
   const tc = (s) => (I18n?.tc ? I18n.tc(s) : s);
   for (const d of c.widgets) {
+    // what the picker's search looks in: the English and the translated text, and the type
+    d.find = fold([d.name, tc(d.name), d.desc, tc(d.desc), d.category, tc(d.category), d.type].join(' '));
     d.name = tc(d.name);
+    d.desc = tc(d.desc);
     for (const o of d.options || []) {
       o.label = tc(o.label);
       for (const ch of o.choices || []) if (ch[1]) ch[1] = tc(ch[1]);
@@ -231,20 +237,60 @@ function closeSheet() { document.querySelectorAll('.pe-sheet').forEach((n) => n.
 function openPicker(cell) {
   const cur = cell ? { sec: cell.sec, p: cell.page } : currentPage();
   if (!cur?.p) return;
-  const groups = new Map();
-  for (const d of catalog.widgets) {
-    if (NOT_ADDABLE.has(d.type) || !W[d.type]) continue; // the panel cannot draw a type it does not know
-    const g = groups.get(d.category) || [];
-    g.push(d); groups.set(d.category, g);
+  const tc = (s) => (I18n?.tc ? I18n.tc(s) : s);
+  const list = catalog.widgets.filter((d) => !NOT_ADDABLE.has(d.type) && W[d.type]); // the panel cannot draw a type it does not know
+  const rank = (c) => { const i = CAT_ORDER.indexOf(c); return i < 0 ? CAT_ORDER.length : i; };
+  const cats = [...new Set(list.map((d) => d.category))].sort((a, b) => rank(a) - rank(b));
+  const used = new Set(cur.p.widgets.map((w) => w.type));
+  let cat = '', q = '';
+  const btn = (cls, ...kids) => { const b = h('button', cls, ...kids); b.type = 'button'; return b; };
+  const tile = (d) => {
+    const b = btn('pe-tile', h('span', 'pe-tile-ico', emo(WIDGET_ICONS[d.type] || d.icon, 'm')),
+      h('span', 'pe-tile-txt', h('b', null, rich(d.name)), h('small', null, d.desc || '')),
+      h('span', 'pe-tile-meta', h('span', 'pe-tile-size', `${d.w}×${d.h}`), used.has(d.type) ? h('span', 'pe-tile-used', t('edit.onPage')) : ''));
+    b.addEventListener('click', () => { addWidget(cur.sec, cur.p, d, cell); closeSheet(); });
+    return b;
+  };
+  const results = h('div', 'pe-results');
+  const draw = () => {
+    const words = fold(q).split(/\s+/).filter(Boolean);
+    const shown = list.filter((d) => (!cat || d.category === cat) && words.every((w) => d.find.includes(w)));
+    results.replaceChildren(...(shown.length ? cats.map((c) => {
+      const g = shown.filter((d) => d.category === c);
+      return g.length ? h('div', 'pe-group', cat ? '' : h('div', 'pe-cat', tc(c)), h('div', 'pe-tiles', g.map(tile))) : '';
+    }) : [h('p', 'pe-empty', t('edit.noResults'))]));
+  };
+  const input = h('input', 'pe-search-in');
+  Object.assign(input, { type: 'text', placeholder: t('edit.search'), autocomplete: 'off', spellcheck: false, enterKeyHint: 'search' });
+  input.setAttribute('aria-label', t('edit.search'));
+  input.setAttribute('autocapitalize', 'off');
+  const clear = btn('pe-search-x', '✕');
+  clear.setAttribute('aria-label', t('edit.clear'));
+  clear.hidden = true;
+  const setQ = (v) => { q = v; clear.hidden = !q; draw(); s.querySelector('.pe-sheet-body').scrollTop = 0; };
+  input.addEventListener('input', () => setQ(input.value));
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); }); // Search on the keyboard: hide it, show the results
+  clear.addEventListener('pointerdown', (e) => e.preventDefault()); // keeps the keyboard as it is
+  clear.addEventListener('click', () => { input.value = ''; setQ(''); });
+  const chips = h('div', 'pe-catbar', ['', ...cats].map((c) => {
+    const n = c ? list.filter((d) => d.category === c).length : list.length;
+    const b = btn('pe-chip' + (c === cat ? ' on' : ''), c ? tc(c) : t('edit.all'), h('small', null, String(n)));
+    b.addEventListener('click', () => { cat = c; chips.querySelectorAll('.pe-chip').forEach((x) => x.classList.toggle('on', x === b)); setQ(q); });
+    return b;
+  }));
+  draw();
+  // no autofocus: the keyboard opens only when the field is tapped
+  const s = sheet(t('edit.pickWidget'), h('div', 'pe-pick-top', h('div', 'pe-search', h('span', 'pe-search-ico', '⌕'), input, clear), chips), results);
+  s.classList.add('pe-picker');
+  // the keyboard: where the WebView only shrinks the visual viewport, the sheet shrinks with it so the results stay above
+  const vv = window.visualViewport;
+  if (vv) {
+    const fit = () => {
+      if (!s.isConnected) { vv.removeEventListener('resize', fit); return; }
+      Object.assign(s.style, { top: `${vv.offsetTop}px`, height: `${vv.height}px` });
+    };
+    vv.addEventListener('resize', fit);
   }
-  const body = [...groups].map(([cat, list]) => h('div', 'pe-group', h('div', 'pe-cat', I18n?.tc ? I18n.tc(cat) : cat),
-    h('div', 'pe-tiles', list.map((d) => {
-      const b = h('button', 'pe-tile', emo(WIDGET_ICONS[d.type] || d.icon, 'm'), h('span', null, rich(d.name)));
-      b.type = 'button';
-      b.addEventListener('click', () => { addWidget(cur.sec, cur.p, d, cell); closeSheet(); });
-      return b;
-    }))));
-  sheet(t('edit.pickWidget'), ...body);
 }
 
 function addWidget(sec, p, d, cell) {

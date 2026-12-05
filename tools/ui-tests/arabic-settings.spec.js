@@ -27,7 +27,7 @@ test('widget catalog keeps fixed icon spacing in Arabic and preserves the Englis
   for (const row of await rows.all().then(items => items.slice(0, 12))) {
     const icon = await row.locator('.pal-ico').boundingBox();
     const text = await row.locator('span:last-child').first().boundingBox();
-    expect(icon.width).toBe(28);
+    expect(icon.width).toBe(34);
     expect(icon.x).toBeGreaterThan(text.x);
     await expect(row.locator('small')).toHaveCSS('text-align', 'right');
   }
@@ -185,13 +185,16 @@ test('Arabic panel keeps controls, measurements and signed temperatures in physi
   await expect(page.locator('.w-weather .wx-desc')).toHaveCSS('direction', 'rtl');
 });
 
-test('the index names itself and puts its filter icon on the right in Arabic', async ({ page }) => {
+test('the navigation names itself and puts the search icon on the right in Arabic', async ({ page }) => {
   await page.setViewportSize({ width: 780, height: 512 });
-  await openSettings(page, 's/layout');
+  await openSettings(page, 'integrations');
   await expect(page.locator('#nav')).toHaveAttribute('aria-label', 'الإعدادات');
-  const icon = await page.locator('.idx-filter .ico').boundingBox();
-  const input = await page.locator('#idxFilter').boundingBox();
-  expect(icon.x, 'the filter icon follows the writing direction').toBeGreaterThan(input.x + input.width / 2);
-  const text = await page.locator('#idxFilter').evaluate((el) => getComputedStyle(el).paddingInlineStart);
-  expect(text, 'and the text starts clear of it').toBe('30px');
+  // the rail stands on the right in a right-to-left page
+  const side = await page.locator('#side').boundingBox();
+  const main = await page.locator('main').boundingBox();
+  expect(side.x, 'the rail follows the writing direction').toBeGreaterThan(main.x);
+  const icon = await page.locator('#integrations .lib-search').evaluate((el) => getComputedStyle(el, '::before').right);
+  expect(icon, 'the search icon follows the writing direction').toBe('12px');
+  const text = await page.locator('#galSearch').evaluate((el) => getComputedStyle(el).paddingInlineStart);
+  expect(text, 'and the text starts clear of it').toBe('38px');
 });

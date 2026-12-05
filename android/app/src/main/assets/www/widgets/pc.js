@@ -2129,20 +2129,33 @@ W.apps = {
   },
 };
 
+// custom: agenda & next up — shared by W.agenda and W.nextup. The agent sends title, start, end, allDay, location,
+// calendar and color per event (no meeting link of its own, and no way to open one on the PC: no join button).
+const calOnly = (o) => { const only = String(o.calendars || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean); return (e) => !only.length || only.includes(String(e.calendar || '').toLowerCase()); };
+const calColor = (e) => e.color || 'rgb(var(--ambient))';
+// shortcut: the phone's config has no calendar list, so "nothing at all in the feed (yesterday to two weeks out) and no
+// errors" stands for "no calendar set up"; a set-up calendar that is empty for two weeks gets the same hint.
+const calUnset = (cal) => !cal.events?.length && !cal.errors?.length;
+const MEETING = [[/meet\.google\./i, 'Google Meet'], [/teams\.(microsoft|live)\./i, 'Microsoft Teams'], [/zoom\.us/i, 'Zoom'], [/webex\./i, 'Webex']];
+// a meeting link in the location reads as its service, not as a long address
+const calPlace = (loc) => (!loc || !/^https?:\/\//i.test(loc) ? loc || '' : (MEETING.find(([re]) => re.test(loc)) || [, tp('Online')])[1]);
+const calDayDiff = (ms) => Math.round((new Date(new Date(ms).toDateString()) - new Date(new Date().toDateString())) / 864e5);
+/** Oggi, Domani, then the weekday ("mercoledì"). */
+const calDay = (ms) => { const d = calDayDiff(ms); return d === 0 ? t('time.today') : d === 1 ? t('time.tomorrow') : new Date(ms).toLocaleDateString(LOCALE, { weekday: 'long' }); };
+
 // Upcoming events from the calendars set up in the agent (ICS feeds). Small: the current / next event; larger: a
-// list grouped by day, with the event that is happening now highlighted.
+// timeline grouped by day (time column, the calendar's colour bar, title and place), the event on now tinted.
 W.agenda = {
   needs: ['calendar', 'tick'],
   create(box, { o }) {
     const days = Math.max(1, Math.min(14, +o.days || 7));
-    const only = String(o.calendars || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+    const pick = calOnly(o);
     let lastKey = '';
     const hm = (ms) => fmtHM(new Date(ms));
     const dayKey = (ms) => new Date(ms).toDateString();
     const dayName = (ms) => {
-      const d = new Date(ms), now = new Date();
-      const diff = Math.round((new Date(d.toDateString()) - new Date(now.toDateString())) / 864e5);
-      return diff === 0 ? t('time.today') : diff === 1 ? t('time.tomorrow') : d.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
+      const diff = calDayDiff(ms);
+      return diff === 0 ? t('time.today') : diff === 1 ? t('time.tomorrow') : new Date(ms).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
     };
     const inMin = (ms) => {
       const m = Math.round((ms - Date.now()) / 60000);
@@ -2156,21 +2169,29 @@ W.agenda = {
       // its midnight is skipped (Santiago): the end is built from the date, not moved on from today's start.
       const wholeDays = Math.floor(days);
       const until = new Date(today.getFullYear(), today.getMonth(), today.getDate() + wholeDays).getTime() + (days - wholeDays) * 864e5;
-      const list = (cal?.events || []).filter((e) => e.end > now && e.start < until && (!only.length || only.includes(e.calendar.toLowerCase())));
-      const small = box.clientHeight < 110;
-      const key = JSON.stringify([list.map((e) => e.start + e.title), Math.floor(now / 30000), small, box.clientHeight]);
+      const list = (cal?.events || []).filter((e) => e.end > now && e.start < until && pick(e));
+      // one line of text: a 2x1 / 4x1 card, or one too narrow for a time column
+      const small = box.clientHeight < 150 || box.clientWidth < 200;
+      const key = JSON.stringify([list.map((e) => e.start + e.title), Math.floor(now / 30000), small, box.clientHeight, box.clientWidth, !!cal, cal && calUnset(cal)]);
       if (key === lastKey) return;
       lastKey = key;
       box.classList.toggle('small', small);
+      box.classList.remove('ag-void');
+      box.style.removeProperty('--c');
       if (!cal) { box.replaceChildren(h('div', 'empty', t('w.loading'))); return; }
-      if (!cal.updated && !list.length) { box.replaceChildren(h('div', 'w-title', o.title || en('Agenda')), h('div', 'empty', tp('Add a calendar in Settings › General'))); return; }
+      const head = h('div', 'ag-head', h('div', 'w-title', o.title && o.title !== 'Agenda' ? o.title : en('Agenda'), cal.errors?.length ? h('span', 'ag-err', ' ', icon('warn')) : null));
+      if (!list.length) {
+        box.classList.add('ag-void');
+        box.replaceChildren(...(small ? [] : [head]), h('div', 'ag-void-in', icon('calendar'),
+          h('b', null, tp('Nothing planned')), h('span', null, calUnset(cal) ? tp('Add a calendar in Settings › General') : tpv('next {n} days', { n: days }))));
+        return;
+      }
       const timed = list.filter((e) => !e.allDay);
       const cur = timed.find((e) => e.start <= now);
       const next = timed.find((e) => e.start > now);
       if (small) {
         const e = cur || next || list[0];
-        if (!e) { box.replaceChildren(h('div', 'ag-big-t', tp('No events')), h('div', 'ag-big-s', tpv('next {n} days', { n: days }))); return; }
-        box.style.setProperty('--c', e.color);
+        box.style.setProperty('--c', calColor(e));
         box.replaceChildren(
           h('div', 'ag-big-s', e === cur ? tpv('Now · until {time}', { time: hm(e.end) }) : e.allDay ? dayName(e.start) + tp(' · all day') : `${dayName(e.start) === t('time.today') ? inMin(e.start) || t('time.today') : dayName(e.start)} · ${hm(e.start)}`),
           h('div', 'ag-big-t', e.title));
@@ -2182,19 +2203,25 @@ W.agenda = {
         // events that have already started (including today's all-day ones) belong to today
         const at = e.start < now ? now : e.start;
         const dk = dayKey(at);
-        if (dk !== lastDay) { rows.push(h('div', 'ag-day', dayName(at))); lastDay = dk; }
+        if (dk !== lastDay) {
+          rows.push(h('div', 'ag-day', h('b', null, calDay(at)), h('span', null, new Date(at).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' }))));
+          lastDay = dk;
+        }
         const isNow = e === cur;
-        const row = h('div', 'ag-row' + (isNow ? ' now' : ''),
-          h('span', 'ag-dot'),
-          h('span', 'ag-time', e.allDay ? tp('all day') : hm(e.start)),
-          h('span', 'ag-title', e.title, o.location !== false && e.location ? h('small', null, ' · ' + e.location) : null),
-          h('span', 'ag-when', isNow ? `until ${hm(e.end)}` : e === next ? inMin(e.start) : ''));
-        row.style.setProperty('--c', e.color);
+        const place = o.location !== false ? calPlace(e.location) : '';
+        const row = e.allDay
+          ? h('div', 'ag-row allday', h('span', 'ag-title', e.title), h('span', 'ag-when', tp('all day')))
+          : h('div', 'ag-row' + (isNow ? ' now' : e === next ? ' next' : ''),
+            h('span', 'ag-time', hm(e.start), h('small', null, hm(e.end))),
+            h('span', 'ag-bar'),
+            h('span', 'ag-main', h('span', 'ag-title', e.title), place ? h('span', 'ag-place', place) : null),
+            h('span', 'ag-when', isNow ? tpv('{dur} left', { dur: fmtDur(Math.max(60e3, e.end - now)) }) : e === next && e.start - now < 12 * 3600e3 ? inMin(e.start) : ''));
+        row.style.setProperty('--c', calColor(e));
         if (isNow) row.style.setProperty('--p', Math.min(1, (now - e.start) / Math.max(1, e.end - e.start)));
         rows.push(row);
       }
-      const body = h('div', 'ag-list', ...(rows.length ? rows : [h('div', 'empty', tpv('Nothing in the next {n} days', { n: days }))]));
-      box.replaceChildren(h('div', 'w-title', o.title || en('Agenda'), cal.errors?.length ? h('span', 'ag-err', ' ', icon('warn')) : null), body);
+      const body = h('div', 'ag-list', ...rows);
+      box.replaceChildren(head, body);
       // drop rows that do not fit, keeping the day headers tidy
       while (body.scrollHeight > body.clientHeight + 2 && body.childElementCount > 1) {
         body.lastElementChild.remove();
@@ -2465,40 +2492,51 @@ W.chargecare = {
   },
 };
 
-// The next calendar event, big, with a countdown (or how much of the current one is left).
+// The next calendar event as a "next call" card: the title big beside the calendar's colour bar, the time and place,
+// and the countdown in thin numerals; during an event, how much is left with a bar. Tinted when it starts within 5 min.
 W.nextup = {
   needs: ['calendar', 'tick'],
   create(box, { o }) {
-    const only = String(o.calendars || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-    const when = h('div', 'nu-when'), title = h('div', 'nu-title'), meta = h('div', 'nu-meta'), bar = h('i'), track = h('div', 'track nu-track', bar);
-    box.append(h('div', 'w-title', o.title || en('Next up')), when, title, meta, track);
+    const pick = calOnly(o);
+    const pill = h('span', 'nu-pill'), title = h('div', 'nu-title'), meta = h('div', 'nu-meta'), sub = h('div', 'nu-sub');
+    const when = h('div', 'nu-when'), bar = h('i'), track = h('div', 'track nu-track', bar);
+    box.append(h('div', 'nu-head', h('div', 'w-title', o.title && o.title !== 'Next up' ? o.title : en('Next up')), pill),
+      h('div', 'nu-body', icon('calendar'), title, meta, sub), h('div', 'nu-foot', when, track));
     let key = '';
     const hm = (ms) => fmtHM(new Date(ms));
     return {
       update() {
         const cal = D.calendar, now = Date.now();
-        const evs = (cal?.events || []).filter((e) => !e.allDay && e.end > now && (!only.length || only.includes(e.calendar.toLowerCase()))).sort((a, b) => a.start - b.start);
+        const evs = (cal?.events || []).filter((e) => !e.allDay && e.end > now && pick(e)).sort((a, b) => a.start - b.start);
         const cur = evs.find((e) => e.start <= now), next = evs.find((e) => e.start > now);
         const ev = cur || next;
-        const k = JSON.stringify([ev?.start, ev?.title, Math.floor(now / 15000), !!cal]);
+        const k = JSON.stringify([ev?.start, ev?.title, next?.start, Math.floor(now / 15000), !!cal, cal && calUnset(cal)]);
         if (k === key) return;
         key = k;
+        const left = ev ? (cur ? ev.end : ev.start) - now : 0;
+        const soon = !!ev && !cur && left <= 5 * 60e3;
         box.classList.toggle('now', !!cur);
+        box.classList.toggle('soon', soon);
+        box.classList.toggle('nu-empty', !ev);
         track.hidden = !cur;
         if (!ev) {
-          when.textContent = ''; meta.textContent = '';
-          title.textContent = !cal ? t('w.loading') : cal.updated || evs.length ? t('w.noEvents') : tp('Add a calendar in Settings › General');
+          box.style.removeProperty('--nu');
+          pill.textContent = when.textContent = meta.textContent = '';
+          title.textContent = cal ? tp('Nothing planned') : t('w.loading');
+          sub.textContent = !cal ? '' : calUnset(cal) ? tp('Add a calendar in Settings › General') : tp('Your calendar is clear');
           return;
         }
-        const left = Math.round(((cur ? ev.end : ev.start) - now) / 60000);
-        const dur = left < 60 ? t('time.min', { m: Math.max(1, left) }) : fmtDur((cur ? ev.end : ev.start) - now);
-        const sameDay = new Date(ev.start).toDateString() === new Date().toDateString();
-        when.textContent = cur ? t('w.nowLeft', { dur }) : sameDay || left < 12 * 60 ? t('time.inDur', { dur }) : new Date(ev.start).toLocaleDateString(LOCALE, { weekday: 'long' });
+        box.style.setProperty('--nu', calColor(ev));
+        const dur = fmtDur(Math.max(60e3, left));
+        const day = calDay(ev.start);
+        pill.textContent = cur ? tp('In progress') : soon ? tp('Starting soon') : ev.calendar || '';
+        when.textContent = cur ? tpv('{dur} left', { dur }) : left < 60e3 ? tp('Starting now')
+          : left < 12 * 3600e3 || day === t('time.today') ? t('time.inDur', { dur }) : tpv('{day} at {time}', { day, time: hm(ev.start) });
         title.textContent = ev.title;
-        meta.textContent = [`${hm(ev.start)}–${hm(ev.end)}`, ev.location,
+        sub.textContent = '';
+        meta.textContent = [`${hm(ev.start)}–${hm(ev.end)}`, calPlace(ev.location),
           cur && next ? tpv('then {title} at {time}', { title: next.title, time: hm(next.start) }) : ''].filter(Boolean).join(' · ');
-        if (cur) bar.style.width = Math.min(100, ((now - ev.start) / (ev.end - ev.start)) * 100) + '%';
-        box.style.setProperty('--nu', ev.color || 'rgb(var(--ambient))');
+        if (cur) bar.style.width = Math.min(100, ((now - ev.start) / Math.max(1, ev.end - ev.start)) * 100) + '%';
       },
     };
   },

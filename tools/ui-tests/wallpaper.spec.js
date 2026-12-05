@@ -50,7 +50,7 @@ test('the settings live preview shows the wallpaper with the darkening being edi
   // the demo has no picture: the preview's CSS loads it over the network, the settings page through the demo's fetch
   await page.route('**/api/wallpaper*', (route) => route.fulfill({ body: PNG, contentType: 'image/png' }));
   await page.goto('/settings/#general');
-  await expect(page.locator('#save')).toBeVisible();
+  await expect(page.locator('#save')).toHaveCount(1); // Save sits in the bar that shows only while something is unsaved
   await page.evaluate((b64) => {
     const original = window.fetch;
     const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));

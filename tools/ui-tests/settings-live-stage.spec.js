@@ -8,13 +8,13 @@ test('settings page loads and navigates with the live preview stage saved', asyn
   await page.addInitScript(() => {
     try { localStorage.setItem('pb-stage', 'live'); } catch (_) {}
   });
-  await page.goto('/settings/');
+  await page.goto('/settings/#pages');
   await expect(page.locator('#previewBox iframe')).toHaveCount(1);
   await expect(page.locator('#stageSeg [data-v="live"]')).toHaveClass(/\bon\b/);
-  await page.locator('nav a[href="#general"]').click();
+  await page.locator('#nav a[href="#s/device"]').click();
   await expect(page.locator('section#general')).toHaveClass(/\bon\b/);
   await expect(page.locator('section#pages')).not.toHaveClass(/\bon\b/);
-  await page.locator('nav a[href="#pages"]').click();
+  await page.locator('#nav a[href="#pages"]').click();
   await expect(page.locator('section#pages')).toHaveClass(/\bon\b/);
   expect(errors).toEqual([]);
 });

@@ -1,15 +1,15 @@
-; PhoneBox for Windows: a per-user installer (no administrator needed) built by tools/make-windows-installer.ps1.
+; Deskmate (a PhoneBox fork) for Windows: a per-user installer (no administrator needed) built by tools/make-windows-installer.ps1.
 ;
 ; It installs into %LOCALAPPDATA%\PhoneBox\app, the folder the agent's own updater and scripts\install.ps1 use
 ; (AppPaths.InstallDir), so a copy installed here updates itself from the GitHub release like any other install. The folder
 ; is fixed on purpose (no folder page): the updater only replaces an agent that runs from it.
-; Settings (%APPDATA%\PhoneBox) and the log are kept when PhoneBox is uninstalled, as scripts\uninstall.ps1 does without -Purge.
+; Settings (%APPDATA%\PhoneBox) and the log are kept when Deskmate is uninstalled, as scripts\uninstall.ps1 does without -Purge.
 ;
 ; Needs Inno Setup 6.3 or later (ArchitecturesAllowed=x64compatible). Defines passed with /D:
 ;   AppVersion     the release version, e.g. 0.9.28
 ;   SourceExe      the published PhoneBoxAgent.exe (signed, when the release signs it)
 ;   SourceNotices  THIRD-PARTY-NOTICES.txt
-;   OutDir         where PhoneBox-<version>-win-x64-setup.exe is written
+;   OutDir         where Deskmate-<version>-win-x64-setup.exe is written
 
 #ifndef AppVersion
   #error Pass /DAppVersion=x.y.z
@@ -27,13 +27,14 @@
 [Setup]
 ; never change: it is how a later installer recognises (and upgrades) this one
 AppId={{F4854D0A-0000-4AB6-A333-D4E0280DCB74}
-AppName=PhoneBox
+AppName=Deskmate
 AppVersion={#AppVersion}
-AppVerName=PhoneBox {#AppVersion}
-AppPublisher=PhoneBox
-AppPublisherURL=https://github.com/ersinkoc/phonebox
-AppSupportURL=https://github.com/ersinkoc/phonebox/issues
-AppUpdatesURL=https://github.com/ersinkoc/phonebox/releases
+AppVerName=Deskmate {#AppVersion}
+AppPublisher=aleandry230
+AppPublisherURL=https://github.com/aleandry230/phonebox-custom
+AppSupportURL=https://github.com/aleandry230/phonebox-custom/issues
+AppUpdatesURL=https://github.com/aleandry230/phonebox-custom/releases
+; the folder (like the data folders) keeps the PhoneBox name: the updater and existing installs use it
 DefaultDirName={localappdata}\PhoneBox\app
 DisableDirPage=yes
 DisableProgramGroupPage=yes
@@ -41,10 +42,10 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir={#OutDir}
-OutputBaseFilename=PhoneBox-{#AppVersion}-win-x64-setup
+OutputBaseFilename=Deskmate-{#AppVersion}-win-x64-setup
 SetupIconFile=..\..\agent\PhoneBox.Agent\phonebox.ico
 UninstallDisplayIcon={app}\PhoneBoxAgent.exe
-UninstallDisplayName=PhoneBox
+UninstallDisplayName=Deskmate
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -55,25 +56,31 @@ CloseApplications=no
 RestartApplications=no
 
 [Tasks]
-Name: "autostart"; Description: "Start PhoneBox with Windows"; Flags: unchecked
+Name: "autostart"; Description: "Start Deskmate with Windows"; Flags: unchecked
 
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceNotices}"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-; the same shortcuts scripts\install.ps1 and the tray menu make, so they recognise each other
-Name: "{userprograms}\PhoneBox"; Filename: "{app}\PhoneBoxAgent.exe"; WorkingDir: "{app}"; Comment: "PhoneBox agent"
-Name: "{userstartup}\PhoneBox"; Filename: "{app}\PhoneBoxAgent.exe"; WorkingDir: "{app}"; Comment: "PhoneBox agent"; Tasks: autostart
+; the same shortcuts scripts\install.ps1 and the tray menu make, so they recognise each other. The Startup shortcut keeps
+; its PhoneBox.lnk name (AppPaths.StartupShortcut): renaming it would leave a second autostart on existing installs
+Name: "{userprograms}\Deskmate"; Filename: "{app}\PhoneBoxAgent.exe"; WorkingDir: "{app}"; Comment: "Deskmate"
+Name: "{userstartup}\PhoneBox"; Filename: "{app}\PhoneBoxAgent.exe"; WorkingDir: "{app}"; Comment: "Deskmate"; Tasks: autostart
+
+[InstallDelete]
+; the Start-menu shortcut was called PhoneBox before the Deskmate rename
+Type: files; Name: "{userprograms}\PhoneBox.lnk"
 
 [Run]
-Filename: "{app}\PhoneBoxAgent.exe"; WorkingDir: "{app}"; Description: "Start PhoneBox now"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\PhoneBoxAgent.exe"; WorkingDir: "{app}"; Description: "Start Deskmate now"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 ; the whole app folder is ours: what the updater leaves behind (*.old, downloads) goes too
 Type: filesandordirs; Name: "{app}"
 ; also the Start-with-Windows shortcut the tray menu may have added after install
 Type: files; Name: "{userstartup}\PhoneBox.lnk"
+Type: files; Name: "{userprograms}\PhoneBox.lnk"
 
 [Code]
 procedure StopAgent;
@@ -89,7 +96,7 @@ begin
   // /DIR could point the app folder anywhere, and uninstalling deletes it: only the folder the agent updates itself in is accepted
   if CompareText(ExpandConstant('{app}'), ExpandConstant('{localappdata}\PhoneBox\app')) <> 0 then
   begin
-    Result := 'PhoneBox installs only into ' + ExpandConstant('{localappdata}\PhoneBox\app') + ' (the folder it updates itself in).';
+    Result := 'Deskmate installs only into ' + ExpandConstant('{localappdata}\PhoneBox\app') + ' (the folder it updates itself in).';
     Exit;
   end;
   StopAgent;
@@ -120,7 +127,7 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  // installing with "Start PhoneBox with Windows" unticked leaves no Startup shortcut, so unticking it on an upgrade turns it off
+  // installing with "Start Deskmate with Windows" unticked leaves no Startup shortcut, so unticking it on an upgrade turns it off
   if CurStep = ssInstall then
   begin
     Log('autostart kept: ' + IntToStr(Ord(KeepAutostart)) + ', task selected: ' + IntToStr(Ord(WizardIsTaskSelected('autostart'))));

@@ -566,10 +566,19 @@ test('the settings page loads and its sections open', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto('/settings/#pages');
   await expect(page.locator('#pageTabs .ptab')).not.toHaveCount(0);
-  for (const section of ['Shortcuts', 'Rules', 'Webhooks', 'General', 'Advanced', 'Pages']) {
+  // the rail's places: Display and System open their first setting under their own heading
+  for (const section of ['Home', 'Shortcuts', 'Rules', 'Integrations', 'Display', 'System']) {
     await page.locator('#nav a', { hasText: section }).click();
+    await expect(page.locator('#nav a.on')).toHaveText(section);
+    if (section !== 'Home') await expect(page.locator('main h2:visible').first()).toHaveText(section);
+  }
+  // the sections without a place of their own still open by their address
+  for (const section of ['Webhooks', 'General', 'Advanced']) {
+    await page.evaluate((id) => { location.hash = id; }, '#' + section.toLowerCase());
     await expect(page.locator('section.on h2')).toHaveText(section);
   }
+  await page.locator('#nav a', { hasText: 'Pages' }).click();
+  await expect(page.locator('#pageTabs .ptab').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 

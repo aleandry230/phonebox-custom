@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Installs (or updates) PhoneBox on this computer and, optionally, on the connected phone.
+  Installs (or updates) Deskmate on this computer and, optionally, on the connected phone.
 
 .DESCRIPTION
   1. Publishes the agent to a temporary staging folder.
@@ -59,10 +59,11 @@ if ($programs -and (Test-Path $programs)) {
     # a shortcut that cannot be written must not stop the script before the agent is started again
     try {
         $shell = New-Object -ComObject WScript.Shell
-        $lnk = $shell.CreateShortcut((Join-Path $programs 'PhoneBox.lnk'))
+        Remove-Item (Join-Path $programs 'PhoneBox.lnk') -ErrorAction SilentlyContinue   # its name before the Deskmate rename
+        $lnk = $shell.CreateShortcut((Join-Path $programs 'Deskmate.lnk'))
         $lnk.TargetPath = $exe
         $lnk.WorkingDirectory = $app
-        $lnk.Description = 'PhoneBox agent'
+        $lnk.Description = 'Deskmate agent'
         $lnk.Save()
     } catch {
         Write-Warning "Could not create the Start Menu shortcut: $($_.Exception.Message)"
@@ -75,7 +76,7 @@ if ($Autostart) {
     $lnk = $shell.CreateShortcut((Join-Path $startup 'PhoneBox.lnk'))
     $lnk.TargetPath = $exe
     $lnk.WorkingDirectory = $app
-    $lnk.Description = 'PhoneBox agent'
+    $lnk.Description = 'Deskmate agent'
     $lnk.Save()
 }
 
@@ -86,7 +87,7 @@ $launchError = $null
 try { Start-Process $exe -WorkingDirectory $app } catch { $launchError = $_ }
 if (-not $launchError) {
     Start-Sleep 2
-    try { Invoke-RestMethod http://127.0.0.1:8765/api/info -TimeoutSec 5 | Out-Null; Write-Host 'PhoneBox is running. Settings: http://127.0.0.1:8765  (or the tray icon)' }
+    try { Invoke-RestMethod http://127.0.0.1:8765/api/info -TimeoutSec 5 | Out-Null; Write-Host 'Deskmate is running. Settings: http://127.0.0.1:8765  (or the tray icon)' }
     catch { Write-Warning "The agent did not respond; see $env:LOCALAPPDATA\PhoneBox\agent.log" }
 }
 

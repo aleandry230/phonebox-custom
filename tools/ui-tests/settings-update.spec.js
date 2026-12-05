@@ -4,7 +4,7 @@ const { test, expect } = require('@playwright/test');
 // General, so an update used to go unnoticed. The button runs the same update as the card's "Update now".
 async function open(page, status, installed = true) {
   await page.goto('/settings/#shortcuts');
-  await expect(page.locator('#save')).toBeVisible();
+  await expect(page.locator('#save')).toHaveCount(1);
   await page.evaluate(([st, installed]) => {
     const original = window.fetch;
     window.applied = 0;

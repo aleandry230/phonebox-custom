@@ -54,4 +54,19 @@
     <data xml:space="preserve" name="portReserved">
         <value>Deskmate başlatılamıyor: {0} numaralı port Windows tarafından ayrılmış. Bilgisayarı yeniden başlatmak genellikle portu serbest bırakır. Ayrılmış portları görmek için şunu çalıştırın: netsh interface ipv4 show excludedportrange protocol=tcp</value>
     </data>
+    <data xml:space="preserve" name="checkUpdates">
+        <value>Check for updates</value>
+    </data>
+    <data xml:space="preserve" name="restart">
+        <value>Restart Deskmate</value>
+    </data>
+    <data xml:space="preserve" name="updateAvailable">
+        <value>Version {0} is available. Click to open Settings and install it.</value>
+    </data>
+    <data xml:space="preserve" name="upToDate">
+        <value>Deskmate is up to date (version {0}).</value>
+    </data>
+    <data xml:space="preserve" name="updateFailed">
+        <value>Could not check for updates: {0}</value>
+    </data>
 </root>

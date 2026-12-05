@@ -141,7 +141,7 @@ test('uncontrollable volume shows the reading with disabled controls', async ({ 
 test('stack editor changes child options, enabled state and ordering', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await layout(page, [widget('stack', { widgets: [{ type: 'clock' }, { type: 'weather' }] })]);
-  await page.goto('/settings/');
+  await page.goto('/settings/#pages');
   await page.locator('#canvas [title="Smart Stack"]').click();
   await expect(page.locator('.stack-row')).toHaveCount(2);
   await page.locator('.stack-row').first().getByTitle('Move down').click();
@@ -343,7 +343,7 @@ test('a freshly loaded settings page has nothing to save, and Revert gets back t
 test('multi option preserves saved unlisted quota provider IDs when toggling choices', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await layout(page, [widget('quotas', { providers: ['claude', 'alibaba'] })]);
-  await page.goto('/settings/');
+  await page.goto('/settings/#pages');
   await page.locator('#canvas [title="AI quotas"]').click();
   // the provider choice itself, not "Show Codex's latest local session" (#1247)
   const codexCheckbox = page.locator('#inspector label.check', { hasText: /^\s*Codex\s*$/ }).locator('input[type="checkbox"]');

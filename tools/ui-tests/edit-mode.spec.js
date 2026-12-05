@@ -92,7 +92,7 @@ test('move, swap, resize, add with options and remove are saved on Done', async 
   // a Countdown added from the catalog on the empty cell tapped, then its label set
   const grid = await page.locator('.page[data-id="home"] .grid').boundingBox();
   await page.locator('.page[data-id="home"] .pe-cell').nth(8 + 12 * 4).click();
-  await page.locator('.pe-tile', { hasText: 'Countdown' }).click();
+  await page.locator('.pe-tile', { has: page.locator('b', { hasText: /^Countdown$/ }) }).click(); // by name: descriptions mention it too
   const added = page.locator('.page[data-id="home"] .pe-box.new');
   await expect(added).toHaveCount(1);
   await added.locator('.pe-gear').click();

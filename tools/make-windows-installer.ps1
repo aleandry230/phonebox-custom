@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Builds PhoneBox-<version>-win-x64-setup.exe from a published PhoneBoxAgent.exe with Inno Setup (packaging\windows\PhoneBox.iss).
+  Builds Deskmate-<version>-win-x64-setup.exe from a published PhoneBoxAgent.exe with Inno Setup (packaging\windows\PhoneBox.iss).
 .EXAMPLE
   dotnet publish agent/PhoneBox.Agent -c Release -f net10.0-windows10.0.19041.0 -r win-x64 --self-contained true -p:PublishSingleFile=true -o out
   .\tools\make-windows-installer.ps1 -Exe out\PhoneBoxAgent.exe -Version 0.9.28 -OutDir dist
@@ -38,6 +38,6 @@ $out = (Resolve-Path -LiteralPath $OutDir).Path
 & $iscc "/DAppVersion=$Version" "/DSourceExe=$exePath" "/DSourceNotices=$notices" "/DOutDir=$out" /Qp (Join-Path $root 'packaging\windows\PhoneBox.iss')
 if ($LASTEXITCODE) { throw "Inno Setup failed ($LASTEXITCODE)" }
 
-$setup = Join-Path $out "PhoneBox-$Version-win-x64-setup.exe"
+$setup = Join-Path $out "Deskmate-$Version-win-x64-setup.exe"
 if (-not (Test-Path -LiteralPath $setup)) { throw "$setup was not written" }
 Write-Host $setup

@@ -367,7 +367,7 @@ app.MapPost("/api/pair/start", (ConfigStore cfg, PairingCodes codes) =>
     var hosts = Lan.Addresses();
     var fingerprint = Lan.Fingerprint(lanCert);
     var link = PairingCodes.Link(Environment.MachineName, fingerprint, lanCfg.Port, hosts, code);
-    var apk = $"https://github.com/ersinkoc/phonebox/releases/download/v{AppPaths.Version}/PhoneBox-{AppPaths.Version}.apk";
+    var apk = $"https://github.com/{cfg.Get().Updates.Repo}/releases/download/v{AppPaths.Version}/PhoneBox-{AppPaths.Version}.apk";
     return Results.Json(new
     {
         enabled = true,
@@ -424,6 +424,16 @@ app.MapPost("/api/restart", (IHostApplicationLifetime life) =>
     AppRestart.Requested = true;
     life.StopApplication();
     return Results.Ok();
+});
+// Settings › Home › Open the log, like the tray's item (local only: not on the phone's allow-lists)
+app.MapPost("/api/log/open", () =>
+{
+    try
+    {
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(AppPaths.LogPath) { UseShellExecute = true });
+        return Results.Ok();
+    }
+    catch (Exception e) { return Results.Json(new { error = e.Message }, statusCode: StatusCodes.Status500InternalServerError); }
 });
 
 // ---------------------------------------------------------------- settings UI (browser)

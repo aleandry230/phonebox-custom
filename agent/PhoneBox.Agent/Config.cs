@@ -147,7 +147,7 @@ public sealed class AgentConfig
         {
             p.Id, p.Title, p.Icon, p.Enabled, p.IdleSec, p.Appearance, p.PhotoBg, p.Upright,
             // the picture's revision as text (see wallpaperRev): it is the cache key of the panel's request
-            backdrop = p.Backdrop is { } b ? new { b.Mode, b.Colors, b.Speed, b.Dim, rev = b.Mode == "image" ? backdropRev?.Invoke(p.Id)?.ToString(System.Globalization.CultureInfo.InvariantCulture) : null } : null,
+            backdrop = p.Backdrop is { } b ? new { b.Mode, b.Style, b.Colors, b.Speed, b.Dim, rev = b.Mode == "image" ? backdropRev?.Invoke(p.Id)?.ToString(System.Globalization.CultureInfo.InvariantCulture) : null } : null,
             widgets = (p.Widgets ?? []).Select(w => new
             {
                 w.Id, w.Type, w.X, w.Y, w.W, w.H, w.Appearance, w.Upright, w.LandscapeHidden,
@@ -735,19 +735,24 @@ public sealed class PhotoBgConfig
 
 /// <summary>
 /// A page's backdrop (Settings › Pages › Backdrop): "gradient" = three colours drifting slowly, "image" = a picture the
-/// user uploaded for this page (<see cref="PageBackdropStore"/>), darkened by <see cref="Dim"/>.
+/// user uploaded for this page (<see cref="PageBackdropStore"/>), darkened by <see cref="Dim"/>, "animated" = one of the
+/// tablet's drawn scenes (www/backdrops.js, picked by <see cref="Style"/>) tinted by the colours.
 /// </summary>
 public sealed class BackdropConfig
 {
     public static readonly string[] DefaultColors = ["#5a46e6", "#14a0b4", "#be3ca0"];
+    /// <summary>The animated scenes the tablet draws (www/backdrops.js STYLES); the first is the default.</summary>
+    public static readonly string[] Styles = ["silk", "liquid", "waves", "aurora", "mesh", "dust"];
 
-    /// <summary>"gradient" or "image"; anything else is dropped on load.</summary>
+    /// <summary>"gradient", "image" or "animated"; anything else is dropped on load.</summary>
     public string Mode { get; set; } = "";
+    /// <summary>The animated scene, one of <see cref="Styles"/>; null for the other modes.</summary>
+    public string? Style { get; set; }
     /// <summary>The gradient's three colours as #rrggbb.</summary>
     public List<string>? Colors { get; set; }
     /// <summary>Seconds for one drift of the gradient, 10–300.</summary>
     public int Speed { get; set; } = 40;
-    /// <summary>How dark an uploaded picture is, 0–90 %.</summary>
+    /// <summary>How dark an uploaded picture or an animated scene is, 0–90 %.</summary>
     public int Dim { get; set; } = 35;
 
     /// <returns>False when the mode is unknown: the page then has no backdrop.</returns>
@@ -759,7 +764,9 @@ public sealed class BackdropConfig
         // a colour that is not #rrggbb falls back to the default in its place (the value goes into a CSS custom property)
         Colors = [.. DefaultColors.Select((d, i) => Colors is { } c && i < c.Count && c[i] is { } s
             && System.Text.RegularExpressions.Regex.IsMatch(s.Trim(), "^#[0-9a-fA-F]{6}$") ? s.Trim().ToLowerInvariant() : d)];
-        return Mode is "gradient" or "image";
+        var style = (Style ?? "").Trim().ToLowerInvariant();
+        Style = Mode == "animated" ? (Styles.Contains(style) ? style : Styles[0]) : null;
+        return Mode is "gradient" or "image" or "animated";
     }
 }
 

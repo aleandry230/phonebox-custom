@@ -10,9 +10,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>PhoneBoxAgent</AssemblyName>
     <RootNamespace>PhoneBox.Agent</RootNamespace>
-    <Product>PhoneBox</Product>
-    <Company>PhoneBox</Company>
-    <Description>PhoneBox desktop agent: feeds the PhoneBox Android desk panel over USB or Wi-Fi.</Description>
+    <!-- what Windows shows (Task Manager, Startup apps, file properties); the exe keeps its PhoneBoxAgent.exe name -->
+    <AssemblyTitle>Deskmate</AssemblyTitle>
+    <Product>Deskmate</Product>
+    <Company>aleandry230</Company>
+    <Description>Deskmate desktop agent: feeds the Deskmate Android desk panel over USB or Wi-Fi.</Description>
     <Version>0.10.12</Version>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- a background app on a desktop: the Web SDK's server GC keeps a heap per core, gigabytes on a 10-core Mac (#1048) -->

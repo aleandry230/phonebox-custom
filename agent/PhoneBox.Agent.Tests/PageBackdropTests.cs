@@ -44,6 +44,27 @@ public sealed class PageBackdropTests : IDisposable
     }
 
     [Fact]
+    public void AnAnimatedBackdropKeepsAKnownStyleOnly()
+    {
+        var cfg = Load("""
+          [{"title":"A","backdrop":{"mode":"Animated","style":" Liquid "}},
+          {"title":"B","backdrop":{"mode":"animated","style":"<script>"}},
+          {"title":"C","backdrop":{"mode":"animated"}},
+          {"title":"D","backdrop":{"mode":"gradient","style":"silk"}}]
+          """);
+        var pages = cfg.Pages;
+        Assert.Equal(("animated", "liquid"), (pages[0].Backdrop!.Mode, pages[0].Backdrop!.Style));
+        Assert.Equal("silk", pages[1].Backdrop!.Style); // unknown = the default scene
+        Assert.Equal("silk", pages[2].Backdrop!.Style);
+        Assert.Null(pages[3].Backdrop!.Style); // only the animated mode has one
+        Assert.Equal(BackdropConfig.DefaultColors, pages[2].Backdrop!.Colors);
+
+        var json = JsonSerializer.Serialize(cfg.ToPublic(), ConfigStore.WriteOpts);
+        using var doc = JsonDocument.Parse(json);
+        Assert.Equal("liquid", doc.RootElement.GetProperty("pages")[0].GetProperty("backdrop").GetProperty("style").GetString());
+    }
+
+    [Fact]
     public void ThePhoneGetsTheLookAndThePictureRevisionAsText()
     {
         var cfg = Load("""[{"id":"home","title":"Home","backdrop":{"mode":"image"}},{"id":"b","title":"B","backdrop":{"mode":"gradient"}}]""");

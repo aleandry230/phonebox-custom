@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace PhoneBox.Agent;
 
-/// <summary>System tray icon: status, settings, logs, start with Windows, quit.</summary>
+/// <summary>System tray icon: status, settings, updates, logs, start with Windows, restart, quit.</summary>
 public sealed class Tray : IHostedService
 {
     private readonly string SettingsUrl;
@@ -14,18 +14,20 @@ public sealed class Tray : IHostedService
     private readonly IHostApplicationLifetime _life;
     private readonly AdbReverse _adb;
     private readonly ConfigStore _config;
+    private readonly UpdateService _updates;
     private static readonly ResourceManager Strings = new("PhoneBox.Agent.TrayStrings", typeof(Tray).Assembly);
     private Thread? _thread;
     private ApplicationContext? _ctx;
     private Control? _invoker;
     private NotifyIcon? _icon;
 
-    public Tray(IHostApplicationLifetime life, AdbReverse adb, AgentEndpoint endpoint, ConfigStore config)
+    public Tray(IHostApplicationLifetime life, AdbReverse adb, AgentEndpoint endpoint, ConfigStore config, UpdateService updates)
     {
         SettingsUrl = endpoint.SettingsUrl;
         _life = life;
         _adb = adb;
         _config = config;
+        _updates = updates;
     }
 
     public Task StartAsync(CancellationToken ct)
@@ -101,11 +103,11 @@ public sealed class Tray : IHostedService
         // cancelled while Windows is ending the session (no adb is started then, for at most a minute): nothing to show
         var openPanel = menu.Items.Add("", null, async (_, _) => { try { await _adb.OpenPanelAsync(); } catch (OperationCanceledException) { } });
         menu.Items.Add(new ToolStripSeparator());
-        var editConfig = menu.Items.Add("", null, (_, _) => Open("notepad.exe", AppPaths.ConfigPath));
+        var checkUpdates = menu.Items.Add("", null, async (_, _) => { try { await CheckUpdatesAsync(); } catch { } }); // async void: nothing may escape
         var openLog = menu.Items.Add("", null, (_, _) => Open("notepad.exe", AppPaths.LogPath));
-        menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(autostart);
         menu.Items.Add(new ToolStripSeparator());
+        var restart = menu.Items.Add("", null, (_, _) => { AppRestart.Requested = true; _life.StopApplication(); });
         var quit = menu.Items.Add("", null, (_, _) => _life.StopApplication());
         menu.Opening += (_, _) =>
         {
@@ -113,9 +115,10 @@ public sealed class Tray : IHostedService
             menu.RightToLeft = culture.TextInfo.IsRightToLeft ? RightToLeft.Yes : RightToLeft.No;
             settings.Text = Text("settings", culture);
             openPanel.Text = Text("openPanel", culture);
-            editConfig.Text = Text("editConfig", culture);
+            checkUpdates.Text = Text("checkUpdates", culture);
             openLog.Text = Text("openLog", culture);
             autostart.Text = Text("autostart", culture);
+            restart.Text = Text("restart", culture);
             quit.Text = Text("quit", culture);
             status.Text = Status(culture);
             _icon!.Text = Tooltip(culture);
@@ -130,6 +133,8 @@ public sealed class Tray : IHostedService
             Visible = true,
         };
         _icon.DoubleClick += (_, _) => OpenUrl(SettingsUrl);
+        // the only balloon is the update check's: a click shows the update (or its error) in Settings
+        _icon.BalloonTipClicked += (_, _) => OpenUrl(SettingsUrl);
         _adb.StateChanged += () =>
         {
             try { host.BeginInvoke(() => _icon.Text = Tooltip(UiCulture())); } catch { }
@@ -146,6 +151,18 @@ public sealed class Tray : IHostedService
         Application.Run(_ctx);
         _icon.Visible = false;
         _icon.Dispose();
+    }
+
+    /// <summary>Tray › Check for updates: asks GitHub now and says the result in a balloon (installing stays in Settings).</summary>
+    private async Task CheckUpdatesAsync()
+    {
+        await _updates.CheckAsync(); // a failure is kept in the status, not thrown
+        var s = _updates.Status();
+        var culture = UiCulture();
+        var (text, icon) = s.AgentUpdate || s.AppUpdate ? (string.Format(culture, Text("updateAvailable", culture), s.Latest), ToolTipIcon.Info)
+            : s.Error is { } error ? (string.Format(culture, Text("updateFailed", culture), error), ToolTipIcon.Warning)
+            : (string.Format(culture, Text("upToDate", culture), s.AgentVersion), ToolTipIcon.Info);
+        _icon?.ShowBalloonTip(8000, "Deskmate", text, icon);
     }
 
     private static void OpenUrl(string url)

@@ -517,3 +517,271 @@ window.PhoneBoxLocaleData = Object.assign(pbGhNotesMerge(window.PhoneBoxLocaleDa
     }
   }
 }));
+
+// custom: github widgets. The redesigned GitHub card's counts, states and hints (widgets/basic.js W.github).
+window.PhoneBoxLocaleData = Object.assign(pbGhNotesMerge(window.PhoneBoxLocaleData || {}, {
+  "en": {
+    "strings": {
+      "w.gh.reviews": "To review",
+      "w.gh.mine": "Your PRs",
+      "w.gh.allClear": "All clear",
+      "w.gh.setup": "Sign in to GitHub on the computer",
+      "w.gh.draft": "Draft",
+      "w.gh.approved": "Approved",
+      "w.gh.changes": "Changes requested"
+    }
+  },
+  "tr": {
+    "strings": {
+      "w.gh.reviews": "İncelenecek",
+      "w.gh.mine": "PR'larınız",
+      "w.gh.allClear": "Her şey yolunda",
+      "w.gh.setup": "Bilgisayarda GitHub'a giriş yapın",
+      "w.gh.draft": "Taslak",
+      "w.gh.approved": "Onaylandı",
+      "w.gh.changes": "Değişiklik istendi"
+    }
+  },
+  "de": {
+    "strings": {
+      "w.gh.reviews": "Zu prüfen",
+      "w.gh.mine": "Deine PRs",
+      "w.gh.allClear": "Alles erledigt",
+      "w.gh.setup": "Am Computer bei GitHub anmelden",
+      "w.gh.draft": "Entwurf",
+      "w.gh.approved": "Genehmigt",
+      "w.gh.changes": "Änderungen angefragt"
+    }
+  },
+  "fr": {
+    "strings": {
+      "w.gh.reviews": "À relire",
+      "w.gh.mine": "Vos PR",
+      "w.gh.allClear": "Tout est en ordre",
+      "w.gh.setup": "Connectez-vous à GitHub sur l'ordinateur",
+      "w.gh.draft": "Brouillon",
+      "w.gh.approved": "Approuvée",
+      "w.gh.changes": "Modifications demandées"
+    }
+  },
+  "es": {
+    "strings": {
+      "w.gh.reviews": "Por revisar",
+      "w.gh.mine": "Tus PR",
+      "w.gh.allClear": "Todo en orden",
+      "w.gh.setup": "Inicia sesión en GitHub en el ordenador",
+      "w.gh.draft": "Borrador",
+      "w.gh.approved": "Aprobada",
+      "w.gh.changes": "Cambios solicitados"
+    }
+  },
+  "it": {
+    "strings": {
+      "w.gh.reviews": "Da revisionare",
+      "w.gh.mine": "Le tue PR",
+      "w.gh.allClear": "Tutto in ordine",
+      "w.gh.setup": "Accedi a GitHub sul computer",
+      "w.gh.draft": "Bozza",
+      "w.gh.approved": "Approvata",
+      "w.gh.changes": "Modifiche richieste"
+    }
+  },
+  "pt": {
+    "strings": {
+      "w.gh.reviews": "Para rever",
+      "w.gh.mine": "Os seus PR",
+      "w.gh.allClear": "Tudo em ordem",
+      "w.gh.setup": "Inicie sessão no GitHub no computador",
+      "w.gh.draft": "Rascunho",
+      "w.gh.approved": "Aprovado",
+      "w.gh.changes": "Alterações pedidas"
+    }
+  },
+  "pt-BR": {
+    "strings": {
+      "w.gh.reviews": "Para revisar",
+      "w.gh.mine": "Seus PRs",
+      "w.gh.allClear": "Tudo em ordem",
+      "w.gh.setup": "Entre no GitHub no computador",
+      "w.gh.draft": "Rascunho",
+      "w.gh.approved": "Aprovado",
+      "w.gh.changes": "Alterações solicitadas"
+    }
+  },
+  "ro": {
+    "strings": {
+      "w.gh.reviews": "De revizuit",
+      "w.gh.mine": "PR-urile tale",
+      "w.gh.allClear": "Totul e în regulă",
+      "w.gh.setup": "Conectează-te la GitHub pe computer",
+      "w.gh.draft": "Ciornă",
+      "w.gh.approved": "Aprobat",
+      "w.gh.changes": "Modificări cerute"
+    }
+  },
+  "nl": {
+    "strings": {
+      "w.gh.reviews": "Te beoordelen",
+      "w.gh.mine": "Jouw PR's",
+      "w.gh.allClear": "Alles in orde",
+      "w.gh.setup": "Log op de computer in bij GitHub",
+      "w.gh.draft": "Concept",
+      "w.gh.approved": "Goedgekeurd",
+      "w.gh.changes": "Wijzigingen gevraagd"
+    }
+  },
+  "pl": {
+    "strings": {
+      "w.gh.reviews": "Do przeglądu",
+      "w.gh.mine": "Twoje PR",
+      "w.gh.allClear": "Wszystko w porządku",
+      "w.gh.setup": "Zaloguj się do GitHuba na komputerze",
+      "w.gh.draft": "Szkic",
+      "w.gh.approved": "Zatwierdzony",
+      "w.gh.changes": "Prośba o zmiany"
+    }
+  },
+  "ru": {
+    "strings": {
+      "w.gh.reviews": "На ревью",
+      "w.gh.mine": "Ваши PR",
+      "w.gh.allClear": "Всё в порядке",
+      "w.gh.setup": "Войдите в GitHub на компьютере",
+      "w.gh.draft": "Черновик",
+      "w.gh.approved": "Одобрен",
+      "w.gh.changes": "Нужны изменения"
+    }
+  },
+  "el": {
+    "strings": {
+      "w.gh.reviews": "Για έλεγχο",
+      "w.gh.mine": "Τα PR σας",
+      "w.gh.allClear": "Όλα εντάξει",
+      "w.gh.setup": "Συνδεθείτε στο GitHub στον υπολογιστή",
+      "w.gh.draft": "Πρόχειρο",
+      "w.gh.approved": "Εγκρίθηκε",
+      "w.gh.changes": "Ζητήθηκαν αλλαγές"
+    }
+  },
+  "vi": {
+    "strings": {
+      "w.gh.reviews": "Cần duyệt",
+      "w.gh.mine": "PR của bạn",
+      "w.gh.allClear": "Mọi thứ đều ổn",
+      "w.gh.setup": "Đăng nhập GitHub trên máy tính",
+      "w.gh.draft": "Bản nháp",
+      "w.gh.approved": "Đã duyệt",
+      "w.gh.changes": "Cần sửa đổi"
+    }
+  },
+  "zh": {
+    "strings": {
+      "w.gh.reviews": "待审查",
+      "w.gh.mine": "你的 PR",
+      "w.gh.allClear": "一切正常",
+      "w.gh.setup": "在电脑上登录 GitHub",
+      "w.gh.draft": "草稿",
+      "w.gh.approved": "已批准",
+      "w.gh.changes": "需要修改"
+    }
+  },
+  "ja": {
+    "strings": {
+      "w.gh.reviews": "レビュー待ち",
+      "w.gh.mine": "自分の PR",
+      "w.gh.allClear": "すべて順調",
+      "w.gh.setup": "パソコンで GitHub にサインイン",
+      "w.gh.draft": "下書き",
+      "w.gh.approved": "承認済み",
+      "w.gh.changes": "変更要求"
+    }
+  },
+  "ko": {
+    "strings": {
+      "w.gh.reviews": "검토 대기",
+      "w.gh.mine": "내 PR",
+      "w.gh.allClear": "모두 정상",
+      "w.gh.setup": "컴퓨터에서 GitHub에 로그인하세요",
+      "w.gh.draft": "초안",
+      "w.gh.approved": "승인됨",
+      "w.gh.changes": "변경 요청"
+    }
+  },
+  "id": {
+    "strings": {
+      "w.gh.reviews": "Perlu ditinjau",
+      "w.gh.mine": "PR Anda",
+      "w.gh.allClear": "Semua beres",
+      "w.gh.setup": "Masuk ke GitHub di komputer",
+      "w.gh.draft": "Draf",
+      "w.gh.approved": "Disetujui",
+      "w.gh.changes": "Perlu perubahan"
+    }
+  },
+  "th": {
+    "strings": {
+      "w.gh.reviews": "รอตรวจสอบ",
+      "w.gh.mine": "PR ของคุณ",
+      "w.gh.allClear": "เรียบร้อยทั้งหมด",
+      "w.gh.setup": "ลงชื่อเข้าใช้ GitHub บนคอมพิวเตอร์",
+      "w.gh.draft": "ฉบับร่าง",
+      "w.gh.approved": "อนุมัติแล้ว",
+      "w.gh.changes": "ขอให้แก้ไข"
+    }
+  },
+  "uk": {
+    "strings": {
+      "w.gh.reviews": "На рев'ю",
+      "w.gh.mine": "Ваші PR",
+      "w.gh.allClear": "Усе гаразд",
+      "w.gh.setup": "Увійдіть у GitHub на комп'ютері",
+      "w.gh.draft": "Чернетка",
+      "w.gh.approved": "Схвалено",
+      "w.gh.changes": "Потрібні зміни"
+    }
+  },
+  "hi": {
+    "strings": {
+      "w.gh.reviews": "समीक्षा हेतु",
+      "w.gh.mine": "आपके PR",
+      "w.gh.allClear": "सब ठीक है",
+      "w.gh.setup": "कंप्यूटर पर GitHub में साइन इन करें",
+      "w.gh.draft": "ड्राफ़्ट",
+      "w.gh.approved": "स्वीकृत",
+      "w.gh.changes": "बदलाव माँगे गए"
+    }
+  },
+  "cs": {
+    "strings": {
+      "w.gh.reviews": "K revizi",
+      "w.gh.mine": "Vaše PR",
+      "w.gh.allClear": "Vše v pořádku",
+      "w.gh.setup": "Přihlaste se na počítači do GitHubu",
+      "w.gh.draft": "Koncept",
+      "w.gh.approved": "Schváleno",
+      "w.gh.changes": "Požadovány změny"
+    }
+  },
+  "ar": {
+    "strings": {
+      "w.gh.reviews": "للمراجعة",
+      "w.gh.mine": "طلبات الدمج الخاصة بك",
+      "w.gh.allClear": "كل شيء على ما يرام",
+      "w.gh.setup": "سجّل الدخول إلى GitHub على الكمبيوتر",
+      "w.gh.draft": "مسودة",
+      "w.gh.approved": "تمت الموافقة",
+      "w.gh.changes": "مطلوب تعديلات"
+    }
+  },
+  "zh-Hant": {
+    "strings": {
+      "w.gh.reviews": "待審查",
+      "w.gh.mine": "你的 PR",
+      "w.gh.allClear": "一切正常",
+      "w.gh.setup": "在電腦上登入 GitHub",
+      "w.gh.draft": "草稿",
+      "w.gh.approved": "已核准",
+      "w.gh.changes": "需要修改"
+    }
+  }
+}));

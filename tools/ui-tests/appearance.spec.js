@@ -201,6 +201,7 @@ test('page and widget appearance editors preserve their own saved overrides',asy
   await show(page,{display:{appearance:{style:'cards',radius:24}}});
   await page.setViewportSize({width:1280,height:1000});await page.goto('/settings/#pages');
   const pageEditor=page.locator('details[aria-label="Page appearance"]');
+  await page.locator('#peTabs [data-tab="page"]').click(); // the page's own look is on the Page tab beside the layout
   await pageEditor.locator('summary').click();
   await pageEditor.getByRole('combobox',{name:'Surface style',exact:true}).selectOption('seamless');
   await page.locator('.wb').first().click();

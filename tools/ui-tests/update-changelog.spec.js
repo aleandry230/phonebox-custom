@@ -4,7 +4,7 @@ const { test, expect } = require('@playwright/test');
 // The notes come from the internet, so the dialog builds them from text nodes; only https links become links.
 async function open(page, answer) {
   await page.goto('/settings/#general');
-  await expect(page.locator('#save')).toBeVisible();
+  await expect(page.locator('#save')).toHaveCount(1); // Save sits in the bar that shows only while something is unsaved
   if (answer) {
     await page.evaluate((answer) => {
       const original = window.fetch;

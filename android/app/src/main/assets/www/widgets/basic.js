@@ -1411,64 +1411,137 @@ W['llama-swap'] = {
   },
 };
 
+// custom: github widgets. Three counts in big thin numerals (to review, your pull requests, unread notifications), then
+// the lists under them in the room the card has: one row per pull request with its CI dot, title, repository, age and
+// state. Nothing waiting is a calm "All clear"; no GitHub sign-in on the computer is a hint, not an error. How much
+// shows follows the card's size (style.css, "custom: github widgets"); rows that don't fit are left out whole.
 W.github = {
   needs: ['work'],
   create(box, { o }) {
     box.style.setProperty('--c', '#c9d1d9');
-    const user = h('span', 'w-sum'), bell = h('span', 'gh-bell');
-    const rc = h('b'), mc = h('b'), rev = h('div', 'gh-list'), mine = h('div', 'gh-list'), err = h('div', 'gh-err', tp('Waiting for GitHub data…'));
-    // the unread notifications themselves (the bell only counts them)
-    const nc = h('b'), notes = h('div', 'gh-list'), noteSec = h('div', 'gh-sec', h('span', null, t('w.gh.notifications')), nc);
-    noteSec.style.display = notes.style.display = 'none'; // until an update has notification rows to show
-    const noteIcon = { PullRequest: '⤴', Issue: '◉', Release: '🏷', CheckSuite: '⚙', Discussion: '💬', Commit: '•' };
+    const SETUP_CMD = 'gh auth login'; // a command, never translated
+    const stat = (cls, label) => { const n = h('b', 'gh-n', '0'); return [h('div', 'gh-stat ' + cls, n, h('span', 'gh-k', label)), n]; };
+    const [revStat, rc] = stat('gh-s-rev', t('w.gh.reviews'));
+    const [mineStat, mc] = stat('gh-s-mine', t('w.gh.mine'));
+    const [noteStat, nc] = stat('gh-s-note gh-bell', t('w.gh.notifications'));
+    const user = h('span', 'gh-user');
+    const group = (cls, label) => {
+      const more = h('span', 'gh-more'), list = h('div', 'gh-list');
+      const el = h('section', 'gh-group ' + cls, h('div', 'gh-sec', h('span', null, label), more), list);
+      return { el, list, more };
+    };
+    // the notifications come first in the markup and last on screen (CSS order): reading order stays as it always was
+    const groups = [group('gh-g-note', t('w.gh.notifications')), group('gh-g-rev', t('w.gh.reviews')), group('gh-g-mine', t('w.gh.mine'))];
+    const [noteG, revG, mineG] = groups;
+    const body = h('div', 'gh-body', ...groups.map((g) => g.el));
+    const calmTitle = h('div', 'gh-calm-t'), calmSub = h('div', 'gh-calm-s');
+    const calm = h('div', 'gh-calm', h('span', 'gh-ring'), calmTitle, calmSub);
+    const err = h('div', 'gh-err');
+    const inner = h('div', 'gh-in', h('div', 'w-head gh-head', h('span', 's-label', 'GitHub'), user),
+      h('div', 'gh-stats', revStat, mineStat, noteStat), body, calm, err);
+    box.append(inner);
+
+    const age = (ms) => {
+      const el = h('time', 'gh-ago', shortDur(Math.max(0, Date.now() - ms)));
+      el.dateTime = new Date(ms).toISOString();
+      return el;
+    };
+    // a tap opens the pull request on the phone; only the app can (a browser panel has no bridge), and the address is
+    // built by the app from the repository and number
+    const linkify = (row, repo, number) => {
+      if (!bridge?.openGitHubPullRequest || PREVIEW || !repo || !(number > 0)) return row;
+      const open = () => { haptic(); bridge.openGitHubPullRequest(repo, number); };
+      row.classList.add('link');
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+      row.addEventListener('click', open);
+      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      return row;
+    };
+    const ref = (repo, number) => h('span', 'rp', h('span', 'gh-repo', repo.split('/')[1] || repo), number > 0 ? h('span', 'gh-num', '#' + number) : null);
+    const meta = (...parts) => h('span', 'gh-meta', ...parts.filter(Boolean)); // the dots between are CSS: a part hidden takes its dot
+    const STATE = { draft: 'w.gh.draft', APPROVED: 'w.gh.approved', CHANGES_REQUESTED: 'w.gh.changes' };
+    const prItem = (p, mine) => {
+      const state = p.draft ? 'draft' : mine && STATE[p.review] ? p.review : '';
+      return linkify(h('div', 'gh-pr' + (p.draft ? ' draft' : ''),
+        h('span', 'ci ' + (mine ? p.ci || 'none' : 'ask')),
+        h('span', 'gh-main', h('span', 'tt', p.title), meta(ref(p.repo, p.number), !mine && p.author ? h('span', 'gh-by', p.author) : null, p.updated > 0 ? age(p.updated) : null)),
+        state ? h('span', 'rv ' + state, t(STATE[state])) : null), p.repo, p.number);
+    };
     // GitHub's reason codes, each with its own label; a reason GitHub adds later shows nothing rather than English
     const noteReason = { assign: 'assign', author: 'author', comment: 'comment', ci_activity: 'ci', invitation: 'invitation',
       manual: 'manual', mention: 'mention', team_mention: 'teamMention', review_requested: 'review', approval_requested: 'approval',
       security_alert: 'security', state_change: 'stateChange', subscribed: 'subscribed' };
-    const noteRow = (n) => {
-      const row = h('div', 'gh-pr', h('span', 'ci none', noteIcon[n.type] || '•'),
-        h('span', 'rp', (n.repo.split('/')[1] || n.repo) + (n.number > 0 ? '#' + n.number : '')), h('span', 'tt', n.title));
-      if (noteReason[n.reason]) row.appendChild(h('span', 'rv', t('w.gh.reason.' + noteReason[n.reason])));
-      if (n.updated > 0) { // when it last changed; nothing without a valid time
-        const at = new Date(n.updated);
-        const time = h('time', 'gh-ago', shortDur(Math.max(0, Date.now() - n.updated)));
-        time.dateTime = at.toISOString();
-        row.appendChild(time);
-      }
-      if (n.type === 'PullRequest' && n.number > 0 && bridge?.openGitHubPullRequest && !PREVIEW) {
-        row.classList.add('link');
-        row.addEventListener('click', () => { haptic(); bridge.openGitHubPullRequest(n.repo, n.number); });
-      }
-      return row;
+    const noteItem = (n) => {
+      const row = h('div', 'gh-pr gh-note', h('span', 'ci note'),
+        h('span', 'gh-main', h('span', 'tt', n.title), meta(ref(n.repo, n.number), n.updated > 0 ? age(n.updated) : null)),
+        noteReason[n.reason] ? h('span', 'rv', t('w.gh.reason.' + noteReason[n.reason])) : null);
+      return n.type === 'PullRequest' ? linkify(row, n.repo, n.number) : row;
     };
-    box.append(h('div', 'w-head', h('span', 's-label', 'GitHub'), user, bell),
-      noteSec, notes,
-      h('div', 'gh-sec', h('span', null, tp('Review requests')), rc), rev,
-      h('div', 'gh-sec', h('span', null, tp('My pull requests')), mc), mine, err);
-    return {
-      update() {
-        const g = D.work?.github;
-        if (!g) return;
-        // the list is the widget's own option (off by default); the agent sends no titles while no widget asks for them
-        const items = o?.notifications === true ? g.notificationItems || [] : [];
-        // notifications get up to half the rows, and only rows the two pull request lists (one row each at least) leave
-        // over: a short widget shows no notification rows rather than clipping its pull requests
-        const withNotes = Math.floor((box.clientHeight - 118) / 25);
-        const nNotes = items.length ? Math.max(0, Math.min(items.length, Math.floor(withNotes / 2), withNotes - 2)) : 0;
-        noteSec.style.display = notes.style.display = nNotes ? '' : 'none';
-        const rows = nNotes ? withNotes - nNotes : Math.max(1, Math.floor((box.clientHeight - 90) / 25));
-        nc.textContent = g.notifications >= 50 ? '50+' : g.notifications;
-        notes.replaceChildren(...items.slice(0, nNotes).map(noteRow));
-        user.textContent = g.user ? '@' + g.user : '';
-        bell.replaceChildren(rich(`🔔 ${g.notifications >= 50 ? '50+' : g.notifications}`));
-        rc.textContent = g.reviewRequests.length;
-        mc.textContent = g.myPrs.length;
-        const nRev = Math.min(g.reviewRequests.length || 1, Math.max(1, Math.floor(rows / 2)));
-        rev.replaceChildren(...(g.reviewRequests.length ? g.reviewRequests.slice(0, nRev).map((p) => prRow(p, false)) : [h('div', 'gh-pr', t('w.noReviews'))]));
-        mine.replaceChildren(...(g.myPrs.length ? g.myPrs.slice(0, Math.max(1, rows - nRev)).map((p) => prRow(p, true)) : [h('div', 'gh-pr', t('w.noPrs'))]));
-        err.textContent = g.error ? 'GitHub: ' + g.error : '';
-      },
+
+    /** Leaves out whole rows until nothing reaches past the lists: always from the longest list (the notifications
+     *  first on a tie, the review requests last), never a list's last row; then the notifications altogether. */
+    const fit = () => {
+      const shown = groups.filter((g) => !g.el.hidden);
+      for (const g of shown) for (const r of g.list.children) r.hidden = false;
+      const vis = (g) => [...g.list.children].filter((r) => !r.hidden);
+      const bottom = () => body.getBoundingClientRect().bottom + 1;
+      const over = (g) => vis(g).some((r) => r.getBoundingClientRect().bottom > bottom());
+      for (let guard = 0; guard < 60 && body.offsetParent && shown.some(over); guard++) {
+        // side by side (a wide card) each column overflows alone; stacked, the longest list gives a row
+        const pool = shown.filter((g) => !g.el.hidden && vis(g).length > 1 && (body.classList.contains('gh-cols') ? over(g) : true));
+        if (!pool.length) {
+          if (!noteG.el.hidden && shown.length > 1) { noteG.el.hidden = true; continue; }
+          break;
+        }
+        const g = pool.reduce((a, b) => (vis(b).length > vis(a).length ? b : a));
+        vis(g).at(-1).hidden = true;
+      }
+      for (const g of groups) { const left = g.list.children.length - vis(g).length; g.more.textContent = left > 0 ? '+' + left : ''; }
     };
+    let lastKey = '';
+    const render = () => {
+      const g = D.work?.github;
+      if (!g) {
+        box.className = box.className.replace(/\bgh-st-\w+/g, '') + ' gh-st-wait';
+        calmTitle.textContent = tp('Waiting for GitHub data…');
+        calmSub.textContent = '';
+        return;
+      }
+      // the list is the widget's own option (off by default); the agent sends no titles while no widget asks for them
+      const notes = o?.notifications === true ? g.notificationItems || [] : [];
+      const key = JSON.stringify([g.user, g.error, g.notifications, g.reviewRequests, g.myPrs, notes, Math.floor(Date.now() / 60_000)]);
+      if (key === lastKey) return;
+      lastKey = key;
+      const revs = g.reviewRequests || [], mine = g.myPrs || [];
+      // never signed in (no gh, or gh without an account): what to do on the computer, not a red error
+      const setup = !g.user && !!g.error && !revs.length && !mine.length;
+      const clear = !setup && !revs.length && !mine.length && !notes.length;
+      const st = setup ? 'setup' : clear ? (g.notifications > 0 ? 'clear' : 'calm') : 'list';
+      box.className = box.className.replace(/\bgh-st-\w+/g, '').trim() + ' gh-st-' + st;
+      user.textContent = g.user ? '@' + g.user : '';
+      rc.textContent = revs.length;
+      mc.textContent = mine.length;
+      nc.textContent = g.notifications >= 50 ? '50+' : g.notifications || 0;
+      revStat.classList.toggle('zero', !revs.length);
+      mineStat.classList.toggle('zero', !mine.length);
+      noteStat.classList.toggle('zero', !g.notifications);
+      mineStat.classList.toggle('fail', mine.some((p) => p.ci === 'FAILURE' || p.ci === 'ERROR'));
+      revG.list.replaceChildren(...revs.map((p) => prItem(p, false)));
+      mineG.list.replaceChildren(...mine.map((p) => prItem(p, true)));
+      noteG.list.replaceChildren(...notes.map(noteItem));
+      for (const x of groups) x.el.hidden = !x.list.children.length;
+      calmTitle.textContent = setup ? t('w.gh.setup') : clear ? t('w.gh.allClear') : '';
+      // gh's own words only when they say something else than the command already shown
+      calmSub.replaceChildren(...(setup ? [h('code', 'gh-cmd', SETUP_CMD), g.error.includes(SETUP_CMD) ? null : h('span', 'gh-why', g.error)].filter(Boolean) : []));
+      err.textContent = g.error && !setup ? 'GitHub: ' + g.error : '';
+      fit();
+    };
+    // side by side or stacked is the stylesheet's call; the fit asks which it is
+    const cols = () => body.classList.toggle('gh-cols', getComputedStyle(body).gridAutoFlow.startsWith('column'));
+    const watch = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { cols(); fit(); }) : null;
+    watch?.observe(box);
+    return { update() { cols(); render(); }, destroy() { watch?.disconnect(); } };
   },
 };
 

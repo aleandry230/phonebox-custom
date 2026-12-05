@@ -29,7 +29,10 @@ function change(n, text) {
   return el;
 }
 
-function row(name, r, o) {
+// custom: github widgets. A big total over the rows when two or more repositories have a count, each row with a hairline
+// bar (its share of the biggest count) and its changes; the biggest repository stands out. One repository alone is
+// drawn large instead (style.css, "custom: github widgets").
+function row(name, r, o, max) {
   const slash = name.indexOf('/');
   const label = h('span', 'gs-name', h('span', 'gs-owner', name.slice(0, slash + 1)), h('b', null, name.slice(slash + 1)));
   label.dir = 'ltr';
@@ -37,6 +40,11 @@ function row(name, r, o) {
   if (r?.stars != null) head.append(h('span', 'gs-count', h('span', 'gs-star', '★'), count(r.stars)));
   const parts = [head];
   if (!name.includes('/')) return h('div', 'gs-row', head);
+  if (r?.stars != null && max > 0) {
+    const fill = h('i');
+    fill.style.transform = `scaleX(${Math.max(0.02, r.stars / max)})`;
+    parts.push(h('div', 'gs-bar', fill));
+  }
   if (r?.error && (r.stars == null || r.error !== 'network')) {
     parts.push(h('div', 'gs-err', t(ERRORS[r.error] || 'w.ghstars.other')));
   } else if (r?.stars == null) {
@@ -67,10 +75,10 @@ W['github-stars'] = {
     const wanted = listed.map((x) => ({ text: x, name: repoName(x) }))
       .filter((x) => !x.name || !seen.has(x.name.toLowerCase()) && seen.add(x.name.toLowerCase()));
     let data = null, failed = false, lastKey = '', list = null;
-    const title = h('div', 'w-title', t('w.ghstars.title'), h('span', 'w-sub', ''));
-    box.append(title);
+    const mini = h('span', 'gs-mini');
+    const title = h('div', 'w-title', t('w.ghstars.title'), mini, h('span', 'w-sub', ''));
     const body = h('div', 'gs-body');
-    box.append(body);
+    box.append(h('div', 'gs-in' + (wanted.length === 1 ? ' gs-one' : ''), title, body));
     const load = () => api('/github-stars', 'GET', 8000).then((r) => { data = r; failed = false; }, () => { failed = true; return false; });
     const render = () => {
       const key = JSON.stringify([data?.repos, failed, o.changes]);
@@ -79,10 +87,35 @@ W['github-stars'] = {
       if (!wanted.length) { body.replaceChildren(h('div', 'empty', t('w.ghstars.none'))); return; }
       if (!data) { body.replaceChildren(h('div', 'empty', t(failed ? 'w.unavailable' : 'w.loading'))); return; }
       const byName = new Map((data.repos || []).map((r) => [String(r.repo).toLowerCase(), r]));
-      list = h('div', 'gs-list', ...wanted.map((x) => x.name
-        ? row(x.name, byName.get(x.name.toLowerCase()), o)
-        : h('div', 'gs-row', h('div', 'gs-head', h('span', 'gs-name', x.text)), h('div', 'gs-err', t('w.ghstars.invalid')))));
-      body.replaceChildren(list);
+      const known = wanted.map((x) => x.name && byName.get(x.name.toLowerCase())).filter((r) => r?.stars != null);
+      const max = known.length > 1 ? Math.max(...known.map((r) => r.stars)) : 0;
+      let top = known.length > 1;
+      list = h('div', 'gs-list' + (wanted.length === 1 ? ' gs-solo' : ''), ...wanted.map((x) => {
+        if (!x.name) return h('div', 'gs-row', h('div', 'gs-head', h('span', 'gs-name', x.text)), h('div', 'gs-err', t('w.ghstars.invalid')));
+        const r = byName.get(x.name.toLowerCase()), el = row(x.name, r, o, max);
+        if (top && r?.stars === max) { el.classList.add('gs-top'); top = false; } // the first of equals only
+        return el;
+      }));
+      // the total, large, once two counts can be added up; with the changes summed when the rows have them
+      let hero = null;
+      const total = known.reduce((a, r) => a + r.stars, 0);
+      mini.textContent = known.length > 1 ? '★ ' + count(total) : '';
+      if (known.length > 1) {
+        const trend = [];
+        const days = known.filter((r) => r.today != null);
+        const weeks = known.filter((r) => r.week != null);
+        if (o.changes !== false && days.length) {
+          const n = days.reduce((a, r) => a + r.today, 0);
+          trend.push(h('span', 'gs-delta ' + (n > 0 ? 'up' : n < 0 ? 'down' : 'flat'), t('w.ghstars.today', { n: signed(n) })));
+        }
+        // summed only over the same span: rows whose oldest count is not as old say nothing about a week
+        if (o.changes !== false && weeks.length && weeks.every((r) => r.weekDays === weeks[0].weekDays)) {
+          const n = weeks.reduce((a, r) => a + r.week, 0);
+          trend.push(h('span', 'gs-delta ' + (n > 0 ? 'up' : n < 0 ? 'down' : 'flat'), t('w.ghstars.days', { n: signed(n), d: weeks[0].weekDays })));
+        }
+        hero = h('div', 'gs-hero', h('div', 'gs-total', h('span', 'gs-star', '★'), h('b', null, count(total))), trend.length ? h('div', 'gs-trend', ...trend) : null);
+      }
+      body.replaceChildren(...(hero ? [hero] : []), list);
       const updated = Math.max(0, ...(data.repos || []).map((r) => r.updated || 0));
       title.querySelector('.w-sub').textContent = updated ? fmtHM(new Date(updated)) : '';
       fit(list);
