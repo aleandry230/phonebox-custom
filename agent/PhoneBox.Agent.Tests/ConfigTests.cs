@@ -1115,23 +1115,19 @@ public class ConfigConcurrencyTests
         {
             Assert.Equal("auto", s.Get().Display.Language);
 
-            Assert.Null(s.Save("""{"display":{"language":"tr"}}"""));
-            Assert.Equal("tr", s.Get().Display.Language);
+            Assert.Null(s.Save("""{"display":{"language":"it"}}"""));
+            Assert.Equal("it", s.Get().Display.Language);
             var pub = JsonSerializer.Serialize(s.Get().ToPublic(), ConfigStore.WriteOpts);
             using var doc = JsonDocument.Parse(pub);
-            Assert.Equal("tr", doc.RootElement.GetProperty("display").GetProperty("language").GetString());
+            Assert.Equal("it", doc.RootElement.GetProperty("display").GetProperty("language").GetString());
         }
         finally { File.Delete(path); File.Delete(path + ".bak"); }
     }
 
     [Theory]
-    [InlineData("\"TR\"", "tr")]       // any case
-    [InlineData("\" de \"", "de")]     // stray spaces
-    [InlineData("\"vi\"", "vi")]       // added after the list was first written (#177)
-    [InlineData("\"pt-BR\"", "pt-BR")] // distinct from pt; casing must survive the round trip, i18n.js looks it up by exact code
-    [InlineData("\"pt-br\"", "pt-BR")] // any case still normalizes to the canonical pt-BR, not a lowercase copy
-    [InlineData("\"zh-hant\"", "zh-Hant")]
-    [InlineData("\"AR\"", "ar")]
+    [InlineData("\"IT\"", "it")]       // any case
+    [InlineData("\" en \"", "en")]     // stray spaces
+    [InlineData("\"de\"", "auto")]     // a language that was dropped from the fork
     [InlineData("\"xx\"", "auto")]     // a language PhoneBox does not have
     [InlineData("null", "auto")]
     [InlineData("\"\"", "auto")]

@@ -122,7 +122,7 @@ test('Discord quick view hides Open in Discord when Control is off and shows emp
 });
 
 test('Discord quick view uses self flag for nicknamed own messages, whole-word mentions, and localized relative time', async ({ page }) => {
-  await show(page, [chat('c', 0, 0, 6, 4, { control: false })], { display: { language: 'de' } });
+  await show(page, [chat('c', 0, 0, 6, 4, { control: false })], { display: { language: 'it' } });
   const box = page.locator('.w-discord-chat');
   await expect(box.locator('.dcq-msg').first()).toBeVisible();
 
@@ -168,7 +168,7 @@ test('Discord quick view uses self flag for nicknamed own messages, whole-word m
   await expect(box.locator('.dcq-msg').first()).toContainText('hello @alan', { timeout: 8000 });
   await expect(box.locator('.dcq-msg.mention')).toHaveCount(0);
   await expect(box.locator('.dcq-pill')).toHaveCount(0);
-  await expect(box.locator('.dcq-time').first()).toContainText('vor');
+  await expect(box.locator('.dcq-time').first()).toContainText(' fa');
 
   // Own message with server nickname does not trigger unread badge
   await page.evaluate(() => window.__setStage(1));
@@ -293,7 +293,7 @@ test('clear state is isolated per page when two pages reuse the same widget ID',
 
 test('Discord ping ticker drops stale pings, uses localized DM badge, ignores non-word @, and keeps text visible with long names', async ({ page }) => {
   await page.setViewportSize({ width: 780, height: 360 });
-  await show(page, [pings('p', 0, 0, 12, 1, { autoHide: false, text: true })], { display: { language: 'de' } });
+  await show(page, [pings('p', 0, 0, 12, 1, { autoHide: false, text: true })], { display: { language: 'it' } });
   const box = page.locator('.w-discord-pings');
   await expect(box.locator('.dcp-who')).toBeVisible();
 
@@ -329,7 +329,7 @@ test('Discord ping ticker drops stale pings, uses localized DM badge, ignores no
   // Only 1 active item (5h-old ping dropped), German DM badge ("DN 1"), and NOT flagged as mention
   await expect(box.locator('.dcp-msg')).toContainText('foo@al.com', { timeout: 5000 });
   await expect(box).toHaveClass(/\bdcp-dm\b/);
-  await expect(box.locator('.dcp-badge')).toContainText('DN 1');
+  await expect(box.locator('.dcp-badge')).toContainText('MD 1');
   await expect(box.locator('.dcp-idx')).toHaveCount(0);
 
   // Long author/channel names still leave room for message text when text is enabled

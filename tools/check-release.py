@@ -42,12 +42,11 @@ def check_languages():
     config = (agent / 'Config.cs').read_text(encoding='utf-8')
     saved_codes = re.search(r'Languages = \[([^\]]+)\]', config)[1]
     assert set(re.findall(r'"([\w-]+)"', saved_codes)) == codes | {'auto'}
-    culture = {code: 'zh-Hans' if code == 'zh' else code for code in codes}
     android_config = ET.parse(res / 'xml/locales_config.xml').getroot()
-    assert {n.attrib['{http://schemas.android.com/apk/res/android}name'] for n in android_config} == set(culture.values())
+    assert {n.attrib['{http://schemas.android.com/apk/res/android}name'] for n in android_config} == codes
     csproj = (agent / 'PhoneBox.Agent.csproj').read_text(encoding='utf-8')
     windows_codes = re.findall(r'<SatelliteResourceLanguages>(.*?)</SatelliteResourceLanguages>', csproj)[-1]
-    assert set(windows_codes.split(';')) == set(culture.values())
+    assert set(windows_codes.split(';')) == codes
 
     def values(file, element, child=None):
         return {n.attrib['name']: n.text if child is None else n.findtext(child)
@@ -62,11 +61,9 @@ def check_languages():
 
     android = values(res / 'values/strings.xml', 'string')
     windows = values(agent / 'TrayStrings.resx', 'data', 'value')
-    android_folders = {'id': 'in', 'pt-BR': 'b+pt+BR', 'zh-Hant': 'zh-rTW'}
     for code in sorted(codes - {'en'}):
-        folder = android_folders.get(code, code)
-        android_strings = values(res / f'values-{folder}/strings.xml', 'string')
-        tray_strings = values(agent / f'TrayStrings.{culture[code]}.resx', 'data', 'value')
+        android_strings = values(res / f'values-{code}/strings.xml', 'string')
+        tray_strings = values(agent / f'TrayStrings.{code}.resx', 'data', 'value')
         check_placeholders(android, android_strings, r'%[0-9]+\$[sd]', code)
         check_placeholders(windows, tray_strings, r'\{[0-9]+\}', code)
 

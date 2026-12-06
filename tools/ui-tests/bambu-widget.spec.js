@@ -48,10 +48,10 @@ test('the printer option shows one printer, and the options hide the file name a
 });
 
 test('it speaks the panel language', async ({ page }) => {
-  await open(page, config({}, { language: 'tr' }));
-  await expect(cards(page).nth(0).locator('.bb-status')).toHaveText('Yazdırıyor · 42%');
-  await expect(cards(page).nth(0).locator('.bb-info')).toHaveText(/^Katman 118\/284/);
-  await expect(cards(page).nth(1).locator('.bb-status')).toHaveText('Bitti');
+  await open(page, config({}, { language: 'it' }));
+  await expect(cards(page).nth(0).locator('.bb-status')).toHaveText('In stampa · 42%');
+  await expect(cards(page).nth(0).locator('.bb-info')).toHaveText(/^Strato 118\/284/);
+  await expect(cards(page).nth(1).locator('.bb-status')).toHaveText('Completata');
 });
 
 test('a changed certificate and another failure of the secure connection get their own lines', async ({ page }) => {

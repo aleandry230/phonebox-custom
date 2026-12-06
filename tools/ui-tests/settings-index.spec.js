@@ -186,13 +186,13 @@ test('a label follows an edit without a reload', async ({ page }) => {
 });
 
 test('a locale that has no translation for the new strings keeps the English ones', async ({ page }) => {
-  await seed(page, { ...seeded, display: { language: 'de', theme: 'default' } });
+  await seed(page, { ...seeded, display: { language: 'it', theme: 'default' } });
   await page.goto('/settings/#integrations');
   await settled(page);
   // drop two keys at runtime and draw the rail again: the fallback itself is what this checks
   await page.evaluate(() => {
-    delete window.PhoneBoxI18n.STRINGS.de['s.nav.rules'];
-    delete window.PhoneBoxI18n.STRINGS.de['s.int.search'];
+    delete window.PhoneBoxI18n.STRINGS.it['s.nav.rules'];
+    delete window.PhoneBoxI18n.STRINGS.it['s.int.search'];
     window.PhoneBoxI18n.applyDom();
     buildNav();
   });
@@ -265,18 +265,18 @@ test('a closed entry never states a secret', async ({ page }) => {
   await expect(page.locator('#galGrid .gal-card')).toHaveCount(0);
 });
 
-test('the navigation reads in Arabic and stays inside the window at phone width', async ({ page }) => {
+test('the navigation reads in Italian and stays inside the window at phone width', async ({ page }) => {
   await page.goto('/settings/');
   await page.evaluate(async () => {
     const cfg = await (await fetch('/api/settings')).json();
-    cfg.display = { ...cfg.display, language: 'ar' };
+    cfg.display = { ...cfg.display, language: 'it' };
     await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
   });
   // a page that only changes its hash keeps the document it already has, so the language needs a full load
   await page.reload();
   await page.setViewportSize({ width: 512, height: 720 });
   await page.goto('/settings/#s/device/display');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'it');
   await expect(card(page, 'display')).toBeVisible();
   await expect(page.locator('#subnav h2')).not.toHaveText('');
   for (const box of ['#nav', '#subnav']) {
@@ -429,8 +429,8 @@ test('a language change keeps the scroll and the field', async ({ page }) => {
   await page.evaluate(() => { document.querySelector('#general .card[data-slug="mqtt"] input[data-bind="mqtt.host"]').focus(); window.scrollTo(0, 400); });
   const before = await page.evaluate(() => ({ y: window.scrollY, field: document.activeElement?.dataset?.bind }));
   expect(before.y).toBeGreaterThan(0);
-  await page.locator('#langSel').selectOption('es');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await page.locator('#langSel').selectOption('it');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'it');
   const after = await page.evaluate(() => ({ y: window.scrollY, field: document.activeElement?.dataset?.bind }));
   // translated text is a different length, so the browser's scroll anchoring may adjust the number a little: what
   // this test rules out is the jump to the top

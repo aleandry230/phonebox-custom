@@ -127,15 +127,9 @@ test('with the dock on top the banner sits below it', async ({ page }) => {
   await snap(page, '4-controls-top', { x: 0, y: 0, width: 1176, height: 120 });
 });
 
-test('white theme and right-to-left keep the pill readable', async ({ page }) => {
+test('the white theme keeps the pill readable', async ({ page }) => {
   await show(page);
-  await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
-  await page.locator('#dots .dot').nth(4).click();
-  await page.waitForTimeout(300);
-  const r = await banner(page).boundingBox();
-  expect(Math.abs(r.x + r.width / 2 - 1176 / 2)).toBeLessThan(1.5);
-  await snap(page, '5-rtl-zoom', { x: r.x - 60, y: 0, width: r.width + 120, height: 80 });
-  await page.evaluate(() => { document.documentElement.dir = 'ltr'; document.body.dataset.theme = 'white'; });
+  await page.evaluate(() => { document.body.dataset.theme = 'white'; });
   await page.locator('#dots .dot').nth(1).click();
   await page.waitForTimeout(300);
   const w = await banner(page).boundingBox();

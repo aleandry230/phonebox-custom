@@ -126,13 +126,6 @@ test('bar and hidden modes are unchanged', async ({ page }) => {
   await expect.poll(() => activeDot(page)).toBe(1);
 });
 
-test('right to left: the capsule still lands on the current page', async ({ page }) => {
-  await show(page, { language: 'ar' });
-  await page.locator('#dots .dot').nth(3).click();
-  await expect.poll(() => activeDot(page)).toBe(3);
-  await expect.poll(() => litOn(page, 3)).toBe(true);
-});
-
 // The capsule and the current page's icon share one centre, on every page and at every pixel density (the tablet's is
 // about 2.45): the line icon's text margin once pushed it about 5 px off.
 for (const dpr of [1, 2, 2.45]) {

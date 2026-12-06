@@ -1802,17 +1802,6 @@ body[data-section="pages"] #phone i { position: absolute; margin: 0; transform: 
 <div class="modal" id="modal" hidden><div class="modal-box"><div id="modalBody"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="modalClose" data-i18n="s.cancel">Cancel</button></div></div></div>
 
 <script src="../panel/locale-existing.js"></script>
-<script src="../panel/locale-tr.js"></script>
-<script src="../panel/locale-ja.js"></script>
-<script src="../panel/locale-ko.js"></script>
-<script src="../panel/locale-id.js"></script>
-<script src="../panel/locale-th.js"></script>
-<script src="../panel/locale-uk.js"></script>
-<script src="../panel/locale-hi.js"></script>
-<script src="../panel/locale-cs.js"></script>
-<script src="../panel/locale-ro.js"></script>
-<script src="../panel/locale-ar.js"></script>
-<script src="../panel/locale-zh-Hant.js"></script>
 <script src="../panel/locale-workbuddy.js"></script>
 <script src="../panel/locale-zz-night.js"></script>
 <script src="../panel/locale-zz-prayer.js"></script>
@@ -1836,8 +1825,8 @@ body[data-section="pages"] #phone i { position: absolute; margin: 0; transform: 
 // down the file would be in its temporal dead zone and the whole settings script would stop.
 const t = (k, v) => (window.PhoneBoxI18n ? window.PhoneBoxI18n.t(k, v) : k);
 const tc = (s) => (window.PhoneBoxI18n?.tc ? window.PhoneBoxI18n.tc(s) : s);
-// The rail, Home, the integrations gallery and the pages editor's side panel (round 5). Italian and Vietnamese are complete;
-// every other language falls back to English for these keys until it is translated.
+// The rail, Home, the integrations gallery and the pages editor's side panel (round 5). Italian is complete;
+// English is the fallback.
 (() => {
   const S = window.PhoneBoxI18n?.STRINGS;
   if (!S) return;
@@ -1893,31 +1882,6 @@ const tc = (s) => (window.PhoneBoxI18n?.tc ? window.PhoneBoxI18n.tc(s) : s);
     's.int.desc.cursor': 'Sessioni degli agenti Cursor sul tablet', 's.int.desc.pi': 'Sessioni di Pi sul tablet',
     's.int.desc.gentleShell': 'Sessioni di Gentle Shell sul tablet', 's.int.desc.antigravity': 'Sessioni di Antigravity sul tablet',
     's.int.desc.llamaswap': 'Statistiche dei modelli da un server llama-swap', 's.int.desc.webhooks': 'Invia valori e notifiche da script',
-  });
-  add('vi', {
-    's.nav.home': 'Trang chủ', 's.nav.integrations': 'Tích hợp', 's.nav.display': 'Màn hình', 's.pe.page': 'Trang', 's.sensors.title': 'Cảm biến máy tính',
-    's.home.tablet': 'Máy tính bảng', 's.home.connected': 'Máy tính bảng đã kết nối', 's.home.disconnected': 'Chưa kết nối máy tính bảng',
-    's.home.disconnectedHint': 'Cắm qua USB hoặc ghép nối qua Wi-Fi.', 's.home.open': 'Hiển thị trên máy tính bảng', 's.home.pair': 'Ghép nối thiết bị',
-    's.home.logs': 'Mở nhật ký', 's.home.logFailed': 'Không mở được nhật ký', 's.home.upToDate': 'Đã cập nhật',
-    's.home.updateAvail': 'Đã có phiên bản {v}', 's.home.check': 'Kiểm tra cập nhật', 's.home.goto': 'Đi tới',
-    's.home.pagesSub': 'Sắp xếp các trang của máy tính bảng', 's.home.keysSub': 'Phím cho ứng dụng, lệnh và macro',
-    's.home.rulesSub': 'Những gì bảng điều khiển tự làm', 's.home.intSub': 'Dịch vụ và chương trình đang bật',
-    's.home.displaySub': 'Giao diện, ngôn ngữ và hướng màn hình', 's.home.nightSub': 'Đồng hồ mờ vào ban đêm',
-    's.int.lead': 'Kết nối Deskmate với các dịch vụ và chương trình bạn dùng. Mở một mục để thiết lập.', 's.int.search': 'Tìm tích hợp',
-    's.int.all': 'Tất cả', 's.int.active': 'Đang bật', 's.int.on': 'Đang bật', 's.int.off': 'Tắt', 's.int.err': 'Lỗi', 's.int.empty': 'Không có tích hợp phù hợp',
-    's.int.desc.weather': 'Vị trí và đơn vị cho thời tiết, dự báo và mặt trời', 's.int.desc.ping': 'Độ trễ tới máy chủ và bộ điều hợp mạng được tính',
-    's.int.desc.stocks': 'Mã cổ phiếu cho widget chứng khoán', 's.int.desc.calendars': 'Lịch ICS cho lịch trình và quy tắc lịch',
-    's.int.desc.photos': 'Thư mục hoặc album Immich cho khung ảnh', 's.int.desc.feeds': 'Nguồn RSS và Atom cho widget tin tức',
-    's.int.desc.camera': 'Camera IP (RTSP) cho widget camera', 's.int.desc.lhmHelp': 'Nhiệt độ và số đo GPU từ LibreHardwareMonitor',
-    's.int.desc.ha': 'Đèn, công tắc và cảm biến từ Home Assistant', 's.int.desc.mqtt': 'Máy chủ trung gian cho giá trị và hành động MQTT',
-    's.int.desc.discord': 'Thoại, lượt nhắc và trò chuyện từ Discord', 's.int.desc.steam': 'Trò chơi, bạn bè và thư viện Steam',
-    's.int.desc.slack': 'Lượt nhắc và tin nhắn trực tiếp chưa đọc', 's.int.desc.obs': 'Cảnh, ghi hình và phát trực tiếp trong OBS',
-    's.int.desc.klipper': 'Máy in 3D Klipper trong mạng của bạn', 's.int.desc.bambu': 'Máy in Bambu Lab trong mạng của bạn',
-    's.int.desc.console': 'Phím theo ứng dụng cho widget bảng điều khiển ứng dụng', 's.int.desc.control': 'Bộ trộn âm, đa phương tiện, Spotify, Plex và hành động deck',
-    's.int.desc.approvals': 'Trả lời yêu cầu của Claude, Codex và các agent khác từ máy tính bảng', 's.int.desc.quotas': 'Hạn mức sử dụng các gói AI của bạn',
-    's.int.desc.cursor': 'Phiên agent Cursor trên máy tính bảng', 's.int.desc.pi': 'Phiên Pi trên máy tính bảng',
-    's.int.desc.gentleShell': 'Phiên Gentle Shell trên máy tính bảng', 's.int.desc.antigravity': 'Phiên Antigravity trên máy tính bảng',
-    's.int.desc.llamaswap': 'Thống kê mô hình từ máy chủ llama-swap', 's.int.desc.webhooks': 'Đẩy giá trị và thông báo từ script',
   });
 })();
 let appearancePreviewFrame = null, appearancePreviewReady = false, appearancePreviewObserver = null;

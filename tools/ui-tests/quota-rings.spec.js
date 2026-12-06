@@ -54,7 +54,7 @@ for (const size of [{ width: 780, height: 360 }, { width: 750, height: 420 }]) {
 }
 
 // The Quota ring shows when the limit resets as a clock time in the phone's zone and language, then the time left.
-for (const { language, left } of [{ language: 'en', left: /in 2 h/ }, { language: 'de', left: /in 2/ }]) {
+for (const { language, left } of [{ language: 'en', left: /in 2 h/ }, { language: 'it', left: /2/ }]) {
   test(`the quota ring shows the reset clock time in the phone's zone (${language})`, async ({ browser }) => {
     const context = await browser.newContext({ timezoneId: 'Asia/Kolkata', viewport: { width: 780, height: 360 } });
     const page = await context.newPage();

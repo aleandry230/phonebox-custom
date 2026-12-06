@@ -49,7 +49,6 @@ public sealed class Tray : IHostedService
     private static CultureInfo Culture(ConfigStore config) => config.Get().Display.Language switch
     {
         "auto" => CultureInfo.CurrentUICulture,
-        "zh" => CultureInfo.GetCultureInfo("zh-Hans"),
         var language => CultureInfo.GetCultureInfo(language),
     };
 

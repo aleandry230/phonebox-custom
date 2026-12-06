@@ -1066,20 +1066,16 @@ export function wxLines({ humidity = false } = {}) {
   const desc = wxText(c.weather_code);
   const hi = d.temperature_2m_max ? wxDeg(d.temperature_2m_max[0]) : null;
   const lo = d.temperature_2m_min ? wxDeg(d.temperature_2m_min[0]) : null;
-  // Isolate signed temperatures and arrows without changing the Arabic description.
-  const rtl = document.documentElement.dir === 'rtl';
-  const isolate = (value) => rtl ? '\u2066' + value + '\u2069' : value;
   const apparent = wxDeg(c.apparent_temperature);
-  const feelsLike = t('wx.feelsLike', { deg: apparent })
-    .replace(`\u2068${apparent}\u2069°`, () => isolate(apparent + '°'));
+  const feelsLike = t('wx.feelsLike', { deg: apparent });
   // nothing at all without a value (a forecast cached before the field was asked for), never "--" or NaN
   const rh = c.relative_humidity_2m;
-  const wet = humidity && Number.isFinite(rh) ? ' · ' + isolate(`💧 ${Math.round(rh)}%`) : '';
+  const wet = humidity && Number.isFinite(rh) ? ' · ' + `💧 ${Math.round(rh)}%` : '';
   return {
     icon: wxIcon(c.weather_code, c.is_day),
     temp: wxDeg(c.temperature_2m) + '°',
     desc: `${desc} · ${cfg.weather?.city || ''}`,
-    range: (hi != null ? isolate(`↑${hi}° ↓${lo}°`) + ' · ' : '') + feelsLike + wet,
+    range: (hi != null ? `↑${hi}° ↓${lo}° · ` : '') + feelsLike + wet,
   };
 }
 

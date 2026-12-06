@@ -1089,13 +1089,7 @@ class MainActivity : Activity(), SensorEventListener {
         @JavascriptInterface
         fun setLanguage(key: String, tag: String) {
             if (!ok(key) || !panelLanguageTag.matches(tag)) return
-            val language = when (tag) {
-                "auto" -> null
-                "zh" -> "zh-CN"
-                "zh-Hant" -> "zh-TW"
-                "pt" -> "pt-PT"
-                else -> tag
-            }
+            val language = if (tag == "auto") null else tag
             if (panelPreferences.getString("language", null) != language)
                 panelPreferences.edit().putString("language", language).apply()
         }

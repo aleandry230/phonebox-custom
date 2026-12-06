@@ -122,15 +122,6 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   grid-template-rows: repeat(var(--pb-rows, 6), minmax(0, 1fr));
   gap: 8px;
 }
-/* Widget coordinates are saved from the left edge in both the panel and the editor. */
-/* The pager scrolls by positive offsets (page i at i × width), so it stays left to right as well. */
-[dir="rtl"] #pager { direction: ltr; }
-[dir="rtl"] #pager > .page { direction: rtl; }
-[dir="rtl"] .grid, [dir="rtl"] .ov-map { direction: ltr; }
-[dir="rtl"] .grid > .w { direction: rtl; }
-[dir="rtl"] input[type="range"] { direction: ltr; }
-/* Charts and playback controls use physical x coordinates; command output keeps its terminal order. */
-[dir="rtl"] :where(canvas, .bar, .times, .track, .deck-meter, .cmd-o, .fh-days) { direction: ltr; unicode-bidi: isolate; }
 .w { position: relative; min-width: 0; min-height: 0; overflow: hidden; container-type: size; }
 /* --card-line, --card-r and --card-shadow are set by a theme (the default one below); unset, a card keeps its old frame */
 .card { background: var(--card); border: 1px solid var(--card-line, var(--line)); border-radius: var(--card-r, clamp(10px, 7cqmin, 20px)); box-shadow: var(--card-shadow, none); }
@@ -411,13 +402,9 @@ body.night #navCard, body.night #navChip { display: none; }
   line-height: .95; letter-spacing: -0.04em; margin-inline-start: -.03em;
   display: flex; align-items: flex-start;
 }
-[dir="rtl"] .w-clock > .clock { justify-content: flex-end; margin-inline-start: 0; }
 .w-clock.clock-centered > .clock { justify-content: center; margin-inline-start: 0; }
-/* Keep the time in reading order while the date and labels inherit the interface direction. */
-[dir="rtl"] .clock, [dir="rtl"] #nClock { direction: ltr; unicode-bidi: isolate; }
 @supports (font-size: 1cqh) {
   .clock { font-size: min(calc(var(--tf, .6) * 100cqh), 30cqw); }
-  [dir="rtl"] .clock { font-size: min(calc(var(--tf, .6) * 100cqh), 25cqw); }
 }
 .clock .colon { opacity: .55; margin: 0 .01em; }
 .clock .colon.dim { opacity: .2; }
@@ -565,13 +552,6 @@ body.offline .w-media.phone-song .offline-msg { display: none; }
 @container (max-width: 224px) { .w-media .vol { display: none; } }
 @container (min-height: 230px) and (min-width: 420px) { .w-media .ic.play { width: 62px; height: 62px; } .w-media .ic { width: 52px; height: 52px; } }
 
-/* Preserve physical transport order and isolate measurements from surrounding RTL labels. */
-[dir="rtl"] :where(.m-controls, .t-val, .g-val, .s-main, .s-main .multi b, .gd-big, .m-row > span:last-child, .wx-temp, .fc-v, .wc-t) {
-  direction: ltr;
-  unicode-bidi: isolate;
-}
-[dir="rtl"] :is(.t-val, .gd-temp) { text-align: right; }
-[dir="rtl"] .s-main { justify-content: flex-end; }
 
 /* ---------- metric tile ---------- */
 .w-stat { padding: clamp(5px, 9cqh, 10px) clamp(8px, 6cqw, 12px); }
@@ -2043,7 +2023,6 @@ body[data-theme="white"] .gs-star { color: #8a5a00; }
 .w-github-stars .gs-bar { position: relative; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--text) 7%, transparent); overflow: hidden; }
 .w-github-stars .gs-bar:last-child { grid-column: 1 / -1; }
 .w-github-stars .gs-bar i { position: absolute; inset: 0; border-radius: inherit; transform-origin: 0 50%; background: color-mix(in srgb, var(--text) 30%, transparent); }
-[dir="rtl"] .w-github-stars .gs-bar i { transform-origin: 100% 50%; }
 .w-github-stars .gs-changes { gap: 12px; flex-wrap: nowrap; font-size: 12px; }
 .w-github-stars .gs-err { font-size: 12px; }
 /* the biggest repository: its name bright, its bar gold */
@@ -3727,7 +3706,6 @@ body.controls-top #dots:not(.pagebar):not(.dots-vertical) { top: calc(4px + env(
   display: block; position: absolute; left: 0; top: 0; width: var(--dw); height: var(--dock-h); pointer-events: none;
   transform: translateX(calc(var(--cur, 0) * var(--dw))); transition: transform .42s cubic-bezier(.22, 1, .36, 1);
 }
-[dir="rtl"] #dots:not(.pagebar):not(.dots-vertical) .dock-ind { left: auto; right: 0; transform: translateX(calc(var(--cur, 0) * var(--dw) * -1)); }
 #dots:not(.pagebar):not(.dots-vertical) .dock-ind::before {
   content: ''; position: absolute; inset: 3px; border-radius: 999px; background: rgba(var(--ambient), .22);
   box-shadow: inset 0 0 0 1px rgba(var(--ambient), .55), 0 0 16px -4px rgba(var(--ambient), .55);

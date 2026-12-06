@@ -15,7 +15,7 @@ android {
 
     defaultConfig {
         applicationId = "net.oxog.phonebox.deskpanel"
-        minSdk = 21 // Android 5.0; see CONTRIBUTING.md before changing it
+        minSdk = 21 // Android 5.0
         targetSdk = 35
         versionCode = 66
         versionName = "0.10.12"

@@ -39,9 +39,8 @@ With the switch off the file is not opened and the card is not drawn.
 A row that is busy or unknown — for example, a chat whose status file does not say it has finished — does **not**
 show a finish or failed toast. The toast only fires when the WorkBuddy file carries a `status` or `outcome` of
 `completed`, `stopped` or `failed`. With WorkBuddy 5.11.3's files those fields are not written, so the rows say
-honestly that they are busy or unknown, and reliable finish detection has its own line on the
-[roadmap](ROADMAP.md#contributions-in-progress). When WorkBuddy writes such a state, the toast can fire from it without
-a second source of truth.
+honestly that they are busy or unknown; reliable finish detection is still open. When WorkBuddy writes such a state,
+the toast can fire from it without a second source of truth.
 
 ## What it does not do
 

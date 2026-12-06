@@ -112,11 +112,11 @@ test('a row that does not fit is left out whole, the temperatures first', async 
 });
 
 test('it speaks the panel language', async ({ page }) => {
-  await open(page, config(big(), { language: 'tr' }));
+  await open(page, config(big(), { language: 'it' }));
   const all = page.locator('.w-klipper .kp-card');
-  await expect(all.nth(0).locator('.kp-status')).toHaveText('Yazdırıyor · 37%');
-  await expect(all.nth(0).locator('.kp-info')).toHaveText(/^Katman 77\/208/);
-  await expect(all.nth(1).locator('.kp-status')).toHaveText('Bitti');
+  await expect(all.nth(0).locator('.kp-status')).toHaveText('In stampa · 37%');
+  await expect(all.nth(0).locator('.kp-info')).toHaveText(/^Strato 77\/208/);
+  await expect(all.nth(1).locator('.kp-status')).toHaveText('Completata');
 });
 
 test('the widget follows the saved settings: off, and printers renamed', async ({ page }) => {

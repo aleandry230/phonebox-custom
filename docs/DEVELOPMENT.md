@@ -30,8 +30,6 @@ flowchart LR
 
 ## Development
 
-Contributions are welcome: read [CONTRIBUTING.md](../CONTRIBUTING.md) first (scope, the security model, privacy and tests).
-
 Use the .NET 10 SDK for the agent, JDK 17 and Android SDK Platform 35 for Android builds, and Python 3 plus
 Node.js 22 for the browser tooling. The Gradle wrapper downloads Gradle automatically.
 
@@ -158,11 +156,8 @@ The Android panel and desktop editor load the same `assets/www/i18n.js` and
 `locale-*.js` dictionaries. Use `t()` for interface keys, `tc()` for widget,
 template, and editor captions, and `tp()` for panel labels indexed by their
 English text. Preserve placeholders, HTML tags, paths, and protocol identifiers.
-Widget positions are measured from the left in both left-to-right and right-to-left interfaces.
 
-Each locale also has Android pairing strings in `res/values-*/strings.xml`, a
-Windows `TrayStrings.<culture>.resx`, and a localized README. After adding a
-language to `i18n.js`, run `python tools/sync-locales.py` to update the two
-platform lists and the README links. Add the locale's dictionary to the panel
-and editor script lists. Run `python tools/check-release.py` and the Playwright
-localization tests after changing a locale.
+Deskmate ships English (the fallback) and Italian. Each language also has Android pairing strings in
+`res/values-*/strings.xml` and a Windows `TrayStrings.<culture>.resx`. After adding a language to `i18n.js`, run
+`python tools/sync-locales.py` to update the two platform lists, and add its entries to the `locale-*.js` packs.
+Run `python tools/check-release.py` and the Playwright localization tests after changing a locale.

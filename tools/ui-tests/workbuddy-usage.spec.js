@@ -80,17 +80,17 @@ test('with no usage block there is no card, and it appears with the first frame 
 });
 
 test('labels and numbers follow the panel language', async ({ page }) => {
-  await load(page, 'de');
+  await load(page, 'it');
   await setWork(page, usage);
   await page.locator('button.sess').click();
   const card = page.locator('.wb-usage');
-  await expect(card.locator('.conv-h').first()).toHaveText('WorkBuddy-Nutzung');
+  await expect(card.locator('.conv-h').first()).toHaveText('Utilizzo di WorkBuddy');
   const rows = card.locator('.wb-check-row');
-  await expect(rows.nth(0).locator('span')).toHaveText('Heute');
-  await expect(rows.nth(1).locator('span')).toHaveText('Diesen Monat');
-  // German groups with a dot and writes decimals with a comma
-  await expect(rows.nth(0).locator('strong')).toContainText('2,50 Credits');
-  await expect(rows.nth(1).locator('strong')).toContainText('12.854 Aufrufe');
+  await expect(rows.nth(0).locator('span')).toHaveText('Oggi');
+  await expect(rows.nth(1).locator('span')).toHaveText('Questo mese');
+  // Italian groups with a dot and writes decimals with a comma
+  await expect(rows.nth(0).locator('strong')).toContainText('2,50 crediti');
+  await expect(rows.nth(1).locator('strong')).toContainText('12.854 chiamate');
 });
 
 test('a narrow screen wraps a long model name instead of overflowing', async ({ page }) => {
