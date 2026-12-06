@@ -366,7 +366,9 @@ test('Apply JSON fills defaults for a partial config instead of breaking the edi
   await page.locator('input[data-bind="night.brightness"]').fill('0.1');
   await expect(page.locator('#nbv')).toHaveText('10%');
   await page.locator('input[data-bind="display.showSeconds"]').setChecked(false, { force: true });
-  await page.locator('a[href="#advanced"]').click();
+  // Advanced is a tab of System (Home has no footer of links any more); a hash change keeps the edits above
+  await page.evaluate(() => { location.hash = '#s/system/updates'; });
+  await page.locator('#subnav a[href="#advanced"]').click();
   await page.locator('#json').fill('{"display": {"theme": "midnight"}}');
   await page.locator('#applyJson').click();
   await expect(page.locator('#jsonErr')).toHaveText('');
@@ -374,7 +376,7 @@ test('Apply JSON fills defaults for a partial config instead of breaking the edi
   await page.locator('a[href="#pages"]').click();
   await expect(page.locator('#pageTabs button', { hasText: 'New page' })).toBeVisible();
   // and the form keeps answering: the night screen slider read its (defaulted) section without throwing
-  await page.locator('a[href="#general"]').click();
+  await page.evaluate(() => { location.hash = '#general'; });
   await expect(page.locator('#nbv')).toHaveText('2%'); // the agent's NightConfig default, not NaN%
   await expect(page.locator('input[data-bind="display.showSeconds"]')).toBeChecked(); // DisplayConfig.ShowSeconds
 });
