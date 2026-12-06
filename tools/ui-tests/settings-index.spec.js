@@ -366,13 +366,15 @@ test('the rail stays in view while a long setting scrolls', async ({ page }) => 
   await expect(page.locator('#nav a[data-nav="system"]')).toBeInViewport();
 });
 
-test('Pages folds the rail to its icons, and the names stay as labels', async ({ page }) => {
+test('every section keeps the same rail, which folds to its icons only below 1100px', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/settings/#home');
   const wide = (await page.locator('#side').boundingBox()).width;
   await page.goto('/settings/#pages');
+  expect((await page.locator('#side').boundingBox()).width, 'Pages uses the same frame as the other sections').toBe(wide);
+  await page.setViewportSize({ width: 1024, height: 768 });
   const narrow = (await page.locator('#side').boundingBox()).width;
-  expect(narrow, 'the editor gets the room of the folded rail').toBeLessThan(wide - 100);
+  expect(narrow, 'below 1100px the rail folds').toBeLessThan(wide - 100);
   await expect(page.getByRole('link', { name: 'Integrations' })).toBeVisible();
   await expect(page.locator('#nav a[data-nav="integrations"]')).toHaveAttribute('title', 'Integrations');
 });
@@ -392,15 +394,16 @@ test('stacked at a narrow width, the setting that opens is on screen', async ({ 
   }
 });
 
-test('Home shows the tablet, the version and the way to every common task', async ({ page }) => {
+test('Home shows the tablet, the version, what needs attention and a glance at the rest', async ({ page }) => {
   await page.goto('/settings/#home');
   await settled(page);
   await expect(page.locator('#homeConnTitle')).not.toHaveText('');
   await expect(page.locator('#homeVer')).toContainText('Deskmate');
   await expect(page.locator('#homeUpd')).not.toHaveText('');
-  await expect(page.locator('#homeTiles .tile')).toHaveCount(6);
-  await page.locator('#homeTiles .tile[href="#shortcuts"]').click();
-  await expect(page.locator('section#shortcuts')).toBeVisible();
+  await expect(page.locator('#homeAlerts')).not.toBeEmpty();
+  await expect(page.locator('#homeTiles .tile')).toHaveCount(4);
+  await page.locator('#homeTiles .tile[href="#rules"]').click();
+  await expect(page.locator('section#rules')).toBeVisible();
   await page.goto('/settings/#home');
   // pairing needs the Wi-Fi connection: without it, Pair a device opens that setting and says why
   const lanOn = await page.evaluate(() => !!cfg.lan?.enabled);
