@@ -33,6 +33,7 @@ Immagini di esempio con dati inventati.
 - **Giochi**: layout "vetrina" con le immagini di Steam.
 - **Discord**: layout "stage" fino a 6 persone.
 - **Controlli**: scorciatoie, macro, mixer applicazioni a fader, OBS, appunti, note, checklist, timer, meteo.
+- **Secondo schermo** (Windows): il telefono fa da monitor aggiuntivo tramite il [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) (da installare a parte); tocco = clic, trascina = trascina, tieni premuto = clic destro. Si attiva in Impostazioni › Device › Second screen, poi si aggiunge il widget "Second screen" a una pagina.
 - **Più PC**: selettore segmentato tra i computer abbinati.
 
 ## Differenze da PhoneBox
@@ -44,6 +45,7 @@ Immagini di esempio con dati inventati.
 - Nuove schede e layout: lettore multimediale, pagina quote Claude, vetrina giochi, stage Discord, hero statistiche PC.
 - Automazione sim racing: all'avvio di Assetto Corsa, ACC, EVO o RIDE 5 apre SimHub e passa alla pagina Racing.
 - Meteo con il modello ItaliaMeteo ARPAE.
+- Secondo schermo: il telefono come monitor extra di Windows, con input touch.
 - Comfort: segue il blocco del PC, luminosità automatica, schermo notturno quando il PC non è raggiungibile, interruttore Non disturbare, widget appunti.
 
 ## Requisiti
@@ -51,7 +53,7 @@ Immagini di esempio con dati inventati.
 - PC Windows 10/11 x64.
 - Tablet Android 5+ (consigliato 6+), Wi-Fi sulla stessa rete oppure cavo USB dati con debug USB.
 - Per compilare: .NET SDK 10; per l'APK JDK 17 e Android SDK (Platform 35).
-- Opzionali: SimHub (automazione racing), RTSS (FPS), OBS, Steam, Discord.
+- Opzionali: SimHub (automazione racing), RTSS (FPS), OBS, Steam, Discord, Virtual Display Driver (secondo schermo).
 
 ## Build e installazione
 
