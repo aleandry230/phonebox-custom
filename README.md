@@ -1,52 +1,87 @@
+<div align="center">
+
 # Deskmate
 
-Pannello da scrivania per il PC Windows, su un tablet Android: orologio, musica, statistiche del PC, quote Claude, giochi, Discord e controlli al tocco, a schermo intero e a 144 Hz.
+**Il tuo PC, su un tablet accanto alla tastiera.**
+
+Orologio, musica, statistiche, quote AI, giochi, Discord, scorciatoie e perfino un secondo schermo,<br>
+a schermo intero, a 144 Hz, sempre acceso sulla scrivania.
+
+![Windows](https://img.shields.io/badge/PC-Windows%2010%2F11-0078D4?logo=windows&logoColor=white)
+![Android](https://img.shields.io/badge/tablet-Android%205%2B-3DDC84?logo=android&logoColor=white)
+![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
+![Widget](https://img.shields.io/badge/widget-153-ff6b9d)
+![Licenza](https://img.shields.io/badge/licenza-MIT-lightgrey)
 
 ![Deskmate: la pagina Home](docs/screenshots/home.webp)
+
+</div>
 
 > **Basato su [PhoneBox](https://github.com/ersinkoc/phonebox)** di Ersin KOÇ, rilasciato con licenza MIT.
 > Deskmate è un fork personale: la nota di copyright originale è mantenuta nel file [LICENSE](LICENSE).
 
-Due parti:
+## Come funziona
 
-- **Agente .NET** sul PC: icona nella tray, pagina impostazioni su `http://127.0.0.1:8765`, porta LAN `8766` (HTTPS) per il Wi-Fi.
-- **App Android** sul tablet: una WebView a schermo intero che mostra le pagine. Collegamento via Wi-Fi o USB.
+```
+┌──────────────────────┐   Wi-Fi (HTTPS, chiave fissata)   ┌──────────────────────┐
+│   PC Windows         │ ◄───────────── o USB ───────────► │   Tablet Android     │
+│   Agente .NET        │                                   │   App a schermo pieno│
+│   tray + impostazioni│                                   │   pagine di widget   │
+└──────────────────────┘                                   └──────────────────────┘
+```
 
-Pensato per un Xiaomi Pad 6 in orizzontale, ma funziona su qualsiasi tablet/telefono Android 5+.
+- **Agente .NET** sul PC: icona nella tray, impostazioni su `http://127.0.0.1:8765`, porta LAN `8766` (HTTPS) per il Wi-Fi.
+- **App Android** sul tablet: una WebView a schermo intero che mostra le pagine.
 
-## Schermate
+Pensato per uno Xiaomi Pad 6 in orizzontale, ma va su qualsiasi tablet o telefono Android 5+.
 
-Immagini di esempio con dati inventati.
+## Galleria
 
-| | |
-|---|---|
-| ![Giochi, Discord e mixer](docs/screenshots/gaming.webp)<br>Giochi in vetrina, stage Discord e mixer per applicazione | ![Statistiche PC](docs/screenshots/pcstats.webp)<br>Statistiche del PC in layout "hero" |
-| ![Quote Claude e sessioni](docs/screenshots/ai.webp)<br>Quote Claude e sessioni al lavoro | ![Scorciatoie e appunti](docs/screenshots/deck.webp)<br>Scorciatoie e appunti |
+<sub>Tutte le schermate usano dati inventati.</sub>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/gaming.webp" alt="Gaming"><br><b>Gaming</b>: vetrina Steam con il gioco in corso, canale vocale Discord a palcoscenico, mixer per applicazione.</td>
+<td width="50%"><img src="docs/screenshots/pcstats.webp" alt="Statistiche PC"><br><b>PC</b>: CPU, GPU, FPS e RAM in grande, memoria, dischi, temperature e potenza.</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/ai.webp" alt="Quote AI e sessioni"><br><b>AI</b>: quote di Claude, Codex e Grok, con tutte le sessioni degli assistenti al lavoro.</td>
+<td><img src="docs/screenshots/claude.webp" alt="Console Claude"><br><b>Console Claude</b>: segui una sessione di Claude Code dal tablet, passo per passo.</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/deck.webp" alt="Deck"><br><b>Deck</b>: scorciatoie, appunti condivisi col PC e controllo della musica.</td>
+<td><img src="docs/screenshots/screen.webp" alt="Secondo schermo"><br><b>Secondo schermo</b> <sup>nuovo</sup>: il tablet diventa un monitor in più, e lo usi col dito.</td>
+</tr>
+</table>
 
 ## Cosa fa
 
-- **Pagine a griglia** composte da widget (il catalogo ha **153 widgets** e **31 templates** di pagina), con layout, sfondi e opzioni per pagina.
-- **Orologio** in sei stili: classico, editoriale, quadrante, poster diagonale, flip, anello.
-- **Musica**: scheda lettore con colore della copertina e barra di avanzamento sottile; testi sincronizzati, volume, mixer per applicazione.
-- **Statistiche PC**: CPU, GPU, RAM, dischi, rete, processi; layout "hero" con FPS tramite RTSS.
-- **Claude**: pagina "hero" con le quote e widget sessioni.
-- **Giochi**: layout "vetrina" con le immagini di Steam.
-- **Discord**: layout "stage" fino a 6 persone.
-- **Controlli**: scorciatoie, macro, mixer applicazioni a fader, OBS, appunti, note, checklist, timer, meteo.
-- **Secondo schermo** (Windows): il telefono fa da monitor aggiuntivo tramite il [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) (da installare a parte); tocco = clic, trascina = trascina, tieni premuto = clic destro. Si attiva in Impostazioni › Device › Second screen, poi si aggiunge il widget "Second screen" a una pagina.
-- **Più PC**: selettore segmentato tra i computer abbinati.
+**Sulla scrivania**
+- 🕒 **Orologio** in sei stili (classico, editoriale, quadrante, poster, flip, anello), meteo con il modello ItaliaMeteo ARPAE, agenda del giorno.
+- 🎵 **Musica**: lettore con i colori della copertina, testi sincronizzati, volume e mixer per applicazione.
+- 📊 **Statistiche PC**: CPU, GPU, RAM, dischi, rete, processi; FPS tramite RTSS.
 
-## Differenze da PhoneBox
+**Per lavorare**
+- ✳️ **Assistenti AI**: quote di Claude, Codex e Grok, sessioni in corso, console Claude Code con la conversazione dal vivo.
+- ⌨️ **Deck**: scorciatoie, macro, OBS, appunti, note, checklist, timer.
+- 🖥️ **Secondo schermo** (Windows): il tablet mostra il monitor del [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) (da installare a parte). Tocco = clic, trascina = trascina, tieni premuto = clic destro. Si attiva in Impostazioni › Device › Second screen, poi si aggiunge il widget "Second screen" a una pagina. Lo schermo viene catturato solo mentre il tablet lo guarda.
 
-- Sequenza di apertura cinematografica, con nome del saluto personalizzabile (Impostazioni › Display).
-- Supporto 144 Hz: l'app richiede la frequenza massima del pannello; rimossi i blur pesanti.
-- Sfondi per pagina: gradiente animato o immagine.
-- **Modifica dal tablet**: tieni premuto su un widget o su uno spazio vuoto per spostare, ridimensionare, aggiungere e rimuovere widget, cambiarne le opzioni, riordinare o nascondere le pagine.
-- Nuove schede e layout: lettore multimediale, pagina quote Claude, vetrina giochi, stage Discord, hero statistiche PC.
-- Automazione sim racing: all'avvio di Assetto Corsa, ACC, EVO o RIDE 5 apre SimHub e passa alla pagina Racing.
-- Meteo con il modello ItaliaMeteo ARPAE.
-- Secondo schermo: il telefono come monitor extra di Windows, con input touch.
-- Comfort: segue il blocco del PC, luminosità automatica, schermo notturno quando il PC non è raggiungibile, interruttore Non disturbare, widget appunti.
+**Per giocare**
+- 🎮 **Giochi**: vetrina con le immagini di Steam e il tempo di gioco.
+- 🎧 **Discord**: canale vocale a palcoscenico, fino a 6 persone, con muto e cuffie.
+- 🏎️ **Sim racing**: all'avvio di Assetto Corsa, ACC, EVO o RIDE 5 apre SimHub e passa alla pagina Racing.
+
+**Su misura**
+- 🧩 **153 widget** e **31 modelli** di pagina, con layout, sfondi animati o immagini per pagina.
+- ✋ **Modifica dal tablet**: tieni premuto per spostare, ridimensionare, aggiungere e togliere widget, riordinare o nascondere le pagine.
+- 💻 **Più PC**: un selettore per passare tra i computer abbinati.
+- 🌙 **Comfort**: segue il blocco del PC, luminosità automatica, schermo notturno quando il PC non risponde, Non disturbare, apertura cinematografica con il tuo nome, 144 Hz senza blur pesanti.
+
+## Partenza rapida
+
+1. **PC**: compila e avvia l'agente (vedi [Build](#build-e-installazione)). Compare l'icona nella tray.
+2. **Tablet**: installa l'APK e collegalo via USB, oppure abbinalo via Wi-Fi con il QR (vedi [Primo abbinamento](#primo-abbinamento-tablet--pc)).
+3. **Pagine**: scegli un modello da `http://127.0.0.1:8765` o tieni premuto sul tablet e aggiungi widget.
 
 ## Requisiti
 
@@ -116,6 +151,8 @@ dotnet test agent\PhoneBox.Agent.Tests
 ```
 
 I test UI usano Playwright e stanno in `tools/ui-tests`. Per provare pannello ed editor con dati simulati: `python tools/demo-server.py`, poi `http://127.0.0.1:8790/panel/` o `/settings/`.
+
+Le schermate del README si rigenerano con `cd tools/ui-tests && SHOTS=1 npx playwright test readme-screenshots.spec.js --workers=1` (oppure `SHOTS=home,gaming` per alcune sole).
 
 L'agente è .NET 10; l'app Android è Kotlin + WebView, con widget in JavaScript puro. Altri dettagli (ereditati da PhoneBox) in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/SETUP.md](docs/SETUP.md) e [docs/GUIDE.md](docs/GUIDE.md). Privacy e sicurezza: [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md).
 
