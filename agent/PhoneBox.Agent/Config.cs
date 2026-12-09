@@ -105,6 +105,8 @@ public sealed class AgentConfig
     public BambuConfig Bambu { get; set; } = new();
     /// <summary>The phone's microphone, played into a virtual audio cable (Windows; off by default).</summary>
     public PhoneMicConfig PhoneMic { get; set; } = new();
+    /// <summary>The phone as an extra monitor: the Virtual Display Driver's screen and taps on it (Windows; off by default).</summary>
+    public SecondScreenConfig SecondScreen { get; set; } = new();
 
     /// <summary>The pages a phone shows: its own selection (Settings › Phones), or all of them.</summary>
     public IEnumerable<PageConfig> PagesFor(string? deviceId)
@@ -1427,6 +1429,7 @@ public sealed partial class ConfigStore(string path)
         c.Mqtt = MqttConfig.Normalized(c.Mqtt);
         c.Klipper = KlipperConfig.Normalized(c.Klipper);
         c.Bambu = BambuConfig.Normalized(c.Bambu);
+        c.SecondScreen ??= new();
         c.PhoneMic ??= new();
         var mic = c.PhoneMic;
         if (!ScrcpyAudio.MicSources.Contains(mic.Source)) mic.Source = "mic-camcorder";

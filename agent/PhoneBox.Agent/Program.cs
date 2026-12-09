@@ -804,6 +804,18 @@ app.MapGet("/api/camera", (string? widget, string? fresh, HttpRequest req, HttpR
     if (status == 204) return Results.NoContent(); // no newer picture than the one this widget has
     return jpeg is null ? Results.Json(new { state }, statusCode: status) : Results.Bytes(jpeg, "image/jpeg");
 });
+// Second screen (Windows): the Virtual Display Driver's monitor, one picture per request, and taps on it (SecondScreen.cs).
+// /api/screen (is the monitor there?) is for the settings page and stays local.
+app.MapGet("/api/screen", () => Results.Json(SecondScreen.Status()));
+app.MapGet("/api/screen/frame", (HttpResponse res, ConfigStore cfg) =>
+{
+    var (jpeg, state) = SecondScreen.Frame(cfg.Get());
+    res.Headers.CacheControl = "no-store";
+    res.Headers["X-Content-Type-Options"] = "nosniff";
+    return jpeg is null ? Results.Json(new { state }, statusCode: 503) : Results.Bytes(jpeg, "image/jpeg");
+});
+app.MapPost("/api/screen/input", (string? type, double? x, double? y, ConfigStore cfg) =>
+    SecondScreen.Input(cfg.Get(), type, x ?? double.NaN, y ?? double.NaN) ? Results.Ok() : Results.StatusCode(409));
 app.MapPost("/api/feeds/open", (string? id, FeedMonitor feeds) =>
     feeds.Open(id) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { ok = true }));
 

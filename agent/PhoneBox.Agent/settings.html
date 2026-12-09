@@ -1327,6 +1327,13 @@ table.items td.val { font-family: var(--mono); font-size: var(--fs-xs); max-widt
         <p class="hint" data-i18n="s.phoneMic.muteNote">Mute only silences the mic on this computer; while the phone mic is on, the phone keeps recording. Turn it off to stop recording.</p>
       </div>
 
+      <div class="card" data-status="secondScreen.enabled" data-area="device" id="secondScreenCard">
+        <h3 data-i18n="s.secondScreen.title">Second screen</h3>
+        <div class="row sw-line"><label class="switch"><input type="checkbox" data-bind="secondScreen.enabled" aria-labelledby="secondScreenEnabledLabel"><span></span></label> <span id="secondScreenEnabledLabel" data-i18n="s.secondScreen.enable">Use the phone as an extra monitor</span></div>
+        <div class="row"><span class="hint" id="secondScreenState" aria-live="polite"></span></div>
+        <p class="hint" data-i18n-html="s.secondScreen.hint">Windows needs a monitor that is not there: the free <a href="https://github.com/VirtualDrivers/Virtual-Display-Driver/releases/latest" target="_blank" rel="noopener">Virtual Display Driver</a> adds one. Download Virtual Driver Control from its latest release, open it, choose <b>Download &amp; install</b> and allow the Windows prompt; the new monitor then appears in Settings › System › Display, where you can place it and set its resolution. Then add the <b>Second screen</b> widget to a page: tap to click, drag to drag, hold to right-click.</p>
+      </div>
+
       <div class="card" data-area="device" id="bridgeCard" style="display:none">
         <h3 data-i18n="s.bridge.title">Phone bridge</h3>
         <p class="hint" data-i18n="s.bridge.hint">Share what you copy between this Mac and the paired phone (off by default). The text goes only to your own phone over the Deskmate link and is not stored. The Deskmate app has its own Phone bridge switch, and both must be on.</p>
@@ -1602,6 +1609,7 @@ table.items td.val { font-family: var(--mono); font-size: var(--fs-xs); max-widt
 <script src="../panel/locale-zz-phoneapps.js"></script>
 <script src="../panel/locale-zz-wifiadb.js"></script>
 <script src="../panel/locale-zz-tones.js"></script>
+<script src="../panel/locale-zz-screen.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
 <script src="../panel/tones.js"></script>
@@ -4388,6 +4396,15 @@ $('phoneMicMute').onclick = async () => {
   renderPhoneMicState();
 };
 setInterval(renderPhoneMicState, 2000);
+// Second screen: whether the Virtual Display Driver's monitor is there (Windows only).
+async function renderSecondScreenState() {
+  if (document.hidden || !$('secondScreenState')) return;
+  try {
+    const r = await (await fetch('/api/screen', { cache: 'no-store' })).json();
+    $('secondScreenState').textContent = r.found ? t('s.secondScreen.found', { name: r.name, w: r.width, h: r.height }) : t('s.secondScreen.missing');
+  } catch (_) { $('secondScreenState').textContent = ''; }
+}
+setInterval(renderSecondScreenState, 5000);
 
 $('obsTest').onclick = async () => {
   $('obsState').textContent = 'connecting…';
@@ -4723,7 +4740,7 @@ const RULE_PRESETS = [
 let activeRules = [];
 
 function renderRules() {
-  cfg.rules ??= []; cfg.calendars ??= []; cfg.feeds ??= []; cfg.cameras ??= { ffmpeg: '', sources: [] }; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.console ??= { profiles: [] }; cfg.phones ??= []; cfg.homeAssistant ??= {}; cfg.mqtt ??= { enabled: false, port: 1883, transport: 'tcp', webSocketPath: '/mqtt', keepAliveSec: 60, cleanSession: true, subscriptions: [], actions: [] }; cfg.obs ??= { enabled: false, url: 'ws://127.0.0.1:4455' }; cfg.phoneMic ??= { enabled: false, source: 'mic-camcorder', endpoint: 'CABLE Input', latencyMs: 50, maxBufferMs: 150, gain: 1, serverPath: null, startMuted: false }; cfg.discord ??= { enabled: false }; cfg.steam ??= { enabled: false };
+  cfg.rules ??= []; cfg.calendars ??= []; cfg.feeds ??= []; cfg.cameras ??= { ffmpeg: '', sources: [] }; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.console ??= { profiles: [] }; cfg.phones ??= []; cfg.homeAssistant ??= {}; cfg.mqtt ??= { enabled: false, port: 1883, transport: 'tcp', webSocketPath: '/mqtt', keepAliveSec: 60, cleanSession: true, subscriptions: [], actions: [] }; cfg.obs ??= { enabled: false, url: 'ws://127.0.0.1:4455' }; cfg.secondScreen ??= { enabled: false }; cfg.phoneMic ??= { enabled: false, source: 'mic-camcorder', endpoint: 'CABLE Input', latencyMs: 50, maxBufferMs: 150, gain: 1, serverPath: null, startMuted: false }; cfg.discord ??= { enabled: false }; cfg.steam ??= { enabled: false };
   $('rulePresets').replaceChildren(...RULE_PRESETS.map(([label, make]) => h('button', { class: 'btn', onclick: () => {
     cfg.rules.push({ id: '', enabled: true, ...make() });
     renderRules(); changed();
@@ -5999,6 +6016,7 @@ async function loadInfo() {
     lhmStatus.dataset.i18n = lhmKey;
     if (lhmStatus.textContent !== lhmText) lhmStatus.textContent = lhmText;
     if ($('phoneMicCard')) { $('phoneMicCard').hidden = osName !== 'windows'; if (osName === 'windows') renderPhoneMicState(); }
+    if ($('secondScreenCard')) { $('secondScreenCard').hidden = osName !== 'windows'; if (osName === 'windows') renderSecondScreenState(); }
     $('deviceBatteriesCard').hidden = osName !== 'windows'; // the Corsair reader is Windows only
     $('followComputerLockOption').style.display = osName === 'macos' ? '' : 'none';
     $('bridgeCard').style.display = osName === 'macos' ? '' : 'none';
